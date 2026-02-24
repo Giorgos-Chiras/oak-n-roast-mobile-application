@@ -14,6 +14,8 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -35,35 +37,40 @@ android {
         jvmTarget = "17"
     }
 
-    // Enable Compose via buildFeatures
     buildFeatures {
         compose = true
     }
 
-    // Specify the Compose compiler version (must match Kotlin)
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.14"   // compatible with Kotlin 2.0.20
+        kotlinCompilerExtensionVersion = "1.5.14"
     }
 }
 
 dependencies {
-    // Compose BOM
+    // ---------- Compose (BOM manages versions) ----------
     implementation(platform("androidx.compose:compose-bom:2024.11.00"))
-
-    // Compose libraries
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.9.3")
-    testImplementation(libs.junit.junit)
+    testImplementation(libs.junit)
 
-    // Debug
+    // Core AndroidX testing libraries
+    androidTestImplementation("androidx.test:runner:1.5.2")
+    androidTestImplementation("androidx.test.ext:junit:1.1.5")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
+
+    // Compose testing
+    androidTestImplementation(platform("androidx.compose:compose-bom:2024.11.00"))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+
+    // Debug dependencies
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 
-    // Basic AndroidX
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("com.google.android.material:material:1.11.0")
+
 }
