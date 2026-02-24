@@ -1,16 +1,15 @@
 package com.oaknroast.backend.order.model
 
+import com.oaknroast.backend.order.enums.OrderStatus
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
 data class Order(
     val id: Long,
-    //TODO: Change String to Object
-    val items: List<String>,
+    val items: List<OrderItem>,
     val totalAmount: BigDecimal,
     val finalAmount: BigDecimal,
-    //TODO: Change to enum
-    val status: String,
+    val status: OrderStatus,
     val pickupTime: LocalDateTime,
     val createdAt: LocalDateTime,
 )

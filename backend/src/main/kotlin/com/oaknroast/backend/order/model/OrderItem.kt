@@ -1,10 +1,11 @@
 package com.oaknroast.backend.order.model
 
+import com.oaknroast.backend.customization.model.CustomizationOption
+
 data class OrderItem(
     val id: Long,
     val menuItemId: Long,
     val quantity: Int,
-    //TODO: Chnage to enum
-    val customizations: List<String>,
+    val customizations: List<CustomizationOption>,
     val note: String
 )
