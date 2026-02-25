@@ -1,14 +1,19 @@
 package com.oaknroast.backend.menu.model
+import jakarta.persistence.*
 
 import com.oaknroast.backend.customization.enums.CustomizationType
 import com.oaknroast.backend.menu.enums.MenuItemCategory
 import java.math.BigDecimal
 
-data class DrinkItem(
-    override val id: Long,
-    override val name: String,
-    override val description: String,
-    override val basePrice: BigDecimal,
-    override val category: MenuItemCategory,
-    val availableCustomizations: List<CustomizationType>
+@Entity
+class DrinkItem(
+    override var id: Long? = null,
+    override var name: String,
+    override var description: String,
+    override var basePrice: BigDecimal,
+    override var category: MenuItemCategory,
+
+    @ElementCollection
+    @Enumerated(EnumType.STRING)
+    var availableCustomizations: MutableSet<CustomizationType> = mutableSetOf()
 ) : MenuItem(id, name, description, basePrice, category)

@@ -1,15 +1,32 @@
 package com.oaknroast.backend.order.model
 
 import com.oaknroast.backend.order.enums.OrderStatus
+import jakarta.persistence.*
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
-data class Order(
-    val id: Long,
-    val items: List<OrderItem>,
-    val totalAmount: BigDecimal,
-    val finalAmount: BigDecimal,
-    val status: OrderStatus,
-    val pickupTime: LocalDateTime,
-    val createdAt: LocalDateTime,
+@Table(name = "orders")
+@Entity
+class Order(
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    var id: Long? = null,
+
+    @OneToMany(
+        mappedBy = "order",         //Order Field owns item
+        cascade = [CascadeType.ALL],
+        orphanRemoval = true)       //If an item is removed from List, remove from DB
+    var items: MutableList<OrderItem> = mutableListOf(),
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    var totalAmount: BigDecimal,
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    var finalAmount: BigDecimal,
+
+    @Enumerated(EnumType.STRING)
+    var status: OrderStatus,
+
+    var pickupTime: LocalDateTime,
+    var createdAt: LocalDateTime,
 )

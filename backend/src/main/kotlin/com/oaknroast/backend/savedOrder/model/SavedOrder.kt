@@ -1,9 +1,21 @@
 package com.oaknroast.backend.savedOrder.model
-import com.oaknroast.backend.order.model.OrderItem
 
+import jakarta.persistence.*
+
+@Entity
 data class SavedOrder(
-    val id: Long,
-    val userId: Long,
-    val name: String,
-    val items: List<OrderItem>,
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    var id: Long? = null,
+
+    //TODO: Add join column (when users are added)
+    var userId: Long,
+    var name: String,
+
+    @OneToMany(
+        mappedBy = "savedOrder",
+        cascade = [(CascadeType.ALL)],
+        orphanRemoval = true
+    )
+
+    var items: MutableList<SavedOrderItem> = mutableListOf(),
 )
