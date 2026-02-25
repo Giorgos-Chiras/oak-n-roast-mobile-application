@@ -6,7 +6,7 @@ import com.oaknroast.backend.menu.enums.MenuItemCategory
 import java.math.BigDecimal
 
 @Entity
-data class DrinkItem(
+class DrinkItem(
     override var id: Long? = null,
     override var name: String,
     override var description: String,
@@ -15,5 +15,5 @@ data class DrinkItem(
 
     @ElementCollection
     @Enumerated(EnumType.STRING)
-    var availableCustomizations: MutableSet<CustomizationType> = mutableSetOf(),
+    var availableCustomizations: MutableSet<CustomizationType> = mutableSetOf()
 ) : MenuItem(id, name, description, basePrice, category)

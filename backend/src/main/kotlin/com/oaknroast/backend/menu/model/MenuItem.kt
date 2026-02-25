@@ -6,6 +6,7 @@ import java.math.BigDecimal
 
 //Open because DrinkItem inherits from it
 @Entity
+@Table(name = "menu_items")
 open class MenuItem(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

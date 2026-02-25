@@ -5,7 +5,7 @@ import java.math.BigDecimal
 import jakarta.persistence.*
 
 @Entity
-data class CustomizationOption(
+ class CustomizationOption(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long?= null,
