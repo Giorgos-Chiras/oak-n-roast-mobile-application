@@ -5,6 +5,7 @@ import com.oaknroast.backend.menu.model.MenuItem
 import jakarta.persistence.*
 
 @Entity
+@Table(name = "order_item")
 class OrderItem(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -3,6 +3,7 @@ package com.oaknroast.backend.savedOrder.model
 import jakarta.persistence.*
 
 @Entity
+@Table(name = "saved_order")
 data class SavedOrder(
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
