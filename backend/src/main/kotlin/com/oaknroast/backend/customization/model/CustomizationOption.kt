@@ -1,11 +1,20 @@
 package com.oaknroast.backend.customization.model
 
+import com.oaknroast.backend.customization.enums.CustomizationType
 import java.math.BigDecimal
+import jakarta.persistence.*
 
+@Entity
 data class CustomizationOption(
-    val id: Long,
-    val name: String,
-    val price: BigDecimal,
-    //TODO: Change to enum
-    val type: String
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    var id: Long?= null,
+
+    var name: String,
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    var price: BigDecimal,
+
+    @Enumerated(EnumType.STRING)
+    var type: CustomizationType
 )
