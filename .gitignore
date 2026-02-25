@@ -5,6 +5,8 @@ local.properties
 build/
 */build/
 *.hprof
+*.env
+.env
 
 # IDE
 .idea/
