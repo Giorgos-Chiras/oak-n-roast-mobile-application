@@ -6,6 +6,7 @@ import com.oaknroast.backend.menu.enums.MenuItemCategory
 import java.math.BigDecimal
 
 @Entity
+@DiscriminatorValue("DRINK_ITEM")
 class DrinkItem(
     override var id: Long? = null,
     override var name: String,
