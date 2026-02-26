@@ -1,14 +1,30 @@
 package com.oaknroast.backend.order.controller
 
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.RestController
+import OrderDTO
+import com.oaknroast.backend.order.exception.OrderNotFoundException
+import com.oaknroast.backend.order.mapper.OrderMapper
+import com.oaknroast.backend.order.service.OrderServiceImp
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.*
+
 
 @RestController
-class OrderController {
+class OrderController(private val orderService: OrderServiceImp, private val orderMapper: OrderMapper) {
 
     @GetMapping("/orders/{id}")
-  fun get(@PathVariable("id") id: Long): Any {
-      return id
-  }
+    fun get(@PathVariable id: Long): ResponseEntity<OrderDTO> {
+        val orderEntity = orderService.getOrderById(id)
+        val orderDto = orderMapper.toDTO(orderEntity)
+        return ResponseEntity.ok(orderDto)
+    }
+
+    @ControllerAdvice
+    class TaskExceptionHandler {
+        @ExceptionHandler(OrderNotFoundException::class)
+        fun handleOrderNotFound(ex: OrderNotFoundException?): ResponseEntity<String?> {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build<String?>()
+        }
+
+    }
 }

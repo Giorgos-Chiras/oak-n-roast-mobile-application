@@ -16,7 +16,7 @@ class Order(
         mappedBy = "order",         //Order Field owns item
         cascade = [CascadeType.ALL],
         orphanRemoval = true)       //If an item is removed from List, remove from DB
-    var items: MutableList<OrderItem> = mutableListOf(),
+    var items: MutableList<OrderItem>? = mutableListOf(),
 
     @Column(nullable = false, precision = 10, scale = 2)
     var totalAmount: BigDecimal,
@@ -25,7 +25,7 @@ class Order(
     var finalAmount: BigDecimal,
 
     @Enumerated(EnumType.STRING)
-    var status: OrderStatus,
+    var orderStatus: OrderStatus,
 
     var pickupTime: LocalDateTime,
     var createdAt: LocalDateTime,
