@@ -17,7 +17,7 @@ class OrderItem(
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "menu_id")
-    var menuItem: MenuItem? = null,
+    var menuItem: MenuItem,
 
     var quantity: Int,
 

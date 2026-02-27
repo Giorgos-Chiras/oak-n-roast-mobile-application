@@ -8,11 +8,11 @@ import java.math.BigDecimal
 @Entity
 @DiscriminatorValue("DRINK_ITEM")
 class DrinkItem(
-    override var id: Long? = null,
-    override var name: String,
-    override var description: String,
-    override var basePrice: BigDecimal,
-    override var category: MenuItemCategory,
+      id: Long?,
+      name: String,
+      description: String,
+      basePrice: BigDecimal,
+      category: MenuItemCategory,
 
     @ElementCollection
     @Enumerated(EnumType.STRING)

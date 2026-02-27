@@ -17,8 +17,8 @@ VALUES (1, 'DRINK_ITEM', 3.50, 'COLD_BEVERAGE', 'Freshly squeezed Cypriot orange
        (16, 'MENU_ITEM', 2.50, 'PASTRY', 'Buttery, flaky croissant', 'Croissant'),
        (17, 'MENU_ITEM', 3.00, 'PASTRY', 'Traditional Cypriot cheese pie', 'Halloumi Pie'),
        (18, 'MENU_ITEM', 2.80, 'PASTRY', 'Spinach and feta pie', 'Spanakopita'),
-       (19, 'MENU_ITEM', 4.50, 'SANDWHICHES', 'Grilled halloumi with tomato and mint in pita', 'Halloumi Sandwich'),
-       (20, 'MENU_ITEM', 5.00, 'SANDWHICHES', 'Chicken gyros with tzatziki', 'Chicken Gyros'),
+       (19, 'MENU_ITEM', 4.50, 'SANDWICHES', 'Grilled halloumi with tomato and mint in pita', 'Halloumi Sandwich'),
+       (20, 'MENU_ITEM', 5.00, 'SANDWICHES', 'Chicken gyros with tzatziki', 'Chicken Gyros'),
        (21, 'MENU_ITEM', 2.00, 'REFRESHMENT', 'Chilled bottled water', 'Bottled Water'),
        (22, 'MENU_ITEM', 2.50, 'REFRESHMENT', 'Traditional Cypriot lemonade', 'Homemade Lemonade'),
        (23, 'MENU_ITEM', 1.50, 'OTHER', 'Pack of biscuits', 'Biscuits');

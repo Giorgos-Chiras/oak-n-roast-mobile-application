@@ -11,12 +11,11 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.client.TestRestTemplate
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.jdbc.Sql
-import java.math.BigDecimal
 import java.time.LocalDateTime
-import java.util.Date
 
-
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Sql(
     scripts = [
@@ -25,6 +24,7 @@ import java.util.Date
         "/sql/insert_order.sql",
         "/sql/insert_order_items.sql",
         "/sql/insert_order_item_customizations.sql",
+        "/sql/insert_drink_item_available_customizations.sql",
     ],
     executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS
 )
@@ -49,9 +49,9 @@ class OrderControllerTests() {
         assertThat(order?.id).isEqualTo(1L)
         assertThat(order?.totalAmount).isEqualByComparingTo("8.90")
         assertThat(order?.finalAmount).isEqualByComparingTo("8.90")
-        assertThat(order?.status).isEqualTo(OrderStatus.COMPLETED)
-        assertThat(order?.createdAt).isEqualTo(LocalDateTime.of(2025,2,26,8,15,0))
-        assertThat(order?.pickupTime).isEqualTo(LocalDateTime.of(2025,2,26,8,30,0))
+        assertThat(order?.orderStatus).isEqualTo(OrderStatus.COMPLETED)
+        assertThat(order?.createdAt).isEqualTo(LocalDateTime.of(2025, 2, 26, 8, 15, 0))
+        assertThat(order?.pickupTime).isEqualTo(LocalDateTime.of(2025, 2, 26, 8, 30, 0))
 
 
     }
@@ -60,7 +60,7 @@ class OrderControllerTests() {
     fun shouldNotGetOrderTest() {
         val response = restTemplate.getForEntity("/orders/999", String::class.java)
 
-        assertEquals(HttpStatus.FORBIDDEN, response.statusCode)
+        assertEquals(HttpStatus.NOT_FOUND, response.statusCode)
     }
 }
 
