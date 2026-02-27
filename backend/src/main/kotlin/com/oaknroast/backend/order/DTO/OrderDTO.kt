@@ -7,7 +7,7 @@ class OrderDTO(
     val id: Long?,
     val totalAmount: BigDecimal?,
     val finalAmount: BigDecimal?,
-    val status: OrderStatus?,
+    val orderStatus: OrderStatus?,
     val createdAt: LocalDateTime?,
     val pickupTime: LocalDateTime?,
     val items: List<OrderItemDTO> = emptyList()

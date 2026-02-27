@@ -4,20 +4,22 @@ import com.oaknroast.backend.menu.enums.MenuItemCategory
 import jakarta.persistence.*
 import java.math.BigDecimal
 
-//Open because DrinkItem inherits from it
 @Entity
 @Table(name = "menu_items")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorValue("MENU_ITEM")
+@DiscriminatorColumn(name = "dtype", discriminatorType = DiscriminatorType.STRING)
 open class MenuItem(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    open var id: Long?,
+     var id: Long?,
 
-    open var name: String,
-    open var description: String,
+     var name: String,
+     var description: String,
 
     @Column(nullable = false, precision = 10, scale = 2)
-    open var basePrice: BigDecimal,
+     var basePrice: BigDecimal,
 
     @Enumerated(EnumType.STRING)
-    open var category: MenuItemCategory
+     var category: MenuItemCategory
 )
