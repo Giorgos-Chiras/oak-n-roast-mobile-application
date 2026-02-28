@@ -1,0 +1,100 @@
+package com.oaknroast.backend.menu.controller
+
+import com.oaknroast.backend.menu.DTO.MenuItemCreateDTO
+import com.oaknroast.backend.menu.DTO.MenuItemDTO
+import com.oaknroast.backend.menu.DTO.MenuItemUpdateDTO
+import com.oaknroast.backend.menu.exception.InvalidCategoryException
+import com.oaknroast.backend.menu.exception.InvalidMenuItemException
+import com.oaknroast.backend.menu.exception.MenuItemNotFoundException
+import com.oaknroast.backend.menu.service.MenuItemService
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.*
+import java.net.URI
+
+@RestController
+class MenuItemController(private val menuItemService: MenuItemService) {
+
+    @GetMapping("/menu/items/{id}")
+    fun getMenuItem(@PathVariable id: Long): ResponseEntity<MenuItemDTO> {
+        return ResponseEntity.ok(menuItemService.getMenuItemById(id))
+    }
+
+    @GetMapping("/menu/items")
+    fun getAllMenuItems(): ResponseEntity<List<MenuItemDTO>> {
+        return ResponseEntity.ok(menuItemService.getAllMenuItems())
+    }
+
+    @GetMapping("/menu/items/category/{category}")
+    fun getMenuItem(@PathVariable category: String): ResponseEntity<List<MenuItemDTO>> {
+        val normalizedCategory = category.trim().uppercase()
+        return ResponseEntity.ok(menuItemService.getMenuItemByCategory(normalizedCategory))
+
+    }
+
+    @PostMapping("/menu/items")
+    fun createMenuItem(
+        @RequestBody dto: MenuItemCreateDTO
+    ): ResponseEntity<MenuItemDTO> {
+        val createdMenuItem = menuItemService.createMenuItem(dto)
+        val uri = URI.create("/menu/items/${createdMenuItem.id}")
+        return ResponseEntity.created(uri).body(createdMenuItem)
+    }
+
+    @PutMapping("/menu/items/{id}")
+    fun updateMenuItem(
+        @PathVariable id: Long,
+        @RequestBody dto: MenuItemUpdateDTO
+    ): ResponseEntity<MenuItemDTO> {
+        val updatedMenuItem = menuItemService.updateMenuItem(id, dto)
+        return ResponseEntity.ok(updatedMenuItem)
+
+    }
+
+    @DeleteMapping("/menu/items/{id}")
+    fun deleteMenuItem(@PathVariable id: Long): ResponseEntity<Void> {
+        menuItemService.deleteMenuItem(id)
+        return ResponseEntity.noContent().build()
+    }
+
+    @PutMapping("/menu/items/{id}/customization/add/{customizationType}")
+    fun addCustomizationItem(
+        @PathVariable id: Long,
+        @PathVariable customizationType: String
+    ): ResponseEntity<MenuItemDTO> {
+        val menuItemDTO: MenuItemDTO = menuItemService.addCustomization(id, customizationType)
+        return ResponseEntity.ok(menuItemDTO)
+    }
+
+    @PutMapping("/menu/items/{id}/customization/remove/{customizationType}")
+    fun removeCustomizationItem(
+        @PathVariable id: Long,
+        @PathVariable customizationType: String
+    ): ResponseEntity<MenuItemDTO> {
+        val menuItemDTO: MenuItemDTO = menuItemService.removeCustomization(id, customizationType)
+        return ResponseEntity.ok(menuItemDTO)
+    }
+}
+
+
+@ControllerAdvice
+class TaskExceptionHandler {
+    @ExceptionHandler(MenuItemNotFoundException::class)
+    fun handleOrderNotFound(ex: MenuItemNotFoundException?): ResponseEntity<String?> {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).build<String?>()
+    }
+
+    @ExceptionHandler(InvalidMenuItemException::class)
+    fun handleInvalidMenuItem(ex: InvalidMenuItemException?): ResponseEntity<String?> {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).build<String?>()
+    }
+
+    @ExceptionHandler(InvalidCategoryException::class)
+    fun handleInvalidCategory(ex: InvalidCategoryException?): ResponseEntity<String?> {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).build<String?>()
+    }
+
+}
+
+
+

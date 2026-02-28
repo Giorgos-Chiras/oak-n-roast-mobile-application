@@ -8,6 +8,6 @@ enum class MenuItemCategory {
     REFRESHMENT,
     PASTRY,
     SWEET,
-    SANDWHICHES,
+    SANDWICHES,
     OTHER
 }

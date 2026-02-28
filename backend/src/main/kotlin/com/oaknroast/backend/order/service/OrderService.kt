@@ -5,5 +5,5 @@ import java.util.Optional
 
 interface OrderService {
 
-     open fun getOrderById(id: Long): Order;
+      fun getOrderById(id: Long): Order;
 }

@@ -4,7 +4,7 @@ plugins {
     id("io.spring.dependency-management") version "1.1.6"
     kotlin("jvm") version "2.0.20"
     kotlin("plugin.spring") version "2.0.20"
-    kotlin("plugin.jpa")
+    kotlin("plugin.jpa") version "2.0.20"
 }
 
 java {
@@ -26,6 +26,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.mariadb.jdbc:mariadb-java-client:3.1.4")
     testImplementation("com.h2database:h2")
+    testImplementation(kotlin("test"))
 
 
 }

@@ -13,17 +13,22 @@ import org.springframework.web.bind.annotation.*
 class OrderController(private val orderService: OrderServiceImp, private val orderMapper: OrderMapper) {
 
     @GetMapping("/orders/{id}")
-    fun get(@PathVariable id: Long): ResponseEntity<OrderDTO> {
+    fun getOrder(@PathVariable id: Long): ResponseEntity<OrderDTO> {
         val orderEntity = orderService.getOrderById(id)
         val orderDto = orderMapper.toDTO(orderEntity)
         return ResponseEntity.ok(orderDto)
     }
 
+//    @PostMapping("/orders")
+//    fun postOrder(@RequestBody orderDTO: OrderDTO): ResponseEntity<OrderDTO> {
+//
+//    }
+
     @ControllerAdvice
     class TaskExceptionHandler {
         @ExceptionHandler(OrderNotFoundException::class)
         fun handleOrderNotFound(ex: OrderNotFoundException?): ResponseEntity<String?> {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build<String?>()
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build<String?>()
         }
 
     }
