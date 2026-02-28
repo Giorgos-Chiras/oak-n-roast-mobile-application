@@ -7,19 +7,19 @@ import java.math.BigDecimal
 @Entity
 @Table(name = "menu_items")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorValue("MENU_ITEM")
 @DiscriminatorColumn(name = "dtype", discriminatorType = DiscriminatorType.STRING)
+@DiscriminatorValue("MENU_ITEM")
 open class MenuItem(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-     var id: Long?,
-
-     var name: String,
-     var description: String,
+    open var id: Long? = null,
+//
+    open var name: String,
+    open var description: String?,
 
     @Column(nullable = false, precision = 10, scale = 2)
-     var basePrice: BigDecimal,
+    open var basePrice: BigDecimal,
 
     @Enumerated(EnumType.STRING)
-     var category: MenuItemCategory
+    open var category: MenuItemCategory
 )

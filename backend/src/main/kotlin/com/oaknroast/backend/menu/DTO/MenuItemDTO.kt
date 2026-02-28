@@ -5,7 +5,7 @@ import com.oaknroast.backend.menu.enums.MenuItemCategory
 import java.math.BigDecimal
 
 data class MenuItemDTO(
-    var id: Long?,
+    var id: Long? = null,
     var name: String?,
     var description: String?,
     var basePrice: BigDecimal,

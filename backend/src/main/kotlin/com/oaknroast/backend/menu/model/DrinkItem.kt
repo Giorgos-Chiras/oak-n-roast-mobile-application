@@ -7,14 +7,14 @@ import java.math.BigDecimal
 
 @Entity
 @DiscriminatorValue("DRINK_ITEM")
-class DrinkItem(
-      id: Long?,
+
+ class DrinkItem(
       name: String,
-      description: String,
+      description: String?,
       basePrice: BigDecimal,
       category: MenuItemCategory,
 
     @ElementCollection
     @Enumerated(EnumType.STRING)
-    var availableCustomizations: MutableSet<CustomizationType> = mutableSetOf()
-) : MenuItem(id, name, description, basePrice, category)
+    var availableCustomizations: MutableList<CustomizationType> = mutableListOf(),
+) : MenuItem(name = name, description = description, basePrice = basePrice, category =  category)
