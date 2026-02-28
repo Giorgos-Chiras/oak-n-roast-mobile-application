@@ -31,6 +31,34 @@ class MenuItemServiceImpl(
         return menuItemMapper.toDTO(menuItemEntity)
     }
 
+    override fun getAllMenuItems() : List<MenuItemDTO> {
+        val menuItemsDTO : MutableList<MenuItemDTO> = mutableListOf<MenuItemDTO>()
+        val items : List<MenuItem> = menuItemRepository.findAll()
+
+        for(item in items){
+            menuItemsDTO.add(menuItemMapper.toDTO(item))
+        }
+        return menuItemsDTO
+    }
+
+    override fun getMenuItemByCategory(category: String) : List<MenuItemDTO>{
+        try{
+            MenuItemCategory.valueOf(category)
+        }
+       catch (ex: IllegalArgumentException){
+           throw InvalidMenuItemException(category)
+       }
+
+        var menuItemsDTO : MutableList<MenuItemDTO> = mutableListOf()
+        var items : List<MenuItem> = menuItemRepository.findMenuItemsByCategory(MenuItemCategory.valueOf(category))
+
+        for( item in items){
+            menuItemsDTO.add(menuItemMapper.toDTO(item))
+        }
+        return menuItemsDTO
+    }
+
+
     override fun createMenuItem(menuItem: MenuItemCreateDTO): MenuItemDTO {
         menuItemValidator.validateCreateMenuItem(menuItem)
 

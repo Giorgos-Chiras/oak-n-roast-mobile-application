@@ -3,6 +3,7 @@ package com.oaknroast.backend.menu.controller
 import com.oaknroast.backend.menu.DTO.MenuItemCreateDTO
 import com.oaknroast.backend.menu.DTO.MenuItemDTO
 import com.oaknroast.backend.menu.DTO.MenuItemUpdateDTO
+import com.oaknroast.backend.menu.exception.InvalidCategoryException
 import com.oaknroast.backend.menu.exception.InvalidMenuItemException
 import com.oaknroast.backend.menu.exception.MenuItemNotFoundException
 import com.oaknroast.backend.menu.service.MenuItemService
@@ -17,6 +18,18 @@ class MenuItemController(private val menuItemService: MenuItemService) {
     @GetMapping("/menu/items/{id}")
     fun getMenuItem(@PathVariable id: Long): ResponseEntity<MenuItemDTO> {
         return ResponseEntity.ok(menuItemService.getMenuItemById(id))
+    }
+
+    @GetMapping("/menu/items")
+    fun getAllMenuItems(): ResponseEntity<List<MenuItemDTO>> {
+        return ResponseEntity.ok(menuItemService.getAllMenuItems())
+    }
+
+    @GetMapping("/menu/items/category/{category}")
+    fun getMenuItem(@PathVariable category: String): ResponseEntity<List<MenuItemDTO>> {
+        val normalizedCategory = category.trim().uppercase()
+        return ResponseEntity.ok(menuItemService.getMenuItemByCategory(normalizedCategory))
+
     }
 
     @PostMapping("/menu/items")
@@ -73,6 +86,11 @@ class TaskExceptionHandler {
 
     @ExceptionHandler(InvalidMenuItemException::class)
     fun handleInvalidMenuItem(ex: InvalidMenuItemException?): ResponseEntity<String?> {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).build<String?>()
+    }
+
+    @ExceptionHandler(InvalidCategoryException::class)
+    fun handleInvalidCategory(ex: InvalidCategoryException?): ResponseEntity<String?> {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).build<String?>()
     }
 

@@ -101,6 +101,31 @@ class MenuItemControllerTests {
 
     }
 
+    @Test
+    fun shouldGetAllMenuItems() {
+        val response=restTemplate.getForEntity("/menu/items", List::class.java)
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response).isNotNull()
+
+        assertThat(response.body.size).isEqualTo(23)
+    }
+
+    @Test
+    fun shouldNotGetItemsInvalidCategory() {
+        val response=restTemplate.getForEntity("/menu/items/category/random", MutableList::class.java)
+        assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
+
+    }
+
+    @Test
+    fun shouldGetAllColdCoffeeMenuItems() {
+        val response=restTemplate.getForEntity("/menu/items/category/cold_coffee", MutableList::class.java)
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(response).isNotNull()
+
+        assertThat(response.body.size).isEqualTo(4)
+    }
+
 
     @Test
     fun shouldNotGetMenuItem() {
@@ -610,6 +635,21 @@ class MenuItemControllerTests {
         assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
 
     }
+
+    @Test
+    fun removeCustomizationFromMenuItemTest() {
+
+        val response = restTemplate.exchange(
+            "/menu/items/18/customization/remove/SYRUP",
+            HttpMethod.PUT,
+            null,
+            MenuItemDTO::class.java
+        )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
+
+    }
+
 
     @Test
     fun removeCustomizationThatDoesntExistToItemTest() {

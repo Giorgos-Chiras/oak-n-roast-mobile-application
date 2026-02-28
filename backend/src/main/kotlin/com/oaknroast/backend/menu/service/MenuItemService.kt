@@ -7,6 +7,8 @@ import com.oaknroast.backend.menu.DTO.MenuItemUpdateDTO
 interface MenuItemService {
 
     fun getMenuItemById(id: Long): MenuItemDTO
+    fun getAllMenuItems(): List<MenuItemDTO>
+    fun getMenuItemByCategory(category: String): List<MenuItemDTO>
     fun createMenuItem(menuItem: MenuItemCreateDTO): MenuItemDTO
     fun updateMenuItem(id: Long, menuItem: MenuItemUpdateDTO): MenuItemDTO
     fun deleteMenuItem(id: Long)
