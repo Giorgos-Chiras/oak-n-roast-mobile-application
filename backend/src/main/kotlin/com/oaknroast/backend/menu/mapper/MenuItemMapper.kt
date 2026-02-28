@@ -48,8 +48,6 @@ class MenuItemMapper {
 
 
 
-
-
         var type: String = menuItem.type
         if (type == "DRINK_ITEM"){
             var customization: List<String> = menuItem.customization

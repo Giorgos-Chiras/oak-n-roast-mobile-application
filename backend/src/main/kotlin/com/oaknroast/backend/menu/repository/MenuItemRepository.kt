@@ -12,5 +12,4 @@ interface MenuItemRepository : JpaRepository<MenuItem, Long> {
 
     fun findMenuItemById(id: Long) : Optional<MenuItem>
     fun save(menuItem: MenuItem): MenuItem
-
 }
