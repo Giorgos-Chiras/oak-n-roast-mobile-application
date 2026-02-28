@@ -2,6 +2,7 @@ package com.oaknroast.backend.menu.controller
 
 import com.oaknroast.backend.menu.DTO.MenuItemCreateDTO
 import com.oaknroast.backend.menu.DTO.MenuItemDTO
+import com.oaknroast.backend.menu.DTO.MenuItemUpdateDTO
 import com.oaknroast.backend.menu.exception.InvalidMenuItemException
 import com.oaknroast.backend.menu.exception.MenuItemNotFoundException
 import com.oaknroast.backend.menu.service.MenuItemService
@@ -26,11 +27,44 @@ class MenuItemController(private val menuItemService: MenuItemService) {
         val uri = URI.create("/menu/items/${createdMenuItem.id}")
         return ResponseEntity.created(uri).body(createdMenuItem)
     }
+
+    @PutMapping("/menu/items/{id}")
+    fun updateMenuItem(
+        @PathVariable id: Long,
+        @RequestBody dto: MenuItemUpdateDTO
+    ): ResponseEntity<MenuItemDTO> {
+        val updatedMenuItem = menuItemService.updateMenuItem(id, dto)
+        return ResponseEntity.ok(updatedMenuItem)
+
+    }
+
+    @DeleteMapping("/menu/items/{id}")
+    fun deleteMenuItem(@PathVariable id: Long): ResponseEntity<Void> {
+        menuItemService.deleteMenuItem(id)
+        return ResponseEntity.noContent().build()
+    }
+
+    @PutMapping("/menu/items/{id}/customization/add/{customizationType}")
+    fun addCustomizationItem(
+        @PathVariable id: Long,
+        @PathVariable customizationType: String
+    ): ResponseEntity<MenuItemDTO> {
+        val menuItemDTO: MenuItemDTO = menuItemService.addCustomization(id, customizationType)
+        return ResponseEntity.ok(menuItemDTO)
+    }
+
+    @PutMapping("/menu/items/{id}/customization/remove/{customizationType}")
+    fun removeCustomizationItem(
+        @PathVariable id: Long,
+        @PathVariable customizationType: String
+    ): ResponseEntity<MenuItemDTO> {
+        val menuItemDTO: MenuItemDTO = menuItemService.removeCustomization(id, customizationType)
+        return ResponseEntity.ok(menuItemDTO)
+    }
 }
 
 
 @ControllerAdvice
-
 class TaskExceptionHandler {
     @ExceptionHandler(MenuItemNotFoundException::class)
     fun handleOrderNotFound(ex: MenuItemNotFoundException?): ResponseEntity<String?> {

@@ -2,11 +2,15 @@ package com.oaknroast.backend.menu.service
 
 import com.oaknroast.backend.menu.DTO.MenuItemCreateDTO
 import com.oaknroast.backend.menu.DTO.MenuItemDTO
-import com.oaknroast.backend.menu.model.MenuItem
+import com.oaknroast.backend.menu.DTO.MenuItemUpdateDTO
 
 interface MenuItemService {
 
-    fun getMenuItemById(id: Long) : MenuItemDTO
-    fun createMenuItem(menuItem: MenuItemCreateDTO) : MenuItemDTO
+    fun getMenuItemById(id: Long): MenuItemDTO
+    fun createMenuItem(menuItem: MenuItemCreateDTO): MenuItemDTO
+    fun updateMenuItem(id: Long, menuItem: MenuItemUpdateDTO): MenuItemDTO
+    fun deleteMenuItem(id: Long)
+    fun addCustomization(id: Long, category: String): MenuItemDTO
+    fun removeCustomization(id: Long, customization: String): MenuItemDTO
 
 }

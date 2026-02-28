@@ -1,13 +1,20 @@
 package com.oaknroast.backend.menu.service
 
+import com.oaknroast.backend.customization.enums.CustomizationType
+import com.oaknroast.backend.customization.model.CustomizationOption
 import com.oaknroast.backend.menu.DTO.MenuItemCreateDTO
 import com.oaknroast.backend.menu.DTO.MenuItemDTO
-import com.oaknroast.backend.menu.validator.MenuItemValidator
+import com.oaknroast.backend.menu.DTO.MenuItemUpdateDTO
+import com.oaknroast.backend.menu.enums.MenuItemCategory
+import com.oaknroast.backend.menu.exception.InvalidMenuItemException
 import com.oaknroast.backend.menu.exception.MenuItemNotFoundException
 import com.oaknroast.backend.menu.mapper.MenuItemMapper
+import com.oaknroast.backend.menu.model.DrinkItem
 import com.oaknroast.backend.menu.model.MenuItem
 import com.oaknroast.backend.menu.repository.MenuItemRepository
+import com.oaknroast.backend.menu.validator.MenuItemValidator
 import org.springframework.stereotype.Service
+import java.util.Optional
 
 @Service
 class MenuItemServiceImpl(
@@ -36,6 +43,75 @@ class MenuItemServiceImpl(
         println("Name: $menuItemEntity.name")
 
         return menuItemMapper.toDTO(savedEntity)
+
+    }
+
+    override fun updateMenuItem(id: Long, menuItem: MenuItemUpdateDTO): MenuItemDTO {
+
+        menuItemValidator.validateMenuUpdateItem(menuItem)
+
+        val existingItem = menuItemRepository.findById(id)
+            .orElseThrow { MenuItemNotFoundException(id) }
+
+        existingItem.name = menuItem.name ?: existingItem.name
+        existingItem.description = menuItem.description ?: existingItem.description
+
+        existingItem.category = menuItem.category
+            ?.let { MenuItemCategory.valueOf(it) } ?: existingItem.category
+
+        existingItem.basePrice = menuItem.basePrice ?: existingItem.basePrice
+
+
+        menuItemRepository.save(existingItem)
+
+        val updatedExistingItem = menuItemRepository.findById(id)
+            .orElseThrow { MenuItemNotFoundException(id) }
+
+        return menuItemMapper.toDTO(updatedExistingItem)
+    }
+
+    override fun deleteMenuItem(id: Long) {
+        menuItemRepository.findById(id)
+            .orElseThrow { MenuItemNotFoundException(id) }
+
+        menuItemRepository.deleteById(id)
+    }
+
+    override fun addCustomization(id: Long, customization: String) :MenuItemDTO {
+        val menuItem = menuItemRepository.findById(id)
+            .orElseThrow { MenuItemNotFoundException(id) }
+
+
+        if(menuItem is DrinkItem){
+            menuItemValidator.validateAddCustomization(menuItem.availableCustomizations, customization)
+
+            menuItem.availableCustomizations.add(CustomizationType.valueOf(customization))
+        }
+        else{
+            throw InvalidMenuItemException("Menu Item can't have customizations ")
+        }
+
+       var updatedMenuItem :  MenuItem = menuItemRepository.save(menuItem)
+        return menuItemMapper.toDTO(updatedMenuItem)
+
+    }
+
+    override fun removeCustomization(id: Long, customization: String) : MenuItemDTO {
+        val menuItem = menuItemRepository.findById(id)
+            .orElseThrow { MenuItemNotFoundException(id) }
+
+
+        if(menuItem is DrinkItem){
+            menuItemValidator.validateRemoveCustomization(menuItem.availableCustomizations, customization)
+
+            menuItem.availableCustomizations.remove(CustomizationType.valueOf(customization))
+        }
+        else{
+            throw InvalidMenuItemException("Menu Item can't have customizations ")
+        }
+
+        var updatedMenuItem :  MenuItem = menuItemRepository.save(menuItem)
+        return menuItemMapper.toDTO(updatedMenuItem)
 
     }
 }
