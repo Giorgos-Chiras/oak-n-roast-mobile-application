@@ -112,7 +112,7 @@ class MenuItemControllerTests {
 
     @Test
     fun shouldNotGetItemsInvalidCategory() {
-        val response=restTemplate.getForEntity("/menu/items/category/random", MutableList::class.java)
+        val response=restTemplate.getForEntity("/menu/items/category/random", String::class.java)
         assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
 
     }
@@ -223,8 +223,6 @@ class MenuItemControllerTests {
         executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
     )
     fun createStandardMenuItemTest() {
-        // 1. Create a DTO for a non-drink item (e.g., a Pastry)
-        // We pass an empty list for customizations since it's a standard menu item
         val standardItemDTO = MenuItemCreateDTO(
             name = "Butter Croissant",
             description = "Flaky French butter pastry",
@@ -320,6 +318,22 @@ class MenuItemControllerTests {
         val resp5 = restTemplate.postForEntity("/menu/items", illegalCustomizationDTO, String::class.java)
         assertEquals(HttpStatus.BAD_REQUEST, resp5.statusCode)
     }
+
+    @Test
+    fun addDrinkItemWithDuplicateCustomizations() {
+            val menuItem = MenuItemCreateDTO(
+                name = "Coffee",
+                description = "Should fail",
+                basePrice = BigDecimal("1.00"),
+                category = "HOT_COFFEE",
+                type = "DRINK_ITEM",
+                customization = listOf("SUGAR", "SUGAR")
+            )
+            val response = restTemplate.postForEntity("/menu/items", menuItem, String::class.java)
+            assertEquals(HttpStatus.BAD_REQUEST, response.statusCode)
+    }
+
+
 
     // UPDATE TESTS
     @Test
@@ -573,10 +587,10 @@ class MenuItemControllerTests {
     fun addCustomizationThatDoesntExistToItemTest() {
 
         val response = restTemplate.exchange(
-            "/menu/items/1/customization/add/RANDOM",
+            "/menu/items/1/customization/add/random",
             HttpMethod.PUT,
             null,
-            MenuItemDTO::class.java
+            String::class.java
         )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
@@ -587,10 +601,10 @@ class MenuItemControllerTests {
     fun addDuplicateCustomizationToItemTest() {
 
         val response = restTemplate.exchange(
-            "/menu/items/1/customization/add/RANDOM",
+            "/menu/items/1/customization/add/sugar",
             HttpMethod.PUT,
             null,
-            MenuItemDTO::class.java
+            String::class.java
         )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
@@ -600,8 +614,9 @@ class MenuItemControllerTests {
     @Test
     fun removeCustomizationFromItemTest() {
 
+
         val response = restTemplate.exchange(
-            "/menu/items/1/customization/remove/SUGAR",
+            "/menu/items/1/customization/remove/sugar",
             HttpMethod.PUT,
             null,
             MenuItemDTO::class.java
@@ -626,10 +641,10 @@ class MenuItemControllerTests {
     fun removeCustomizationThatItemDoesntHaveTest() {
 
         val response = restTemplate.exchange(
-            "/menu/items/1/customization/remove/SYRUP",
+            "/menu/items/1/customization/remove/syrup",
             HttpMethod.PUT,
             null,
-            MenuItemDTO::class.java
+            String::class.java
         )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
@@ -640,10 +655,10 @@ class MenuItemControllerTests {
     fun removeCustomizationFromMenuItemTest() {
 
         val response = restTemplate.exchange(
-            "/menu/items/18/customization/remove/SYRUP",
+            "/menu/items/18/customization/remove/syrup",
             HttpMethod.PUT,
             null,
-            MenuItemDTO::class.java
+            String::class.java
         )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
@@ -655,10 +670,10 @@ class MenuItemControllerTests {
     fun removeCustomizationThatDoesntExistToItemTest() {
 
         val response = restTemplate.exchange(
-            "/menu/items/1/customization/remove/RANDOM",
+            "/menu/items/1/customization/remove/random",
             HttpMethod.PUT,
             null,
-            MenuItemDTO::class.java
+            String::class.java
         )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)

@@ -103,6 +103,10 @@ class MenuItemValidator {
             throw InvalidMenuItemException("Type $type does not support customization")
         }
 
+        val hasDuplicate =  customizations.size != customizations.toSet().size
+        if(hasDuplicate)
+            throw InvalidMenuItemException("Duplicate customizations")
+
         for (customization in customizations) {
             try {
                 CustomizationType.valueOf(customization)

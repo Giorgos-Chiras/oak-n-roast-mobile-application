@@ -62,7 +62,9 @@ class MenuItemController(private val menuItemService: MenuItemService) {
         @PathVariable id: Long,
         @PathVariable customizationType: String
     ): ResponseEntity<MenuItemDTO> {
-        val menuItemDTO: MenuItemDTO = menuItemService.addCustomization(id, customizationType)
+        val normalizedCustomization = customizationType.trim().uppercase()
+
+        val menuItemDTO: MenuItemDTO = menuItemService.addCustomization(id, normalizedCustomization)
         return ResponseEntity.ok(menuItemDTO)
     }
 
@@ -71,7 +73,9 @@ class MenuItemController(private val menuItemService: MenuItemService) {
         @PathVariable id: Long,
         @PathVariable customizationType: String
     ): ResponseEntity<MenuItemDTO> {
-        val menuItemDTO: MenuItemDTO = menuItemService.removeCustomization(id, customizationType)
+        val normalizedCustomization = customizationType.trim().uppercase()
+
+        val menuItemDTO: MenuItemDTO = menuItemService.removeCustomization(id, normalizedCustomization)
         return ResponseEntity.ok(menuItemDTO)
     }
 }
@@ -81,17 +85,19 @@ class MenuItemController(private val menuItemService: MenuItemService) {
 class TaskExceptionHandler {
     @ExceptionHandler(MenuItemNotFoundException::class)
     fun handleOrderNotFound(ex: MenuItemNotFoundException?): ResponseEntity<String?> {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).build<String?>()
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex?.message)
     }
 
     @ExceptionHandler(InvalidMenuItemException::class)
     fun handleInvalidMenuItem(ex: InvalidMenuItemException?): ResponseEntity<String?> {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).build<String?>()
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex?.message)
+
     }
 
     @ExceptionHandler(InvalidCategoryException::class)
     fun handleInvalidCategory(ex: InvalidCategoryException?): ResponseEntity<String?> {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).build<String?>()
+
     }
 
 }
