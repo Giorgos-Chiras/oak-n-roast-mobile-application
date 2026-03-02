@@ -6,7 +6,7 @@ import jakarta.persistence.*
 
 @Entity
 @Table(name = "customization_option")
- class CustomizationOption(
+ class Customization(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long?= null,

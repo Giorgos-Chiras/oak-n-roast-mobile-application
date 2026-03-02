@@ -1,8 +1,6 @@
 package com.oaknroast.backend.order.mapper
 
-import com.oaknroast.backend.customization.model.CustomizationOption
-import com.oaknroast.backend.menu.model.MenuItem
-import com.oaknroast.backend.order.DTO.OrderItemCreateDTO
+import com.oaknroast.backend.customization.model.Customization
 import com.oaknroast.backend.order.DTO.OrderItemDTO
 import com.oaknroast.backend.order.model.OrderItem
 import org.springframework.stereotype.Service
@@ -14,7 +12,7 @@ class OrderItemMapper {
         var id: Long? = item.id
         var quantity: Int = item.quantity
         var menuItem: Long? = item.menuItem.id
-        var customizations: MutableList<CustomizationOption> = item.customizations
+        var customizations: MutableList<Customization> = item.customizations
 
         return OrderItemDTO(id,menuItem,quantity,customizations)
     }

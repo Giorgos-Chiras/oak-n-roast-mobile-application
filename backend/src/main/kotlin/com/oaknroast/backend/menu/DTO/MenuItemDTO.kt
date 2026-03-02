@@ -1,7 +1,5 @@
 package com.oaknroast.backend.menu.DTO
 
-import com.oaknroast.backend.customization.model.CustomizationOption
-import com.oaknroast.backend.menu.enums.MenuItemCategory
 import java.math.BigDecimal
 
 data class MenuItemDTO(

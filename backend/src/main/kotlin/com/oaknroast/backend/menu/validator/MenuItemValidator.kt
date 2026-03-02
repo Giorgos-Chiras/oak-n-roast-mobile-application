@@ -66,14 +66,14 @@ class MenuItemValidator {
     }
 
     private fun validateEmptyFields(item: MenuItemCreateDTO) {
-        if (item.name.isEmpty()) throw InvalidMenuItemException("Name is empty")
+        if (item.name.isBlank()) throw InvalidMenuItemException("Name is empty")
         if (item.basePrice == null) throw InvalidMenuItemException("Price is null")
         if (item.category.isEmpty()) throw InvalidMenuItemException("Category is null")
         if (item.type.isEmpty()) throw InvalidMenuItemException("Type is null")
     }
 
     private fun validateEmptyFields(item: MenuItem) {
-        if (item.name.isEmpty()) throw InvalidMenuItemException("Name is empty")
+        if (item.name.isBlank()) throw InvalidMenuItemException("Name is empty")
         if (item.basePrice == null) throw InvalidMenuItemException("Price is null")
     }
 

@@ -5,5 +5,6 @@ enum class CustomizationType {
     MILK,
     SUGAR,
     SYRUP,
-    OTHER_SWEETENERS
+    OTHER_SWEETENERS,
+    OTHER
 }

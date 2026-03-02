@@ -37,8 +37,6 @@ import java.math.BigDecimal
 )
 class MenuItemControllerTests {
 
-    @Autowired
-    private lateinit var menuItemRepository: MenuItemRepository
 
     @Autowired
     private lateinit var restTemplate: TestRestTemplate
@@ -58,7 +56,6 @@ class MenuItemControllerTests {
         assertThat(row["dtype"]).isEqualTo("DRINK_ITEM")
         assertThat(row["name"]).isEqualTo("Fresh Orange Juice")
         assertThat(row["description"]).isEqualTo("Freshly squeezed Cypriot oranges")
-        //assertThat(row["base_price"]).isEqualTo(BigDecimal(3.50))
         assertThat(row["category"]).isEqualTo("COLD_BEVERAGE")
     }
 
