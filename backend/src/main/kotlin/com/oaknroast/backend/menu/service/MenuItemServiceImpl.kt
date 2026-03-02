@@ -46,7 +46,7 @@ class MenuItemServiceImpl(
             MenuItemCategory.valueOf(category)
         }
        catch (ex: IllegalArgumentException){
-           throw InvalidMenuItemException(category)
+           throw InvalidMenuItemException("Invalid category: $category")
        }
 
         var menuItemsDTO : MutableList<MenuItemDTO> = mutableListOf()
@@ -65,10 +65,8 @@ class MenuItemServiceImpl(
         var menuItemEntity: MenuItem = menuItemMapper.toEntity(menuItem)
 
 
+
         val savedEntity = menuItemRepository.save(menuItemEntity)
-        println("Saved menu item: $savedEntity")
-        println("ID: $savedEntity.id")
-        println("Name: $menuItemEntity.name")
 
         return menuItemMapper.toDTO(savedEntity)
 
