@@ -53,7 +53,6 @@ class MenuItemMapper {
             var customization: List<String> = menuItem.customization
             var availableCustomizations: MutableList<CustomizationType> = mutableListOf()
 
-            //TODO: Validate
             for(item in customization){
                 availableCustomizations.add(CustomizationType.valueOf(item))
             }

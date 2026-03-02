@@ -1,7 +1,6 @@
 package com.oaknroast.backend.menu.service
 
 import com.oaknroast.backend.customization.enums.CustomizationType
-import com.oaknroast.backend.customization.model.CustomizationOption
 import com.oaknroast.backend.menu.DTO.MenuItemCreateDTO
 import com.oaknroast.backend.menu.DTO.MenuItemDTO
 import com.oaknroast.backend.menu.DTO.MenuItemUpdateDTO
@@ -14,7 +13,6 @@ import com.oaknroast.backend.menu.model.MenuItem
 import com.oaknroast.backend.menu.repository.MenuItemRepository
 import com.oaknroast.backend.menu.validator.MenuItemValidator
 import org.springframework.stereotype.Service
-import java.util.Optional
 
 @Service
 class MenuItemServiceImpl(

@@ -1,6 +1,6 @@
 package com.oaknroast.backend.order.model
 
-import com.oaknroast.backend.customization.model.CustomizationOption
+import com.oaknroast.backend.customization.model.Customization
 import com.oaknroast.backend.menu.model.MenuItem
 import jakarta.persistence.*
 
@@ -27,6 +27,6 @@ class OrderItem(
         joinColumns = [JoinColumn(name = "order_item_id")],
         inverseJoinColumns = [JoinColumn(name = "customization_id")]
     )
-    var customizations: MutableList<CustomizationOption> = mutableListOf(),
+    var customizations: MutableList<Customization> = mutableListOf(),
     var note: String? = null
 )
