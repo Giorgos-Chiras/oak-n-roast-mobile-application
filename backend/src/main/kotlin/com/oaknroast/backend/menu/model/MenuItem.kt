@@ -21,5 +21,7 @@ open class MenuItem(
     open var basePrice: BigDecimal,
 
     @Enumerated(EnumType.STRING)
-    open var category: MenuItemCategory
+    open var category: MenuItemCategory,
+
+    open var activeStatus : Boolean = true
 )

@@ -62,7 +62,7 @@ class MenuItemControllerTests {
 
     @Test
     fun shouldGetMenuItemById() {
-        val response = restTemplate.getForEntity("/menu/items/18", MenuItemDTO::class.java)
+        val response = restTemplate.getForEntity("/menu-items/18", MenuItemDTO::class.java)
         assertEquals(HttpStatus.OK, response.statusCode)
 
         val item = response.body
@@ -80,7 +80,7 @@ class MenuItemControllerTests {
 
     @Test
     fun shouldGetDrinkItem() {
-        val response = restTemplate.getForEntity("/menu/items/1", MenuItemDTO::class.java)
+        val response = restTemplate.getForEntity("/menu-items/1", MenuItemDTO::class.java)
         assertEquals(HttpStatus.OK, response.statusCode)
 
         val item = response.body
@@ -100,7 +100,7 @@ class MenuItemControllerTests {
 
     @Test
     fun shouldGetAllMenuItems() {
-        val response=restTemplate.getForEntity("/menu/items", List::class.java)
+        val response=restTemplate.getForEntity("/menu-items", List::class.java)
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(response).isNotNull()
 
@@ -109,14 +109,14 @@ class MenuItemControllerTests {
 
     @Test
     fun shouldNotGetItemsInvalidCategory() {
-        val response=restTemplate.getForEntity("/menu/items/category/random", String::class.java)
+        val response=restTemplate.getForEntity("/menu-items?category=random", String::class.java)
         assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
 
     }
 
     @Test
     fun shouldGetAllColdCoffeeMenuItems() {
-        val response=restTemplate.getForEntity("/menu/items/category/cold_coffee", MutableList::class.java)
+        val response=restTemplate.getForEntity("/menu-items?category=cold_coffee", MutableList::class.java)
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(response).isNotNull()
 
@@ -126,20 +126,45 @@ class MenuItemControllerTests {
 
     @Test
     fun shouldNotGetMenuItem() {
-        val response = restTemplate.getForEntity("/menu/items/999", String::class.java)
+        val response = restTemplate.getForEntity("/menu-items/999", String::class.java)
 
         assertEquals(HttpStatus.NOT_FOUND, response.statusCode)
     }
 
     @Test
-    @SqlMergeMode(SqlMergeMode.MergeMode.OVERRIDE)
+    fun shouldGetAllActiveMenuItems() {
+        val response = restTemplate.getForEntity("/menu-items/active", Array<MenuItemDTO>::class.java)
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
 
+        val items = response.body!!
+        assertThat(items).isNotEmpty
+
+        assertThat(items.all { it.activeStatus }).isTrue()
+
+         assertThat(items.size).isEqualTo(20)
+    }
+
+    @Test
+    fun shouldGetActiveMenuItemsByCategory() {
+        val category = "COLD_BEVERAGE"
+        val response = restTemplate.getForEntity("/menu-items/active?category=$category", Array<MenuItemDTO>::class.java)
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+
+        val items = response.body!!
+        assertThat(items).isNotEmpty
+
+        assertThat(items.all { it.activeStatus }).isTrue()
+        assertThat(items.all { it.category.equals(category, ignoreCase = true) }).isTrue()
+    }
+
+    //CREATE TESTS
+    @Test
+    @SqlMergeMode(SqlMergeMode.MergeMode.OVERRIDE)
     @Sql(
         scripts = ["/sql/clean.sql"],
         executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
     )
 
-    //CREATE TESTS
     fun createDrinkItemTest() {
 
 
@@ -154,7 +179,7 @@ class MenuItemControllerTests {
 
 
         val response = restTemplate.postForEntity(
-            "/menu/items",
+            "/menu-items",
             createDTO,
             MenuItemDTO::class.java
         )
@@ -187,7 +212,7 @@ class MenuItemControllerTests {
             customization = listOf("SUGAR")
         )
 
-        val response2 = restTemplate.postForEntity("/menu/items", secondItemDTO, MenuItemDTO::class.java)
+        val response2 = restTemplate.postForEntity("/menu-items", secondItemDTO, MenuItemDTO::class.java)
         assertEquals(HttpStatus.CREATED, response2.statusCode)
         val body2 = response2.body!!
 
@@ -230,7 +255,7 @@ class MenuItemControllerTests {
         )
 
         val response = restTemplate.postForEntity(
-            "/menu/items",
+            "/menu-items",
             standardItemDTO,
             MenuItemDTO::class.java
         )
@@ -274,7 +299,7 @@ class MenuItemControllerTests {
             type = "DRINK_ITEM",
             customization = emptyList()
         )
-        val resp1 = restTemplate.postForEntity("/menu/items", negativePriceDTO, String::class.java)
+        val resp1 = restTemplate.postForEntity("/menu-items", negativePriceDTO, String::class.java)
         assertEquals(HttpStatus.BAD_REQUEST, resp1.statusCode)
 
 
@@ -288,7 +313,7 @@ class MenuItemControllerTests {
             customization = emptyList()
         )
 
-        val resp3 = restTemplate.postForEntity("/menu/items", invalidCategoryDTO, String::class.java)
+        val resp3 = restTemplate.postForEntity("/menu-items", invalidCategoryDTO, String::class.java)
         assertEquals(HttpStatus.BAD_REQUEST, resp3.statusCode)
 
         // 3. Random Type
@@ -300,7 +325,7 @@ class MenuItemControllerTests {
             type = "FREDDO_ESPRESSO",
             customization = emptyList()
         )
-        val resp4 = restTemplate.postForEntity("/menu/items", randomType, String::class.java)
+        val resp4 = restTemplate.postForEntity("/menu-items", randomType, String::class.java)
         assertEquals(HttpStatus.BAD_REQUEST, resp4.statusCode)
 
         // 4. Customization on menu item
@@ -312,7 +337,7 @@ class MenuItemControllerTests {
             type = "MENU_ITEM",
             customization = listOf("SUGAR")
         )
-        val resp5 = restTemplate.postForEntity("/menu/items", illegalCustomizationDTO, String::class.java)
+        val resp5 = restTemplate.postForEntity("/menu-items", illegalCustomizationDTO, String::class.java)
         assertEquals(HttpStatus.BAD_REQUEST, resp5.statusCode)
     }
 
@@ -326,7 +351,7 @@ class MenuItemControllerTests {
                 type = "DRINK_ITEM",
                 customization = listOf("SUGAR", "SUGAR")
             )
-            val response = restTemplate.postForEntity("/menu/items", menuItem, String::class.java)
+            val response = restTemplate.postForEntity("/menu-items", menuItem, String::class.java)
             assertEquals(HttpStatus.BAD_REQUEST, response.statusCode)
     }
 
@@ -345,7 +370,7 @@ class MenuItemControllerTests {
 
         val requestEntity = HttpEntity(updateDTO)
         val response = restTemplate.exchange(
-            "/menu/items/1",
+            "/menu-items/1",
             HttpMethod.PUT,
             requestEntity,
             MenuItemDTO::class.java
@@ -377,7 +402,7 @@ class MenuItemControllerTests {
             )
         val requestEntity = HttpEntity(updateDTO)
         val response = restTemplate.exchange(
-            "/menu/items/1",
+            "/menu-items/1",
             HttpMethod.PUT,
             requestEntity,
             MenuItemDTO::class.java
@@ -408,14 +433,14 @@ class MenuItemControllerTests {
 
         val requestEntity = HttpEntity(emptyNameDTO)
         val response = restTemplate.exchange(
-            "/menu/items/1",
+            "/menu-items/1",
             HttpMethod.PUT,
             requestEntity,
             String::class.java
         )
         assertEquals(HttpStatus.BAD_REQUEST, response.statusCode)
 
-        val itemResponse = restTemplate.getForEntity("/menu/items/1", MenuItemDTO::class.java)
+        val itemResponse = restTemplate.getForEntity("/menu-items/1", MenuItemDTO::class.java)
         val item = itemResponse.body
         assertThat(item!!.id).isEqualTo(1L)
         assertThat(item.type).isEqualTo("DRINK_ITEM")
@@ -436,14 +461,14 @@ class MenuItemControllerTests {
 
         val requestEntity = HttpEntity(negativePriceDTO)
         val response = restTemplate.exchange(
-            "/menu/items/1",
+            "/menu-items/1",
             HttpMethod.PUT,
             requestEntity,
             String::class.java
         )
         assertEquals(HttpStatus.BAD_REQUEST, response.statusCode)
 
-        val itemResponse = restTemplate.getForEntity("/menu/items/1", MenuItemDTO::class.java)
+        val itemResponse = restTemplate.getForEntity("/menu-items/1", MenuItemDTO::class.java)
         val item = itemResponse.body
         assertThat(item!!.id).isEqualTo(1L)
         assertThat(item.type).isEqualTo("DRINK_ITEM")
@@ -464,7 +489,7 @@ class MenuItemControllerTests {
 
         val requestEntity = HttpEntity(invalidCategoryDTO)
         val response = this.restTemplate.exchange(
-            "/menu/items/1",
+            "/menu-items/1",
             HttpMethod.PUT,
             requestEntity,
             String::class.java
@@ -472,7 +497,7 @@ class MenuItemControllerTests {
 
         assertEquals(HttpStatus.BAD_REQUEST, response.statusCode)
 
-        val itemResponse = restTemplate.getForEntity("/menu/items/1", MenuItemDTO::class.java)
+        val itemResponse = restTemplate.getForEntity("/menu-items/1", MenuItemDTO::class.java)
         val item = itemResponse.body
         assertThat(item!!.id).isEqualTo(1L)
         assertThat(item.type).isEqualTo("DRINK_ITEM")
@@ -493,7 +518,7 @@ class MenuItemControllerTests {
 
         val requestEntity = HttpEntity(invalidCategoryDTO)
         val response = this.restTemplate.exchange(
-            "/menu/items/999",
+            "/menu-items/999",
             HttpMethod.PUT,
             requestEntity,
             String::class.java
@@ -506,7 +531,7 @@ class MenuItemControllerTests {
     @Test
     fun shouldDeleteItemTest(){
         val response = restTemplate.exchange(
-            "/menu/items/17",
+            "/menu-items/17",
             HttpMethod.DELETE,
             null,
             Void::class.java
@@ -515,15 +540,14 @@ class MenuItemControllerTests {
         assertThat(response).isNotNull
         assertThat(response.statusCode).isEqualTo(HttpStatus.NO_CONTENT)
 
-        val getResponse = restTemplate.getForEntity("/menu/items/17", String::class.java)
+        val getResponse = restTemplate.getForEntity("/menu-items/17", String::class.java)
         assertThat(getResponse.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
     }
 
-    //TODO: Reevaluate delete restrictions
     @Test
-    fun shouldNotDeleteItemPartOfOrderTest(){
+    fun shouldNotDeleteItemPartOfOrderTest() {
         val response = restTemplate.exchange(
-            "/menu/items/1",
+            "/menu-items/1",
             HttpMethod.DELETE,
             null,
             Void::class.java
@@ -532,15 +556,15 @@ class MenuItemControllerTests {
         assertThat(response).isNotNull
         assertThat(response.statusCode).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR)
 
-        val getResponse = restTemplate.getForEntity("/menu/items/1", String::class.java)
+        val getResponse = restTemplate.getForEntity("/menu-items/1", String::class.java)
         assertThat(getResponse.statusCode).isEqualTo(HttpStatus.OK)
     }
 
-    //TODO
+    // Test for deleting non-existent item (unchanged)
     @Test
-    fun shouldDeleteItemThatDoesntExistTest(){
+    fun shouldDeleteItemThatDoesntExistTest() {
         val response = restTemplate.exchange(
-            "/menu/items/999",
+            "/menu-items/999",
             HttpMethod.DELETE,
             null,
             Void::class.java
@@ -548,7 +572,33 @@ class MenuItemControllerTests {
 
         assertThat(response).isNotNull
         assertThat(response.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
+    }
 
+    @Test
+    fun shouldToggleActiveStatus() {
+        val beforeResponse = restTemplate.getForEntity("/menu-items/1", MenuItemDTO::class.java)
+        val originalStatus = beforeResponse.body!!.activeStatus
+
+        val toggleResponse = restTemplate.exchange(
+            "/menu-items/1/active",
+            HttpMethod.PUT,
+            null,
+            MenuItemDTO::class.java
+        )
+
+        assertThat(toggleResponse.statusCode).isEqualTo(HttpStatus.OK)
+        val toggledItem = toggleResponse.body!!
+        assertThat(toggledItem.activeStatus).isEqualTo(!originalStatus)
+
+        val restoreResponse = restTemplate.exchange(
+            "/menu-items/1/active",
+            HttpMethod.PUT,
+            null,
+            MenuItemDTO::class.java
+        )
+
+        assertThat(restoreResponse.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(restoreResponse.body!!.activeStatus).isEqualTo(originalStatus)
     }
 
 
@@ -557,7 +607,7 @@ class MenuItemControllerTests {
     fun addCustomizationToItemTest() {
 
         val response = restTemplate.exchange(
-            "/menu/items/1/customization/add/SYRUP",
+            "/menu-items/1/customization/add/SYRUP",
             HttpMethod.PUT,
             null,
             MenuItemDTO::class.java
@@ -584,7 +634,7 @@ class MenuItemControllerTests {
     fun addCustomizationThatDoesntExistToItemTest() {
 
         val response = restTemplate.exchange(
-            "/menu/items/1/customization/add/random",
+            "/menu-items/1/customization/add/random",
             HttpMethod.PUT,
             null,
             String::class.java
@@ -598,7 +648,7 @@ class MenuItemControllerTests {
     fun addDuplicateCustomizationToItemTest() {
 
         val response = restTemplate.exchange(
-            "/menu/items/1/customization/add/sugar",
+            "/menu-items/1/customization/add/sugar",
             HttpMethod.PUT,
             null,
             String::class.java
@@ -613,7 +663,7 @@ class MenuItemControllerTests {
 
 
         val response = restTemplate.exchange(
-            "/menu/items/1/customization/remove/sugar",
+            "/menu-items/1/customization/remove/sugar",
             HttpMethod.PUT,
             null,
             MenuItemDTO::class.java
@@ -638,7 +688,7 @@ class MenuItemControllerTests {
     fun removeCustomizationThatItemDoesntHaveTest() {
 
         val response = restTemplate.exchange(
-            "/menu/items/1/customization/remove/syrup",
+            "/menu-items/1/customization/remove/syrup",
             HttpMethod.PUT,
             null,
             String::class.java
@@ -652,7 +702,7 @@ class MenuItemControllerTests {
     fun removeCustomizationFromMenuItemTest() {
 
         val response = restTemplate.exchange(
-            "/menu/items/18/customization/remove/syrup",
+            "/menu-items/18/customization/remove/syrup",
             HttpMethod.PUT,
             null,
             String::class.java
@@ -667,7 +717,7 @@ class MenuItemControllerTests {
     fun removeCustomizationThatDoesntExistToItemTest() {
 
         val response = restTemplate.exchange(
-            "/menu/items/1/customization/remove/random",
+            "/menu-items/1/customization/remove/random",
             HttpMethod.PUT,
             null,
             String::class.java

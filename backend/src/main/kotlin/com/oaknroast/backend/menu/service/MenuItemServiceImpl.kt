@@ -56,6 +56,14 @@ class MenuItemServiceImpl(
         return menuItemsDTO
     }
 
+    override fun getAllActiveMenuItems(): List<MenuItemDTO>{
+        return getAllMenuItems().filter{it.activeStatus}
+    }
+
+    override fun getActiveMenuItemByCategory(category: String): List<MenuItemDTO>{
+        return getMenuItemByCategory(category).filter { it.activeStatus }
+    }
+
 
     override fun createMenuItem(menuItem: MenuItemCreateDTO): MenuItemDTO {
         menuItemValidator.validateCreateMenuItem(menuItem)
@@ -95,10 +103,16 @@ class MenuItemServiceImpl(
     }
 
     override fun deleteMenuItem(id: Long) {
-        menuItemRepository.findById(id)
+       val item = menuItemRepository.findById(id)
             .orElseThrow { MenuItemNotFoundException(id) }
 
-        menuItemRepository.deleteById(id)
+
+        try {
+            menuItemRepository.deleteById(id)
+        }
+        catch (ex : IllegalArgumentException){
+            item.activeStatus = false
+        }
     }
 
     override fun addCustomization(id: Long, customization: String) :MenuItemDTO {
@@ -137,6 +151,16 @@ class MenuItemServiceImpl(
         var updatedMenuItem :  MenuItem = menuItemRepository.save(menuItem)
         return menuItemMapper.toDTO(updatedMenuItem)
 
+    }
+
+    override fun changeActiveStatus(id: Long): MenuItemDTO {
+        val menuItem = menuItemRepository.findById(id)
+        .orElseThrow { MenuItemNotFoundException(id) }
+
+        menuItem.activeStatus = !menuItem.activeStatus
+        var savedItem : MenuItem = menuItemRepository.save(menuItem)
+
+        return(menuItemMapper.toDTO(savedItem))
     }
 }
 
