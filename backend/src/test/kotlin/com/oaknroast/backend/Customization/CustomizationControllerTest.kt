@@ -75,6 +75,23 @@ class CustomizationControllerTest {
         assertThat(response.body!!.size).isEqualTo(12)
     }
 
+    @Test
+    fun getActiveCustomizationByCategory_shouldReturnCustomizationList() {
+        val response = restTemplate.getForEntity("/customizations/active?type=SUGAR", List::class.java)
+        assertThat(response).isNotNull
+        assertEquals(HttpStatus.OK, response.statusCode)
+        assertThat(response.body!!.size).isEqualTo(1)
+    }
+
+    @Test
+    fun getAllActiveCustomizationsTest_shouldReturnCustomizationList() {
+        val response = restTemplate.getForEntity("/customizations/active", List::class.java)
+        assertThat(response).isNotNull
+        assertEquals(HttpStatus.OK, response.statusCode)
+        assertThat(response.body!!.size).isEqualTo(11)
+    }
+
+
     // GET INVALID TESTS
 
     @Test
@@ -291,5 +308,26 @@ class CustomizationControllerTest {
         val remaining = response.body
         assertThat(remaining).isNotNull
         assertThat(remaining!!.id).isEqualTo(3L)
+    }
+
+    @Test
+    fun deleteCustomization_shouldDisable_whenForeignKeyRelation() {
+
+        val response = restTemplate.exchange(
+            "/customizations/1",
+            HttpMethod.DELETE,
+            null,
+            String::class.java
+        )
+
+        assertThat(response).isNotNull
+        assertEquals(HttpStatus.NO_CONTENT, response.statusCode)
+
+        val getResponse = restTemplate.getForEntity("/customizations/1", CustomizationDTO::class.java)
+        assertThat(response).isNotNull
+        assertEquals(HttpStatus.OK, getResponse.statusCode)
+        val body = getResponse.body
+        assertThat(body).isNotNull
+        assertThat(body!!.activeStatus).isEqualTo(false)
     }
 }

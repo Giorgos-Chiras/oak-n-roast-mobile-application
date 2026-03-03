@@ -34,6 +34,18 @@ class CustomizationController(
         }
     }
 
+    @GetMapping("/customizations/active")
+    fun getActiveCustomizations(
+        @RequestParam(required = false) type: String?
+    ): ResponseEntity<List<CustomizationDTO>> {
+
+        if (type == null || type.isEmpty()) {
+            return ResponseEntity.ok(service.getAllActiveCustomizations())
+        } else {
+            return ResponseEntity.ok(service.getActiveCustomizationsByType(type))
+        }
+    }
+
     @PostMapping("/customizations")
     fun addCustomization(@RequestBody dto: CustomizationCreateDTO):
             ResponseEntity<CustomizationDTO> {
@@ -57,6 +69,15 @@ class CustomizationController(
         var updatedItem : CustomizationDTO = service.updateCustomization(id, dto)
         return ResponseEntity.ok(updatedItem)
 
+    }
+
+    @PutMapping("/customizations/{id}/active")
+    fun updateCustomizationActiveStatus(
+        @PathVariable id: Long,
+    ): ResponseEntity<CustomizationDTO> {
+
+        var updatedItem : CustomizationDTO = service.changeActiveStatus(id)
+        return ResponseEntity.ok(updatedItem)
     }
 
     @DeleteMapping("/customizations/{id}")
