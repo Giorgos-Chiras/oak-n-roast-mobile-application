@@ -9,5 +9,7 @@ class CustomizationDTO (
 
     var price: BigDecimal,
 
-    var type: String
+    var type: String,
+
+    var activeStatus: Boolean
 )

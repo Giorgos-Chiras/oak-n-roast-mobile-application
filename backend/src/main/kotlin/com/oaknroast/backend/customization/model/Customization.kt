@@ -17,5 +17,7 @@ import jakarta.persistence.*
     var price: BigDecimal,
 
     @Enumerated(EnumType.STRING)
-    var type: CustomizationType
+    var type: CustomizationType,
+
+    var activeStatus: Boolean = true
 )

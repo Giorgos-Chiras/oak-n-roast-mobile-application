@@ -13,7 +13,10 @@ interface CustomizationService {
     fun getCustomizationById(id: Long): CustomizationDTO
     fun getCustomizationsByType(type: String): List<CustomizationDTO>
     fun getAllCustomizations(): List<CustomizationDTO>
+    fun getActiveCustomizationsByType(type: String): List<CustomizationDTO>
+    fun getAllActiveCustomizations(): List<CustomizationDTO>
     fun addCustomization(dto: CustomizationCreateDTO): CustomizationDTO
     fun updateCustomization(id : Long, dto: CustomizationUpdateDTO): CustomizationDTO
+    fun changeActiveStatus(id: Long): CustomizationDTO
     fun deleteCustomization(id: Long)
 }

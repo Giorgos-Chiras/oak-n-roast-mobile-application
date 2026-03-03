@@ -11,7 +11,8 @@ import org.springframework.stereotype.Service
 class CustomizationMapper {
 
     fun toDTO(customization: Customization): CustomizationDTO {
-        return CustomizationDTO(customization.id, customization.name, customization.price, customization.type.toString())
+        return CustomizationDTO(customization.id, customization.name,
+            customization.price, customization.type.toString(),customization.activeStatus)
     }
 
     fun toEntity(customization: CustomizationCreateDTO): Customization {
