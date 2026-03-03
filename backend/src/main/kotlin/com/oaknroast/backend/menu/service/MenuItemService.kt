@@ -9,10 +9,13 @@ interface MenuItemService {
     fun getMenuItemById(id: Long): MenuItemDTO
     fun getAllMenuItems(): List<MenuItemDTO>
     fun getMenuItemByCategory(category: String): List<MenuItemDTO>
+    fun getAllActiveMenuItems(): List<MenuItemDTO>
+    fun getActiveMenuItemByCategory(category: String): List<MenuItemDTO>
     fun createMenuItem(menuItem: MenuItemCreateDTO): MenuItemDTO
     fun updateMenuItem(id: Long, menuItem: MenuItemUpdateDTO): MenuItemDTO
     fun deleteMenuItem(id: Long)
     fun addCustomization(id: Long, category: String): MenuItemDTO
     fun removeCustomization(id: Long, customization: String): MenuItemDTO
+    fun changeActiveStatus(id: Long): MenuItemDTO
 
 }

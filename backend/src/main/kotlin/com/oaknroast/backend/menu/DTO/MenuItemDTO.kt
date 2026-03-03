@@ -9,6 +9,7 @@ data class MenuItemDTO(
     var basePrice: BigDecimal,
     var category: String,
     var type: String,
-    var customization: List<String>
+    var customization: List<String>,
+    var activeStatus: Boolean
 
 )

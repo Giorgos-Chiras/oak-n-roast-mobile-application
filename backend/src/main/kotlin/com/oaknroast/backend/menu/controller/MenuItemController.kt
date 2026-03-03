@@ -15,24 +15,38 @@ import java.net.URI
 @RestController
 class MenuItemController(private val menuItemService: MenuItemService) {
 
-    @GetMapping("/menu/items/{id}")
+    @GetMapping("/menu-items/{id}")
     fun getMenuItem(@PathVariable id: Long): ResponseEntity<MenuItemDTO> {
         return ResponseEntity.ok(menuItemService.getMenuItemById(id))
     }
 
-    @GetMapping("/menu/items")
-    fun getAllMenuItems(): ResponseEntity<List<MenuItemDTO>> {
-        return ResponseEntity.ok(menuItemService.getAllMenuItems())
+    @GetMapping("/menu-items")
+    fun getAllMenuItems(
+        @RequestParam(required = false) category: String?
+    ): ResponseEntity<List<MenuItemDTO>> {
+
+        return if (category != null) {
+            val normalizedCategory = category.trim().uppercase()
+            ResponseEntity.ok(menuItemService.getMenuItemByCategory(normalizedCategory))
+        } else {
+            ResponseEntity.ok(menuItemService.getAllMenuItems())
+        }
     }
 
-    @GetMapping("/menu/items/category/{category}")
-    fun getMenuItem(@PathVariable category: String): ResponseEntity<List<MenuItemDTO>> {
-        val normalizedCategory = category.trim().uppercase()
-        return ResponseEntity.ok(menuItemService.getMenuItemByCategory(normalizedCategory))
+    @GetMapping("/menu-items/active")
+    fun getAllActiveMenuItems(
+        @RequestParam(required = false) category: String?
+    ): ResponseEntity<List<MenuItemDTO>> {
 
+        return if (category != null) {
+            val normalizedCategory = category.trim().uppercase()
+            ResponseEntity.ok(menuItemService.getActiveMenuItemByCategory(normalizedCategory))
+        } else {
+            ResponseEntity.ok(menuItemService.getAllActiveMenuItems())
+        }
     }
 
-    @PostMapping("/menu/items")
+    @PostMapping("/menu-items")
     fun createMenuItem(
         @RequestBody dto: MenuItemCreateDTO
     ): ResponseEntity<MenuItemDTO> {
@@ -41,7 +55,7 @@ class MenuItemController(private val menuItemService: MenuItemService) {
         return ResponseEntity.created(uri).body(createdMenuItem)
     }
 
-    @PutMapping("/menu/items/{id}")
+    @PutMapping("/menu-items/{id}")
     fun updateMenuItem(
         @PathVariable id: Long,
         @RequestBody dto: MenuItemUpdateDTO
@@ -51,13 +65,13 @@ class MenuItemController(private val menuItemService: MenuItemService) {
 
     }
 
-    @DeleteMapping("/menu/items/{id}")
+    @DeleteMapping("/menu-items/{id}")
     fun deleteMenuItem(@PathVariable id: Long): ResponseEntity<Void> {
         menuItemService.deleteMenuItem(id)
         return ResponseEntity.noContent().build()
     }
 
-    @PutMapping("/menu/items/{id}/customization/add/{customizationType}")
+    @PutMapping("/menu-items/{id}/customization/add/{customizationType}")
     fun addCustomizationItem(
         @PathVariable id: Long,
         @PathVariable customizationType: String
@@ -68,7 +82,7 @@ class MenuItemController(private val menuItemService: MenuItemService) {
         return ResponseEntity.ok(menuItemDTO)
     }
 
-    @PutMapping("/menu/items/{id}/customization/remove/{customizationType}")
+    @PutMapping("/menu-items/{id}/customization/remove/{customizationType}")
     fun removeCustomizationItem(
         @PathVariable id: Long,
         @PathVariable customizationType: String
@@ -77,6 +91,12 @@ class MenuItemController(private val menuItemService: MenuItemService) {
 
         val menuItemDTO: MenuItemDTO = menuItemService.removeCustomization(id, normalizedCustomization)
         return ResponseEntity.ok(menuItemDTO)
+    }
+
+    @PutMapping("/menu-items/{id}/active")
+    fun toggleActiveStatus(@PathVariable id: Long): ResponseEntity<MenuItemDTO> {
+        val updatedItem = menuItemService.changeActiveStatus(id)
+        return ResponseEntity.ok(updatedItem)
     }
 }
 
