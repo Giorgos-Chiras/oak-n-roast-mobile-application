@@ -4,6 +4,7 @@ import com.oaknroast.backend.customization.DTO.CustomizationCreateDTO
 import com.oaknroast.backend.customization.DTO.CustomizationDTO
 import com.oaknroast.backend.customization.DTO.CustomizationUpdateDTO
 import com.oaknroast.backend.customization.exception.CustomizationNotFoundException
+import com.oaknroast.backend.customization.exception.InactiveCustomizationException
 import com.oaknroast.backend.customization.exception.InvalidCustomizationDataException
 import com.oaknroast.backend.customization.exception.InvalidCustomizationTypeException
 import com.oaknroast.backend.customization.service.CustomizationService
@@ -85,25 +86,31 @@ class CustomizationController(
         service.deleteCustomization(id)
         return ResponseEntity.noContent().build()
     }
-
     @ControllerAdvice
     class TaskExceptionHandler {
+
         @ExceptionHandler(CustomizationNotFoundException::class)
-        fun handleCustomizationNotFound(ex: CustomizationNotFoundException?): ResponseEntity<String?> {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex?.message)
+        fun handleCustomizationNotFound(ex: CustomizationNotFoundException): ResponseEntity<String> {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ex.message ?: "Customization not found")
         }
 
         @ExceptionHandler(InvalidCustomizationDataException::class)
-        fun handleInvalidCustomization(ex: InvalidCustomizationDataException?): ResponseEntity<String?> {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex?.message)
-
+        fun handleInvalidCustomization(ex: InvalidCustomizationDataException): ResponseEntity<String> {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ex.message ?: "Invalid customization data")
         }
 
         @ExceptionHandler(InvalidCustomizationTypeException::class)
-        fun handleInvalidCustomizationType(ex: InvalidCustomizationTypeException?): ResponseEntity<String?> {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex?.message)
-
+        fun handleInvalidCustomizationType(ex: InvalidCustomizationTypeException): ResponseEntity<String> {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ex.message ?: "Invalid customization type")
         }
 
+        @ExceptionHandler(InactiveCustomizationException::class)
+        fun handleInactiveCustomizationException(ex: InactiveCustomizationException): ResponseEntity<String> {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ex.message ?: "Invalid customization type")
+        }
     }
 }

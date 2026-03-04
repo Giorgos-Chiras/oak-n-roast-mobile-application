@@ -1,10 +1,15 @@
 package com.oaknroast.backend.order.DTO
 
-import com.oaknroast.backend.customization.model.Customization
+import com.fasterxml.jackson.annotation.JsonProperty
+
 
 class OrderItemCreateDTO (
-    val menuItemId: Long?,
+    @JsonProperty("menu_item_id")
+    val menuItemId: Long,
+
+    @JsonProperty("order_id")
+    val orderID: Long?,
     val quantity: Int,
-    val customizations: List<Customization> = emptyList(),
+    val customizations: List<Long> = emptyList(),
     val note: String? = null
 )

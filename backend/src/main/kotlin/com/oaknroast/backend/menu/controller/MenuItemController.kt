@@ -100,27 +100,29 @@ class MenuItemController(private val menuItemService: MenuItemService) {
     }
 }
 
-
 @ControllerAdvice
 class TaskExceptionHandler {
+
     @ExceptionHandler(MenuItemNotFoundException::class)
-    fun handleOrderNotFound(ex: MenuItemNotFoundException?): ResponseEntity<String?> {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex?.message)
+    fun handleMenuItemNotFound(ex: MenuItemNotFoundException): ResponseEntity<String> {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(ex.message ?: "Menu item not found")
     }
 
     @ExceptionHandler(InvalidMenuItemException::class)
-    fun handleInvalidMenuItem(ex: InvalidMenuItemException?): ResponseEntity<String?> {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex?.message)
-
+    fun handleInvalidMenuItem(ex: InvalidMenuItemException): ResponseEntity<String> {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(ex.message ?: "Invalid menu item")
     }
 
     @ExceptionHandler(InvalidCategoryException::class)
-    fun handleInvalidCategory(ex: InvalidCategoryException?): ResponseEntity<String?> {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).build<String?>()
-
+    fun handleInvalidCategory(ex: InvalidCategoryException): ResponseEntity<String> {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(ex.message ?: "Invalid category")
     }
-
 }
+
+
 
 
 

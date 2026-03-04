@@ -20,13 +20,13 @@ class OrderItem(
     var menuItem: MenuItem,
 
     var quantity: Int,
-
-    @ManyToMany(cascade = [CascadeType.ALL])
+    @ManyToMany
     @JoinTable(
         name = "order_item_customizations",
         joinColumns = [JoinColumn(name = "order_item_id")],
         inverseJoinColumns = [JoinColumn(name = "customization_id")]
     )
     var customizations: MutableList<Customization> = mutableListOf(),
+
     var note: String? = null
 )
