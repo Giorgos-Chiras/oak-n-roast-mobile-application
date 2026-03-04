@@ -9,10 +9,11 @@ import java.math.BigDecimal
 import java.time.LocalDateTime
 
 @Service
-class OrderMapper {
+class OrderMapper(
+    private val orderItemMapper: OrderItemMapper
+) {
 
     fun toDTO(order: Order): OrderDTO {
-        var otm: OrderItemMapper= OrderItemMapper()
 
         val id: Long? = order.id
         val totalAmount: BigDecimal? = order.totalAmount
@@ -25,7 +26,7 @@ class OrderMapper {
         val orderItems = order.items
         if (orderItems != null) {
             for (item in orderItems) {
-                items.add(otm.toDTO(item))
+                items.add(orderItemMapper.toDTO(item))
             }
         }
         return OrderDTO(id,totalAmount,finalAmount,status,createdAt,pickupTime,items)

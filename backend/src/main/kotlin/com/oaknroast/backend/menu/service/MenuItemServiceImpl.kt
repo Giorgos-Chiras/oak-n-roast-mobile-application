@@ -21,46 +21,48 @@ class MenuItemServiceImpl(
     private val menuItemValidator: MenuItemValidator,
 ) : MenuItemService {
 
+    override fun getEntityById(id: Long): MenuItem {
+        return menuItemRepository.findMenuItemById(id)
+            .orElseThrow { MenuItemNotFoundException(id) }
+    }
+
     override fun getMenuItemById(id: Long): MenuItemDTO {
-        val menuItemEntity: MenuItem =
-            menuItemRepository.findMenuItemById(id)
-                .orElseThrow { MenuItemNotFoundException(id) }
+        val menuItemEntity: MenuItem = getEntityById(id)
 
         return menuItemMapper.toDTO(menuItemEntity)
     }
 
-    override fun getAllMenuItems() : List<MenuItemDTO> {
-        val menuItemsDTO : MutableList<MenuItemDTO> = mutableListOf<MenuItemDTO>()
-        val items : List<MenuItem> = menuItemRepository.findAll()
+    override fun getAllMenuItems(): List<MenuItemDTO> {
+        val menuItemsDTO: MutableList<MenuItemDTO> = mutableListOf<MenuItemDTO>()
+        val items: List<MenuItem> = menuItemRepository.findAll()
 
-        for(item in items){
+        for (item in items) {
             menuItemsDTO.add(menuItemMapper.toDTO(item))
         }
         return menuItemsDTO
     }
 
-    override fun getMenuItemByCategory(category: String) : List<MenuItemDTO>{
-        try{
+    override fun getMenuItemByCategory(category: String): List<MenuItemDTO> {
+        try {
             MenuItemCategory.valueOf(category)
+        } catch (ex: IllegalArgumentException) {
+            throw InvalidMenuItemException("Invalid category: $category")
         }
-       catch (ex: IllegalArgumentException){
-           throw InvalidMenuItemException("Invalid category: $category")
-       }
 
-        var menuItemsDTO : MutableList<MenuItemDTO> = mutableListOf()
-        var items : List<MenuItem> = menuItemRepository.findMenuItemsByCategory(MenuItemCategory.valueOf(category))
+        var menuItemsDTO: MutableList<MenuItemDTO> = mutableListOf()
+        var items: List<MenuItem> = menuItemRepository.findMenuItemsByCategory(MenuItemCategory.valueOf(category))
 
-        for( item in items){
+        for (item in items) {
             menuItemsDTO.add(menuItemMapper.toDTO(item))
         }
         return menuItemsDTO
     }
 
-    override fun getAllActiveMenuItems(): List<MenuItemDTO>{
-        return getAllMenuItems().filter{it.activeStatus}
+    override fun getAllActiveMenuItems(): List<MenuItemDTO> {
+        return getAllMenuItems().filter { it.activeStatus }
     }
 
-    override fun getActiveMenuItemByCategory(category: String): List<MenuItemDTO>{
+    override fun getActiveMenuItemByCategory(category: String): List<MenuItemDTO> {
         return getMenuItemByCategory(category).filter { it.activeStatus }
     }
 
@@ -69,7 +71,6 @@ class MenuItemServiceImpl(
         menuItemValidator.validateCreateMenuItem(menuItem)
 
         var menuItemEntity: MenuItem = menuItemMapper.toEntity(menuItem)
-
 
 
         val savedEntity = menuItemRepository.save(menuItemEntity)
@@ -103,64 +104,61 @@ class MenuItemServiceImpl(
     }
 
     override fun deleteMenuItem(id: Long) {
-       val item = menuItemRepository.findById(id)
+        val item = menuItemRepository.findById(id)
             .orElseThrow { MenuItemNotFoundException(id) }
 
 
         try {
             menuItemRepository.deleteById(id)
-        }
-        catch (ex : IllegalArgumentException){
+        } catch (ex: IllegalArgumentException) {
             item.activeStatus = false
         }
     }
 
-    override fun addCustomization(id: Long, customization: String) :MenuItemDTO {
+    override fun addCustomization(id: Long, customization: String): MenuItemDTO {
         val menuItem = menuItemRepository.findById(id)
             .orElseThrow { MenuItemNotFoundException(id) }
 
 
-        if(menuItem is DrinkItem){
+        if (menuItem is DrinkItem) {
             menuItemValidator.validateAddCustomization(menuItem.availableCustomizations, customization)
 
             menuItem.availableCustomizations.add(CustomizationType.valueOf(customization))
-        }
-        else{
+        } else {
             throw InvalidMenuItemException("Menu Item can't have customizations ")
         }
 
-       var updatedMenuItem :  MenuItem = menuItemRepository.save(menuItem)
+        var updatedMenuItem: MenuItem = menuItemRepository.save(menuItem)
         return menuItemMapper.toDTO(updatedMenuItem)
 
     }
 
-    override fun removeCustomization(id: Long, customization: String) : MenuItemDTO {
+    override fun removeCustomization(id: Long, customization: String): MenuItemDTO {
         val menuItem = menuItemRepository.findById(id)
             .orElseThrow { MenuItemNotFoundException(id) }
 
 
-        if(menuItem is DrinkItem){
+        if (menuItem is DrinkItem) {
             menuItemValidator.validateRemoveCustomization(menuItem.availableCustomizations, customization)
 
             menuItem.availableCustomizations.remove(CustomizationType.valueOf(customization))
-        }
-        else{
+        } else {
             throw InvalidMenuItemException("Menu Item can't have customizations ")
         }
 
-        var updatedMenuItem :  MenuItem = menuItemRepository.save(menuItem)
+        var updatedMenuItem: MenuItem = menuItemRepository.save(menuItem)
         return menuItemMapper.toDTO(updatedMenuItem)
 
     }
 
     override fun changeActiveStatus(id: Long): MenuItemDTO {
         val menuItem = menuItemRepository.findById(id)
-        .orElseThrow { MenuItemNotFoundException(id) }
+            .orElseThrow { MenuItemNotFoundException(id) }
 
         menuItem.activeStatus = !menuItem.activeStatus
-        var savedItem : MenuItem = menuItemRepository.save(menuItem)
+        var savedItem: MenuItem = menuItemRepository.save(menuItem)
 
-        return(menuItemMapper.toDTO(savedItem))
+        return (menuItemMapper.toDTO(savedItem))
     }
 }
 

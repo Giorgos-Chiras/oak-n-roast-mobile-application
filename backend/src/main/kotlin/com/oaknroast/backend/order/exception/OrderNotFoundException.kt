@@ -1,4 +1,4 @@
 package com.oaknroast.backend.order.exception
 
-class OrderNotFoundException(message: String?) : RuntimeException(message) {
+class OrderNotFoundException(id: Long) : RuntimeException("Order with id $id not found") {
 }

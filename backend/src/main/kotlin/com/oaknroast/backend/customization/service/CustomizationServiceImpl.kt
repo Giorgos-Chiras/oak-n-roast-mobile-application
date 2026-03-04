@@ -18,10 +18,13 @@ class CustomizationServiceImpl(
     private val validator: CustomizationValidator
 ) : CustomizationService {
 
-    override fun getCustomizationById(id: Long): CustomizationDTO {
-        var customization: Customization = repository.findCustomizationById(id).orElseThrow {
+    override fun getEntityById(id: Long) :Customization{
+        return repository.findCustomizationById(id).orElseThrow {
             CustomizationNotFoundException(id)
         }
+    }
+    override fun getCustomizationById(id: Long): CustomizationDTO {
+        var customization: Customization = getEntityById(id)
 
         return mapper.toDTO(customization)
 
