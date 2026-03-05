@@ -24,14 +24,9 @@ data class User(
     @Column(nullable = false, length = 254)
     var email: String,
 
+    // +CCC + 5-12 digits (we will validate in validator/service; length is flexible)
     @Column(name = "phone_number", nullable = false, length = 20)
     var phoneNumber: String,
-
-    /**
-     * Store hashed password (BCrypt). Never store plaintext.
-     */
-    @Column(name = "password_hash", nullable = false, length = 100)
-    var passwordHash: String,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
