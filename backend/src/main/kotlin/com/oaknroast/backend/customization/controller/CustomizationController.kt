@@ -108,7 +108,7 @@ class CustomizationController(
         }
 
         @ExceptionHandler(InactiveCustomizationException::class)
-        fun handleInactiveCustomizationException(ex: InactiveCustomizationException): ResponseEntity<String> {
+        fun handleInactiveCustomziationException(ex: InactiveCustomizationException): ResponseEntity<String> {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ex.message ?: "Invalid customization type")
         }
