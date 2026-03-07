@@ -40,8 +40,6 @@ class CustomizationControllerTest {
     @Autowired
     private lateinit var restTemplate: TestRestTemplate
 
-    @Autowired
-    lateinit var jdbcTemplate: JdbcTemplate
 
 
     //GET VALID TESTS
