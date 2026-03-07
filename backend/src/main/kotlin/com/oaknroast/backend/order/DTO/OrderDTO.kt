@@ -5,10 +5,10 @@ import java.time.LocalDateTime
 
 class OrderDTO(
     val id: Long?,
-    val totalAmount: BigDecimal?,
     val finalAmount: BigDecimal?,
     val orderStatus: OrderStatus?,
     val createdAt: LocalDateTime?,
     val pickupTime: LocalDateTime?,
-    val items: List<OrderItemDTO> = emptyList()
+    val items: List<OrderItemDTO> = emptyList(),
+    val userId: Long
 )

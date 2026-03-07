@@ -3,8 +3,9 @@ SET REFERENTIAL_INTEGRITY FALSE;
 TRUNCATE TABLE drink_item_available_customizations;
 TRUNCATE TABLE order_item_customizations;
 TRUNCATE TABLE order_item;
-TRUNCATE TABLE orders;
+TRUNCATE TABLE orders RESTART IDENTITY;
 TRUNCATE TABLE menu_items;
 TRUNCATE TABLE customization_option;
+TRUNCATE TABLE users;
 
 SET REFERENTIAL_INTEGRITY TRUE;

@@ -7,8 +7,8 @@ import com.oaknroast.backend.menu.model.MenuItem
 
 interface MenuItemService {
 
-    fun getEntityById(id: Long): MenuItem
-    fun getMenuItemById(id: Long): MenuItemDTO
+    fun getEntityById(id: Long?): MenuItem
+    fun getMenuItemById(id: Long?): MenuItemDTO
     fun getAllMenuItems(): List<MenuItemDTO>
     fun getMenuItemByCategory(category: String): List<MenuItemDTO>
     fun getAllActiveMenuItems(): List<MenuItemDTO>

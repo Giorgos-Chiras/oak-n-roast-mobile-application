@@ -1,5 +1,7 @@
 package com.oaknroast.backend.order.DTO
 
+import java.math.BigDecimal
+
 
 class OrderItemDTO(
      val id: Long? = null,
@@ -7,5 +9,6 @@ class OrderItemDTO(
      val orderID: Long?,
      val quantity: Int,
      val customizations: List<String> = emptyList(),
-     val note: String? = null
+     val note: String? = null,
+     val price: BigDecimal?
 )

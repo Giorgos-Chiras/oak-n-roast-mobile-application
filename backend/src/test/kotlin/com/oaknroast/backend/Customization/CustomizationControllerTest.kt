@@ -23,6 +23,7 @@ import kotlin.test.assertEquals
 @Sql(
     scripts = [
         "/sql/clean.sql",
+        "/sql/insert_users.sql",
         "/sql/insert_customization_options.sql",
         "/sql/insert_menu_items.sql",
         "/sql/insert_order.sql",

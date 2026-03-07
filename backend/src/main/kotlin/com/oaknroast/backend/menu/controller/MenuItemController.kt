@@ -3,6 +3,7 @@ package com.oaknroast.backend.menu.controller
 import com.oaknroast.backend.menu.DTO.MenuItemCreateDTO
 import com.oaknroast.backend.menu.DTO.MenuItemDTO
 import com.oaknroast.backend.menu.DTO.MenuItemUpdateDTO
+import com.oaknroast.backend.menu.exception.InactiveMenuItemException
 import com.oaknroast.backend.menu.exception.InvalidCategoryException
 import com.oaknroast.backend.menu.exception.InvalidMenuItemException
 import com.oaknroast.backend.menu.exception.MenuItemNotFoundException
@@ -119,6 +120,12 @@ class TaskExceptionHandler {
     fun handleInvalidCategory(ex: InvalidCategoryException): ResponseEntity<String> {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
             .body(ex.message ?: "Invalid category")
+    }
+
+    @ExceptionHandler(InactiveMenuItemException::class)
+    fun handleInactiveMenuItemException(ex: InactiveMenuItemException): ResponseEntity<String> {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(ex.message ?: "Inactive Item")
     }
 }
 

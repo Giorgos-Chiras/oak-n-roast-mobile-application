@@ -3,6 +3,7 @@ package com.oaknroast.backend.order.model
 import com.oaknroast.backend.customization.model.Customization
 import com.oaknroast.backend.menu.model.MenuItem
 import jakarta.persistence.*
+import java.math.BigDecimal
 
 @Entity
 @Table(name = "order_item")
@@ -28,5 +29,8 @@ class OrderItem(
     )
     var customizations: MutableList<Customization> = mutableListOf(),
 
-    var note: String? = null
+    var note: String? = null,
+
+    @Column(precision = 10, scale = 2)
+    var price: BigDecimal? = null,
 )
