@@ -1,10 +1,13 @@
 package com.oaknroast.backend.order.controller
 
 import OrderDTO
+import com.oaknroast.backend.order.DTO.OrderCreateDTO
 import com.oaknroast.backend.order.DTO.OrderItemCreateDTO
 import com.oaknroast.backend.order.DTO.OrderItemDTO
 import com.oaknroast.backend.order.exception.InvalidOrderDataException
 import com.oaknroast.backend.order.exception.InvalidOrderItemDataException
+import com.oaknroast.backend.order.exception.InvalidPickupTimeException
+import com.oaknroast.backend.order.exception.InvalidStatusException
 import com.oaknroast.backend.order.exception.OrderItemNotFoundException
 import com.oaknroast.backend.order.exception.OrderNotFoundException
 import com.oaknroast.backend.order.mapper.OrderMapper
@@ -13,7 +16,6 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder
-import java.net.URI
 
 
 @RestController
@@ -24,18 +26,45 @@ class OrderController(
 
     @GetMapping("/orders/{id}")
     fun getOrder(@PathVariable id: Long): ResponseEntity<OrderDTO> {
-        val orderEntity = service.getEntityById(id)
-        val orderDto = mapper.toDTO(orderEntity)
+
+        val orderDto = service.getOrderById(id)
         return ResponseEntity.ok(orderDto)
     }
 
-//    @PostMapping("/orders")
-//    fun postOrder(@RequestBody orderDTO: OrderDTO): ResponseEntity<OrderDTO> {
-//
-//    }
+    @GetMapping("/orders")
+    fun getOrders(
+        @RequestParam(required = false) userId: Long?
+    ): ResponseEntity<List<OrderDTO>> {
+        val orders = if (userId != null) {
+            service.getOrdersByUserId(userId)
+        } else {
+            service.getAllOrders()
+        }
+        return ResponseEntity.ok(orders)
+    }
 
 
-    //ORDER ITEM CONTROLLER FUNCTIONS
+    @PostMapping("/orders")
+    fun createOrder(@RequestBody orderDTO: OrderCreateDTO): ResponseEntity<OrderDTO> {
+        val savedOrder: OrderDTO = service.createOrder(orderDTO)
+
+        val uri = ServletUriComponentsBuilder
+            .fromCurrentRequest()
+            .path("/{id}")
+            .buildAndExpand(savedOrder.id)
+            .toUri()
+
+        return ResponseEntity.created(uri).body(savedOrder)
+    }
+
+    @PutMapping("/orders/{id}/{orderStatus}")
+    fun updateOrderStatus(@PathVariable id:Long, @PathVariable orderStatus: String): ResponseEntity<OrderDTO?> {
+        val updatedOrder = service.changeOrderStatus(id, orderStatus)
+        return  ResponseEntity.ok(updatedOrder)
+    }
+
+
+//ORDER ITEM CONTROLLER FUNCTIONS
 
     @GetMapping("/orders/items/{id}")
     fun getOrderItem(@PathVariable id: Long): ResponseEntity<OrderItemDTO> {
@@ -95,6 +124,18 @@ class OrderController(
         fun handleInvalidOrderItemDataException(ex: InvalidOrderItemDataException): ResponseEntity<String> {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ex.message ?: "Invalid order item data")
+        }
+
+        @ExceptionHandler(InvalidStatusException::class)
+        fun handleInvalidStatusException(ex: InvalidStatusException): ResponseEntity<String> {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ex.message ?: "Invalid Status")
+        }
+
+        @ExceptionHandler(InvalidPickupTimeException::class)
+        fun handleInvalidPickupTimeException(ex: InvalidPickupTimeException): ResponseEntity<String> {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ex.message)
         }
     }
 }

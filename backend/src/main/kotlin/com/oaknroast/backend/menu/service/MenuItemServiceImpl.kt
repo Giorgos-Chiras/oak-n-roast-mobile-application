@@ -21,12 +21,14 @@ class MenuItemServiceImpl(
     private val menuItemValidator: MenuItemValidator,
 ) : MenuItemService {
 
-    override fun getEntityById(id: Long): MenuItem {
+    override fun getEntityById(id: Long?): MenuItem {
+        if(id==null)
+            throw MenuItemNotFoundException(null)
         return menuItemRepository.findMenuItemById(id)
             .orElseThrow { MenuItemNotFoundException(id) }
     }
 
-    override fun getMenuItemById(id: Long): MenuItemDTO {
+    override fun getMenuItemById(id: Long?): MenuItemDTO {
         val menuItemEntity: MenuItem = getEntityById(id)
 
         return menuItemMapper.toDTO(menuItemEntity)

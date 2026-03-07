@@ -10,5 +10,6 @@ import java.util.Optional
 interface OrderRepository : JpaRepository<Order, Long> {
 
     fun findOrderById(orderID: Long) : Optional<Order>;
+    fun findOrderByUserId(userId: Long): MutableList<Order>;
 
 }

@@ -6,16 +6,14 @@ import com.oaknroast.backend.menu.model.MenuItem
 import com.oaknroast.backend.menu.service.MenuItemService
 import com.oaknroast.backend.order.DTO.OrderItemCreateDTO
 import com.oaknroast.backend.order.DTO.OrderItemDTO
-import com.oaknroast.backend.order.exception.OrderNotFoundException
-import com.oaknroast.backend.order.model.Order
 import com.oaknroast.backend.order.model.OrderItem
 import com.oaknroast.backend.order.repository.OrderRepository
 import org.springframework.stereotype.Service
+import java.math.BigDecimal
 
 @Service
 class OrderItemMapper(
     private val menuItemService: MenuItemService,
-    private val orderRepository: OrderRepository,
     private val customizationService: CustomizationService,
 ) {
 
@@ -29,16 +27,14 @@ class OrderItemMapper(
         for (item in item.customizations) {
             customizations.add(item.name)
         }
+        var price: BigDecimal? = item.price
 
-        return OrderItemDTO(id, menuItem, orderId, quantity, customizations, note)
+        return OrderItemDTO(id, menuItem, orderId, quantity, customizations, note,price)
     }
 
     fun toEntity(item: OrderItemCreateDTO): OrderItem {
         val menuItem: MenuItem = menuItemService.getEntityById(item.menuItemId)
 
-        val order: Order =
-            orderRepository.findOrderById(item.orderID!!)
-                .orElseThrow { throw OrderNotFoundException(item.orderID) }
 
         val customizations: MutableList<Customization> = mutableListOf()
         for (id in item.customizations) {
@@ -48,7 +44,17 @@ class OrderItemMapper(
         val quantity: Int = item.quantity
         val note: String? = item.note
 
+        var totalAmount: BigDecimal = BigDecimal.ZERO
+        val itemPrice: BigDecimal = menuItem.basePrice
+        var customizationPrice: BigDecimal = BigDecimal.ZERO
 
-        return OrderItem(null, order, menuItem, quantity, customizations, note.toString())
+        for (customization in customizations) {
+            customizationPrice+=customization.price
+        }
+
+        totalAmount = itemPrice * BigDecimal(quantity) + customizationPrice
+
+
+        return OrderItem(null, null, menuItem, quantity, customizations, note.toString(),totalAmount)
     }
 }

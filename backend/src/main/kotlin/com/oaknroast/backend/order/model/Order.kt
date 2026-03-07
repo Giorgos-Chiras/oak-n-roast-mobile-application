@@ -1,6 +1,7 @@
 package com.oaknroast.backend.order.model
 
 import com.oaknroast.backend.order.enums.OrderStatus
+import com.oaknroast.backend.user.model.User
 import jakarta.persistence.*
 import java.math.BigDecimal
 import java.time.LocalDateTime
@@ -16,10 +17,8 @@ class Order(
         mappedBy = "order",         //Order Field owns item
         cascade = [CascadeType.ALL],
         orphanRemoval = true)       //If an item is removed from List, remove from DB
-    var items: MutableList<OrderItem>? = mutableListOf(),
+    var items: MutableList<OrderItem> = mutableListOf(),
 
-    @Column(nullable = false, precision = 10, scale = 2)
-    var totalAmount: BigDecimal,
 
     @Column(nullable = false, precision = 10, scale = 2)
     var finalAmount: BigDecimal,
@@ -29,4 +28,9 @@ class Order(
 
     var pickupTime: LocalDateTime,
     var createdAt: LocalDateTime,
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    var user: User
+
 )
