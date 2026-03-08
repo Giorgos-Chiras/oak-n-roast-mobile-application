@@ -13,9 +13,9 @@ java {
     }
 }
 
-repositories {
-    mavenCentral()
-}
+//repositories {
+//    mavenCentral()
+//}
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
@@ -27,6 +27,9 @@ dependencies {
     implementation("org.mariadb.jdbc:mariadb-java-client:3.1.4")
     testImplementation("com.h2database:h2")
     testImplementation(kotlin("test"))
+
+    implementation("com.google.firebase:firebase-admin:9.2.0")
+    testImplementation("org.mockito.kotlin:mockito-kotlin:4.1.0")
 
 
 }

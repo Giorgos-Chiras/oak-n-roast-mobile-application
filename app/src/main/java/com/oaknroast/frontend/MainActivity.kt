@@ -3,45 +3,37 @@ package com.oaknroast.frontend
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.oaknroast.frontend.ui.theme.FrontendTheme
+import com.oaknroast.frontend.PhoneAuthManager
 
 class MainActivity : ComponentActivity() {
+
+    private var verificationId: String? = null
+    private lateinit var phoneAuthManager: PhoneAuthManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            FrontendTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+
+        phoneAuthManager = PhoneAuthManager(
+            activity = this,
+            onCodeSent = { id ->
+                verificationId = id
+            },
+            onLoginSuccess = { phone ->
+                println("Login success: $phone")
             }
+        )
+
+        setContent {
+            OTPTestScreen(
+                onSendOtp = { phone ->
+                    phoneAuthManager.sendOtp(phone)
+                },
+                onVerifyOtp = { code ->
+                    verificationId?.let {
+                        phoneAuthManager.verifyOtp(it, code)
+                    }
+                }
+            )
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    FrontendTheme {
-        Greeting("Android")
     }
 }
