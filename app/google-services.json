@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "753037461660",
+    "project_id": "oak-n-roast-mobile-application",
+    "storage_bucket": "oak-n-roast-mobile-application.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:753037461660:android:621cec8ba136ec6e634559",
+        "android_client_info": {
+          "package_name": "com.oaknroast.backend"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCiycDdbR9rIkGBJMZ4K9-_1ZdC9QKtFeI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:753037461660:android:4c7b52fcc2efa9f5634559",
+        "android_client_info": {
+          "package_name": "com.oaknroast.frontend"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCiycDdbR9rIkGBJMZ4K9-_1ZdC9QKtFeI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -5,6 +5,8 @@ import com.oaknroast.backend.order.DTO.OrderCreateDTO
 import com.oaknroast.backend.order.DTO.OrderItemCreateDTO
 import com.oaknroast.backend.order.DTO.OrderItemDTO
 import com.oaknroast.backend.order.enums.OrderStatus
+import com.oaknroast.backend.order.events.OrderPlacedEvent
+import com.oaknroast.backend.order.events.OrderStatusChangedEvent
 import com.oaknroast.backend.order.exception.InvalidStatusException
 import com.oaknroast.backend.order.exception.OrderItemNotFoundException
 import com.oaknroast.backend.order.exception.OrderNotFoundException
@@ -15,6 +17,7 @@ import com.oaknroast.backend.order.model.OrderItem
 import com.oaknroast.backend.order.repository.OrderItemRepository
 import com.oaknroast.backend.order.repository.OrderRepository
 import com.oaknroast.backend.order.validator.OrderItemValidator
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 
 @Service
@@ -25,7 +28,9 @@ class OrderServiceImpl
     private val validator: OrderItemValidator,
     private val mapper: OrderMapper,
     private val itemMapper: OrderItemMapper,
-    private val itemValidator: OrderItemValidator
+    private val itemValidator: OrderItemValidator,
+    private val eventPublisher: ApplicationEventPublisher
+
 ) : OrderService {
 
     /** ORDER FUNCTIONS **/
@@ -60,12 +65,12 @@ class OrderServiceImpl
     }
 
     override fun createOrder(dto: OrderCreateDTO): OrderDTO {
-        //TODO VALIDATION
         val order = mapper.toEntity(dto)
         for(item in order.items) {
             item.order = order
         }
         val savedOrder = orderRepository.save(order)
+        eventPublisher.publishEvent(OrderPlacedEvent(this, savedOrder))
         return mapper.toDTO(savedOrder)
     }
 
@@ -80,7 +85,9 @@ class OrderServiceImpl
         }
 
         order.orderStatus = statusEnum
-        return mapper.toDTO(orderRepository.save(order))
+        val updatedOrder = orderRepository.save(order)
+        eventPublisher.publishEvent(OrderStatusChangedEvent(this, updatedOrder))
+        return mapper.toDTO(updatedOrder)
     }
 
     /** ORDER ITEM FUNCTIONS **/
