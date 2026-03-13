@@ -9,9 +9,6 @@ private val OakColorScheme = darkColorScheme(
     secondary = OakOrangeDark,
     tertiary = OakOrangeLight,
 
-    background = BlackPrimary,
-    surface = BlackSecondary,
-
     onPrimary = WhitePrimary,
     onSecondary = WhitePrimary,
     onTertiary = WhitePrimary,

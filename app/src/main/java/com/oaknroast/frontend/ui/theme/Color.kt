@@ -1,5 +1,6 @@
 package com.oaknroast.frontend.ui.theme
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 
@@ -8,6 +9,14 @@ import androidx.compose.ui.graphics.Color
 val OakOrange = Color(0xFFFF7A00)
 val OakOrangeDark = Color(0xFFE56700)
 val OakOrangeLight = Color(0xFFFFA040)
+
+val OakBackgroundGradient = Brush.linearGradient(
+    colors = listOf(
+        OakOrangeLight,
+        OakOrange,
+        OakOrangeDark
+    )
+)
 
 // Black Theme
 val BlackPrimary = Color(0xFF0A0A0A)
@@ -21,3 +30,4 @@ val WhiteSecondary = Color(0xFFE6E6E6)
 // Optional accents
 val GrayText = Color(0xFFB0B0B0)
 val DividerDark = Color(0xFF2A2A2A)
+
