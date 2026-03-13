@@ -5,9 +5,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.*
+import com.oaknroast.frontend.ui.AppScreen
 import com.oaknroast.frontend.ui.screens.authorizationScreens.AuthEntryScreen
 import com.oaknroast.frontend.ui.screens.SplashScreen
 import com.oaknroast.frontend.ui.screens.authorizationScreens.OtpScreen
+import com.oaknroast.frontend.ui.screens.authorizationScreens.RegisterScreen
 import com.oaknroast.frontend.ui.theme.OakNRoastTheme
 
 class MainActivity : ComponentActivity() {
@@ -22,35 +24,50 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
 @Composable
 fun OakNRoastApp() {
-
-    var currentScreen by remember { mutableStateOf("splash") }
+    var currentScreen by remember { mutableStateOf(AppScreen.Splash) }
+    var pendingPhoneNumber by remember { mutableStateOf("") }
 
     when (currentScreen) {
-
-        "splash" -> {
+        AppScreen.Splash -> {
             SplashScreen(
                 onSplashFinished = {
-                    currentScreen = "auth"
+                    currentScreen = AppScreen.Auth
                 }
             )
         }
 
-        "auth" -> {
+        AppScreen.Auth -> {
             AuthEntryScreen(
                 onLoginClick = {
-                    currentScreen = "otp"
+                    currentScreen = AppScreen.Register
                 },
                 onRegisterClick = {
+                    currentScreen = AppScreen.Register
                 }
             )
         }
 
-        "otp" -> {
+        AppScreen.Register -> {
+            RegisterScreen(
+                onRegisterClick = { name, email, fullPhoneNumber ->
+                    pendingPhoneNumber = fullPhoneNumber
+                    currentScreen = AppScreen.Otp
+                },
+                onBackToLogin = {
+                    currentScreen = AppScreen.Auth
+                }
+            )
+        }
+
+        AppScreen.Otp -> {
             OtpScreen(
+                phoneNumber = pendingPhoneNumber,
                 onLoginSuccess = {
+                },
+                onBackToLogin = {
+                    currentScreen = AppScreen.Auth
                 }
             )
         }
