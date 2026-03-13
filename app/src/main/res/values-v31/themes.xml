@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Your main app theme (unchanged) -->
+    <style name="Theme.Frontend" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- your existing attributes -->
+    </style>
+
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <item name="android:windowSplashScreenBackground">@android:color/transparent</item>
+        <item name="postSplashScreenTheme">@style/Theme.Frontend</item>
+    </style>
+</resources>
