@@ -9,66 +9,65 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.BodyText
-import com.oaknroast.frontend.ui.components.DropdownMenu
 import com.oaknroast.frontend.ui.components.SubtitleText
 import com.oaknroast.frontend.ui.components.TextField
 import com.oaknroast.frontend.ui.components.TitleText
 import com.oaknroast.frontend.ui.components.PrimaryButton
+import com.oaknroast.frontend.ui.components.SecondaryButton
 import com.oaknroast.frontend.data.usecase.PhoneAuthManager
+import kotlinx.coroutines.delay
 
 @Composable
 fun OtpScreen(
+    phoneNumber: String,
     onLoginSuccess: (String?) -> Unit,
+    onBackToLogin: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val activity = context as? Activity ?: return
 
-    val countryOptions = remember {
-        listOf("Cyprus (+357)", "Greece (+30)")
-    }
-
-    val countryCodeMap = remember {
-        mapOf(
-            "Cyprus (+357)" to "+357",
-            "Greece (+30)" to "+30"
-        )
-    }
-
-    var selectedCountry by rememberSaveable { mutableStateOf(countryOptions.first()) }
-    var phoneNumber by rememberSaveable { mutableStateOf("") }
     var otpCode by rememberSaveable { mutableStateOf("") }
     var verificationId by rememberSaveable { mutableStateOf<String?>(null) }
     var statusMessage by rememberSaveable {
-        mutableStateOf("Enter your phone number to receive an OTP.")
+        mutableStateOf("We sent a verification code to $phoneNumber")
     }
+    var secondsRemaining by rememberSaveable { mutableStateOf(60) }
 
     val phoneAuthManager = remember(activity) {
         PhoneAuthManager(
             activity = activity,
             onCodeSent = { returnedVerificationId ->
                 verificationId = returnedVerificationId
-                statusMessage = "OTP sent successfully. Enter the code below."
+                statusMessage = "OTP sent to $phoneNumber"
+                secondsRemaining = 60
             },
-            onLoginSuccess = { phone ->
-                statusMessage = "Login successful."
-                onLoginSuccess(phone)
+            onLoginSuccess = { verifiedPhone ->
+                statusMessage = "Phone verified successfully."
+                onLoginSuccess(verifiedPhone)
             }
         )
+    }
+
+    LaunchedEffect(phoneNumber) {
+        phoneAuthManager.sendOtp(phoneNumber)
+    }
+
+    LaunchedEffect(secondsRemaining) {
+        if (secondsRemaining > 0) {
+            delay(1000)
+            secondsRemaining--
+        }
     }
 
     Box(
@@ -85,51 +84,18 @@ fun OtpScreen(
         ) {
             Spacer(modifier = Modifier.height(24.dp))
 
-            TitleText(text = "Phone Verification")
+            TitleText(text = "Enter OTP")
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            SubtitleText(text = "Login with your phone number and OTP.")
+            SubtitleText(text = "Verify your phone number")
 
             Spacer(modifier = Modifier.height(12.dp))
 
+
+            Spacer(modifier = Modifier.height(6.dp))
+
             BodyText(text = statusMessage)
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-            BodyText(text = "Country")
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            DropdownMenu(
-                selectedText = selectedCountry,
-                options = countryOptions,
-                onOptionSelected = { selectedCountry = it },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            TextField(
-                value = phoneNumber,
-                onValueChange = { phoneNumber = it.filter(Char::isDigit) },
-                label = "Phone number",
-                placeholder = "Enter phone number",
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            PrimaryButton(
-                text = "Send OTP",
-                onClick = {
-                    val dialCode = countryCodeMap[selectedCountry].orEmpty()
-                    val fullPhoneNumber = dialCode + phoneNumber.trim()
-                    phoneAuthManager.sendOtp(fullPhoneNumber)
-                },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = phoneNumber.isNotBlank()
-            )
 
             Spacer(modifier = Modifier.height(28.dp))
 
@@ -137,7 +103,7 @@ fun OtpScreen(
                 value = otpCode,
                 onValueChange = { otpCode = it.filter(Char::isDigit) },
                 label = "OTP code",
-                placeholder = "Enter OTP code",
+                placeholder = "Enter 6-digit code",
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -152,6 +118,28 @@ fun OtpScreen(
                 },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !verificationId.isNullOrBlank() && otpCode.isNotBlank()
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            if (secondsRemaining > 0) {
+                BodyText(
+                    text = "Resend available in ${secondsRemaining}s"
+                )
+            } else {
+                SecondaryButton(
+                    text = "Resend OTP",
+                    onClick = {
+                        phoneAuthManager.sendOtp(phoneNumber)
+                    }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            SecondaryButton(
+                text = "Back to Login",
+                onClick = onBackToLogin
             )
         }
     }

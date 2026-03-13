@@ -45,11 +45,11 @@ fun AuthEntryScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            TitleText(text = "Oak N Roast")
+            TitleText(text = "Oak N' Roast")
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            SubtitleText(text = "Bold flavor. Clean experience.")
+            SubtitleText(text = "Your Daily Fuel.")
 
             Spacer(modifier = Modifier.height(8.dp))
 
