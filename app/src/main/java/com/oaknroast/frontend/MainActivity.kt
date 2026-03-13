@@ -3,35 +3,54 @@ package com.oaknroast.frontend
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import com.oaknroast.frontend.PhoneAuthManager
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.*
+import com.oaknroast.frontend.ui.screens.authorizationScreens.AuthEntryScreen
+import com.oaknroast.frontend.ui.screens.SplashScreen
+import com.oaknroast.frontend.ui.screens.authorizationScreens.OtpScreen
+import com.oaknroast.frontend.ui.theme.OakNRoastTheme
 
 class MainActivity : ComponentActivity() {
-
-    private var verificationId: String? = null
-    private lateinit var phoneAuthManager: PhoneAuthManager
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        phoneAuthManager = PhoneAuthManager(
-            activity = this,
-            onCodeSent = { id ->
-                verificationId = id
-            },
-            onLoginSuccess = { phone ->
-                println("Login success: $phone")
-            }
-        )
+        enableEdgeToEdge()
 
         setContent {
-            OTPTestScreen(
-                onSendOtp = { phone ->
-                    phoneAuthManager.sendOtp(phone)
+            OakNRoastTheme {
+                OakNRoastApp()
+            }
+        }
+    }
+}
+
+@Composable
+fun OakNRoastApp() {
+
+    var currentScreen by remember { mutableStateOf("splash") }
+
+    when (currentScreen) {
+
+        "splash" -> {
+            SplashScreen(
+                onSplashFinished = {
+                    currentScreen = "auth"
+                }
+            )
+        }
+
+        "auth" -> {
+            AuthEntryScreen(
+                onLoginClick = {
+                    currentScreen = "otp"
                 },
-                onVerifyOtp = { code ->
-                    verificationId?.let {
-                        phoneAuthManager.verifyOtp(it, code)
-                    }
+                onRegisterClick = {
+                }
+            )
+        }
+
+        "otp" -> {
+            OtpScreen(
+                onLoginSuccess = {
                 }
             )
         }
