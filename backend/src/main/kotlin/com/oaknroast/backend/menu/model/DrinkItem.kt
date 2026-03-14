@@ -8,7 +8,7 @@ import java.math.BigDecimal
 @Entity
 @DiscriminatorValue("DRINK_ITEM")
 
- class DrinkItem(
+ open class DrinkItem(
       name: String,
       description: String?,
       basePrice: BigDecimal,
