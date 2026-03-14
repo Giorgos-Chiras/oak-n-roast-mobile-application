@@ -7,7 +7,7 @@ import java.math.BigDecimal
 
 @Entity
 @Table(name = "order_item")
-class OrderItem(
+open class OrderItem(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,

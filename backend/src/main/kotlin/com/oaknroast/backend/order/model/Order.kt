@@ -8,7 +8,7 @@ import java.time.LocalDateTime
 
 @Table(name = "orders")
 @Entity
-class Order(
+open class Order(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
