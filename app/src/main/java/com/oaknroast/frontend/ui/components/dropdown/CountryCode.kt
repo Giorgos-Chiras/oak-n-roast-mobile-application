@@ -1,5 +1,4 @@
-package com.oaknroast.frontend.ui.components
-
+package com.oaknroast.frontend.ui.components.dropdown
 
 data class CountryCode(
     val flag: String,

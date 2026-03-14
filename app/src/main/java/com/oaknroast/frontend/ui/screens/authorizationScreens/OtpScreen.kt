@@ -18,13 +18,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.oaknroast.frontend.ui.components.BodyText
-import com.oaknroast.frontend.ui.components.SubtitleText
-import com.oaknroast.frontend.ui.components.TextField
-import com.oaknroast.frontend.ui.components.TitleText
-import com.oaknroast.frontend.ui.components.PrimaryButton
-import com.oaknroast.frontend.ui.components.SecondaryButton
-import com.oaknroast.frontend.data.usecase.PhoneAuthManager
+import com.oaknroast.frontend.ui.components.text.BodyText
+import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.ui.components.text.TextField
+import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
+import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
+import com.oaknroast.frontend.utils.PhoneAuthManager
 import kotlinx.coroutines.delay
 
 @Composable

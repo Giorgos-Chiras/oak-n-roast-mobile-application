@@ -9,9 +9,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
-import com.oaknroast.frontend.ui.components.AppLogo
-import com.oaknroast.frontend.ui.components.BodyText
-import com.oaknroast.frontend.ui.components.TitleText
+import com.oaknroast.frontend.ui.components.images.AppLogo
+import com.oaknroast.frontend.ui.components.text.BodyText
+import com.oaknroast.frontend.ui.components.text.TitleText
 import kotlinx.coroutines.delay
 
 @Composable

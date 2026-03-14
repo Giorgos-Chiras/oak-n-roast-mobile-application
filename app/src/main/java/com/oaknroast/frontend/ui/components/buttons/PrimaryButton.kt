@@ -1,4 +1,4 @@
-package com.oaknroast.frontend.ui.components
+package com.oaknroast.frontend.ui.components.buttons
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height

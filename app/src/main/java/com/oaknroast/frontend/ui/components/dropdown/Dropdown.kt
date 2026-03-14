@@ -1,4 +1,4 @@
-package com.oaknroast.frontend.ui.components
+package com.oaknroast.frontend.ui.components.dropdown
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

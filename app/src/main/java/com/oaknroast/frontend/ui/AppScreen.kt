@@ -5,5 +5,6 @@ enum class AppScreen {
     Auth,
     Otp,
     Register,
-    Login
+    Login,
+    Main
 }

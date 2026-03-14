@@ -1,4 +1,4 @@
-package com.oaknroast.frontend.data.usecase
+package com.oaknroast.frontend.utils
 
 import android.app.Activity
 import android.util.Log

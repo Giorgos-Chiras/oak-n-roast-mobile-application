@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens.authorizationScreens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,12 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.MaterialTheme
-import com.oaknroast.frontend.ui.components.AppLogo
-import com.oaknroast.frontend.ui.components.SubtitleText
-import com.oaknroast.frontend.ui.components.TitleText
-import com.oaknroast.frontend.ui.components.PrimaryButton
-import com.oaknroast.frontend.ui.components.SecondaryButton
+import com.oaknroast.frontend.ui.components.images.AppLogo
+import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
+import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 
 @Composable
 fun AuthEntryScreen(

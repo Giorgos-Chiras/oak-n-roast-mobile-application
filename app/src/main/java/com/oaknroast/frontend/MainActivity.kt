@@ -69,6 +69,8 @@ fun OakNRoastApp() {
                 OtpScreen(
                     phoneNumber = pendingPhoneNumber,
                     onLoginSuccess = {
+                        currentScreen = AppScreen.Main
+
                     },
                     onBackToLogin = {
                         currentScreen = AppScreen.Auth
@@ -87,6 +89,8 @@ fun OakNRoastApp() {
                     }
                 )
             }
+
+            AppScreen.Main -> MainScreen()
         }
     }
 }

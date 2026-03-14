@@ -1,4 +1,4 @@
-package com.oaknroast.frontend.ui.components
+package com.oaknroast.frontend.ui.components.text
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
