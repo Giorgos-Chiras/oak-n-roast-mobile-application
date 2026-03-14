@@ -6,9 +6,10 @@ import androidx.compose.ui.graphics.Color
 
 
 // Brand Orange
-val OakOrange = Color(0xFFFF7A00)
+val OakOrange = Color(0xFFDE6D45)
 val OakOrangeDark = Color(0xFFE56700)
 val OakOrangeLight = Color(0xFFFFA040)
+
 
 val OakBackgroundGradient = Brush.linearGradient(
     colors = listOf(
@@ -18,7 +19,10 @@ val OakBackgroundGradient = Brush.linearGradient(
     )
 )
 
+
 // Black Theme
+val BlackBackground = Color(0xFF0F0F0F)
+
 val BlackPrimary = Color(0xFF0A0A0A)
 val BlackSecondary = Color(0xFF1A1A1A)
 val BlackSurface = Color(0xFF222222)

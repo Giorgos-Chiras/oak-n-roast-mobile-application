@@ -7,8 +7,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.*
 import com.oaknroast.frontend.ui.AppScreen
 import com.oaknroast.frontend.ui.components.AppBackground
-import com.oaknroast.frontend.ui.screens.authorizationScreens.AuthEntryScreen
 import com.oaknroast.frontend.ui.screens.SplashScreen
+import com.oaknroast.frontend.ui.screens.authorizationScreens.AuthEntryScreen
+import com.oaknroast.frontend.ui.screens.authorizationScreens.LoginScreen
 import com.oaknroast.frontend.ui.screens.authorizationScreens.OtpScreen
 import com.oaknroast.frontend.ui.screens.authorizationScreens.RegisterScreen
 import com.oaknroast.frontend.ui.theme.OakNRoastTheme
@@ -25,6 +26,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
 @Composable
 fun OakNRoastApp() {
     AppBackground {
@@ -43,7 +45,7 @@ fun OakNRoastApp() {
             AppScreen.Auth -> {
                 AuthEntryScreen(
                     onLoginClick = {
-                        currentScreen = AppScreen.Register
+                        currentScreen = AppScreen.Login
                     },
                     onRegisterClick = {
                         currentScreen = AppScreen.Register
@@ -69,6 +71,18 @@ fun OakNRoastApp() {
                     onLoginSuccess = {
                     },
                     onBackToLogin = {
+                        currentScreen = AppScreen.Auth
+                    }
+                )
+            }
+
+            AppScreen.Login -> {
+                LoginScreen(
+                    onLoginClick = { fullPhoneNumber ->
+                        pendingPhoneNumber = fullPhoneNumber
+                        currentScreen = AppScreen.Otp
+                    },
+                    onBackClick = {
                         currentScreen = AppScreen.Auth
                     }
                 )

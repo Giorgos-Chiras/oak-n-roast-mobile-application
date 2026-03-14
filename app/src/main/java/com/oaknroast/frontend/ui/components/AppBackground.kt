@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.oaknroast.frontend.ui.theme.OakBackgroundGradient
+import com.oaknroast.frontend.ui.theme.BlackBackground
 
 @Composable
 fun AppBackground(
@@ -16,7 +17,7 @@ fun AppBackground(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(OakBackgroundGradient)
+            .background(BlackBackground)
             .systemBarsPadding()
     ) {
         content()
