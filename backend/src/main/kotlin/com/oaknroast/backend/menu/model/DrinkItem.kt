@@ -14,9 +14,10 @@ import java.math.BigDecimal
       basePrice: BigDecimal,
       category: MenuItemCategory,
       activeStatus: Boolean,
+      imagePath: String?,
 
     @ElementCollection
     @Enumerated(EnumType.STRING)
     var availableCustomizations: MutableList<CustomizationType> = mutableListOf(),
 ) : MenuItem(name = name, description = description, basePrice = basePrice,
-    category =  category,activeStatus = activeStatus)
+    category =  category,activeStatus = activeStatus,imagePath = imagePath)
