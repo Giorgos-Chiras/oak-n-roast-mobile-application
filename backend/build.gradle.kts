@@ -5,6 +5,7 @@ plugins {
     kotlin("jvm") version "2.0.20"
     kotlin("plugin.spring") version "2.0.20"
     kotlin("plugin.jpa") version "2.0.20"
+    kotlin("plugin.allopen") version "1.9.22"
 }
 
 java {
@@ -13,9 +14,10 @@ java {
     }
 }
 
-//repositories {
-//    mavenCentral()
-//}
+repositories {
+    mavenCentral()
+    google()
+}
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
@@ -33,6 +35,12 @@ dependencies {
 
 
 
+
+}
+allOpen {
+    annotation("jakarta.persistence.Entity")
+    annotation("jakarta.persistence.MappedSuperclass")
+    annotation("jakarta.persistence.Embeddable")
 }
 
 tasks.withType<Test> {

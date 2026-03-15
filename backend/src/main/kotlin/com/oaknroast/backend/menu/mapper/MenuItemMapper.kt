@@ -6,11 +6,16 @@ import com.oaknroast.backend.menu.DTO.MenuItemDTO
 import com.oaknroast.backend.menu.enums.MenuItemCategory
 import com.oaknroast.backend.menu.model.DrinkItem
 import com.oaknroast.backend.menu.model.MenuItem
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 
 @Service
-class MenuItemMapper {
+class MenuItemMapper(
+    @Value("\${app.default.drink-image}") private val defaultDrinkPath: String,
+    @Value("\${app.default.food-image}") private val defaultFoodPath: String
+) {
+
 
     fun toDTO(menuItem: MenuItem): MenuItemDTO {
         val id: Long? = menuItem.id
@@ -21,6 +26,7 @@ class MenuItemMapper {
         val type: String
         val customizations: MutableList<String> = mutableListOf()
         var activeStatus: Boolean = menuItem.activeStatus
+        val imagePath: String? = menuItem.imagePath
 
 
         if (menuItem is DrinkItem) {
@@ -35,7 +41,7 @@ class MenuItemMapper {
 
         }
 
-        return MenuItemDTO(id, name, description, basePrice, category, type, customizations,activeStatus)
+        return MenuItemDTO(id, name, description, basePrice, category, type, customizations,activeStatus,imagePath)
     }
 
     fun toEntity(menuItem: MenuItemCreateDTO): MenuItem {
@@ -44,6 +50,7 @@ class MenuItemMapper {
         var basePrice: BigDecimal = menuItem.basePrice
         var category: MenuItemCategory = MenuItemCategory.OTHER
         var activeStatus: Boolean = true
+        var imagePath: String? = menuItem.imagePath
 
         category = MenuItemCategory.valueOf(menuItem.category)
 
@@ -57,12 +64,19 @@ class MenuItemMapper {
                 availableCustomizations.add(CustomizationType.valueOf(item))
             }
 
+            if(imagePath == null){
+                imagePath= defaultDrinkPath
+            }
 
-            return DrinkItem(name, description, basePrice, category, activeStatus, availableCustomizations)
+
+            return DrinkItem(name, description, basePrice, category, activeStatus, imagePath,availableCustomizations)
         } else {
+            if(imagePath == null){
+                imagePath= defaultFoodPath
+            }
             return MenuItem(
                 name = name, description = description, basePrice = basePrice,
-                category = category, activeStatus = activeStatus
+                category = category, activeStatus = activeStatus,imagePath = imagePath
             )
         }
     }

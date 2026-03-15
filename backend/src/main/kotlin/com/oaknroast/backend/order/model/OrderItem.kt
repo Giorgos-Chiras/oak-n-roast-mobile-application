@@ -1,5 +1,6 @@
 package com.oaknroast.backend.order.model
 
+import com.fasterxml.jackson.annotation.JsonBackReference
 import com.oaknroast.backend.customization.model.Customization
 import com.oaknroast.backend.menu.model.MenuItem
 import jakarta.persistence.*
@@ -7,11 +8,12 @@ import java.math.BigDecimal
 
 @Entity
 @Table(name = "order_item")
-class OrderItem(
+open class OrderItem(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 
+    @JsonBackReference
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id")
     var order: Order? = null,

@@ -1,5 +1,6 @@
 package com.oaknroast.backend.order.model
 
+import com.fasterxml.jackson.annotation.JsonManagedReference
 import com.oaknroast.backend.order.enums.OrderStatus
 import com.oaknroast.backend.user.model.User
 import jakarta.persistence.*
@@ -8,11 +9,12 @@ import java.time.LocalDateTime
 
 @Table(name = "orders")
 @Entity
-class Order(
+open class Order(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 
+    @JsonManagedReference
     @OneToMany(
         mappedBy = "order",         //Order Field owns item
         cascade = [CascadeType.ALL],

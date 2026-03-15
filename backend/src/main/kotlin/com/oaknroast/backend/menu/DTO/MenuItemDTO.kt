@@ -10,6 +10,7 @@ data class MenuItemDTO(
     var category: String,
     var type: String,
     var customization: List<String>,
-    var activeStatus: Boolean
+    var activeStatus: Boolean,
+    var imagePath: String? = null
 
 )

@@ -8,6 +8,8 @@ class MenuItemCreateDTO (
     var basePrice: BigDecimal,
     var category: String,
     var type: String,
-    var customization: List<String>
+    var customization: List<String>,
+    var imagePath: String? = null
+
 
 )

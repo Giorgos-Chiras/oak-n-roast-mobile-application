@@ -23,5 +23,7 @@ open class MenuItem(
     @Enumerated(EnumType.STRING)
     open var category: MenuItemCategory,
 
-    open var activeStatus : Boolean = true
+    open var activeStatus: Boolean = true,
+
+    var imagePath: String? = null
 )
