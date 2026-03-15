@@ -5,6 +5,7 @@ plugins {
     kotlin("jvm") version "2.0.20"
     kotlin("plugin.spring") version "2.0.20"
     kotlin("plugin.jpa") version "2.0.20"
+    kotlin("plugin.allopen") version "1.9.22"
 }
 
 java {
@@ -30,6 +31,7 @@ dependencies {
 
     implementation("com.google.firebase:firebase-admin:9.2.0")
     testImplementation("org.mockito.kotlin:mockito-kotlin:4.1.0")
+
 
 
 
