@@ -14,9 +14,10 @@ java {
     }
 }
 
-//repositories {
-//    mavenCentral()
-//}
+repositories {
+    mavenCentral()
+    google()
+}
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
