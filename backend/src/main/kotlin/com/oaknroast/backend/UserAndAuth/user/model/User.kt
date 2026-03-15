@@ -12,11 +12,11 @@ import java.time.LocalDateTime
         UniqueConstraint(name = "uk_users_phone_number", columnNames = ["phone_number"])
     ]
 )
-data class User(
+class User(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long? = null,
+    var id: Long? = null,
 
     @Column(nullable = false, length = 50)
     var username: String,
@@ -37,7 +37,7 @@ data class User(
     var status: AccountStatus = AccountStatus.ACTIVE,
 
     @Column(name = "created_at", nullable = false)
-    val createdAt: LocalDateTime = LocalDateTime.now(),
+    var createdAt: LocalDateTime = LocalDateTime.now(),
 
     @Column(name = "disabled_at")
     var disabledAt: LocalDateTime? = null

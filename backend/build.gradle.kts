@@ -5,6 +5,7 @@ plugins {
     kotlin("jvm") version "2.0.20"
     kotlin("plugin.spring") version "2.0.20"
     kotlin("plugin.jpa") version "2.0.20"
+    kotlin("plugin.allopen") version "1.9.22"
 }
 
 java {
@@ -15,6 +16,7 @@ java {
 
 repositories {
     mavenCentral()
+    google()
 }
 
 dependencies {
@@ -28,7 +30,17 @@ dependencies {
     testImplementation("com.h2database:h2")
     testImplementation(kotlin("test"))
 
+    implementation("com.google.firebase:firebase-admin:9.2.0")
+    testImplementation("org.mockito.kotlin:mockito-kotlin:4.1.0")
 
+
+
+
+}
+allOpen {
+    annotation("jakarta.persistence.Entity")
+    annotation("jakarta.persistence.MappedSuperclass")
+    annotation("jakarta.persistence.Embeddable")
 }
 
 tasks.withType<Test> {

@@ -9,8 +9,10 @@ import com.oaknroast.backend.menu.exception.InvalidMenuItemException
 import com.oaknroast.backend.menu.exception.MenuItemNotFoundException
 import com.oaknroast.backend.menu.service.MenuItemService
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import org.springframework.web.multipart.MultipartFile
 import java.net.URI
 
 @RestController
@@ -47,11 +49,14 @@ class MenuItemController(private val menuItemService: MenuItemService) {
         }
     }
 
-    @PostMapping("/menu-items")
+    @PostMapping("/menu-items", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun createMenuItem(
-        @RequestBody dto: MenuItemCreateDTO
+        @RequestPart("menuItem") dto: MenuItemCreateDTO,
+        @RequestPart("file",required = false) file: MultipartFile?
     ): ResponseEntity<MenuItemDTO> {
-        val createdMenuItem = menuItemService.createMenuItem(dto)
+
+        val createdMenuItem = menuItemService.createMenuItem(dto, file)
+
         val uri = URI.create("/menu/items/${createdMenuItem.id}")
         return ResponseEntity.created(uri).body(createdMenuItem)
     }

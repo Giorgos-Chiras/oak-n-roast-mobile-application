@@ -13,3 +13,9 @@ build/
 *.iml
 .kotlin/
 sessions/
+
+# Firebase Key
+backend/src/main/resources/firebase-service-account.json
+
+/backend/uploads/
+/uploads

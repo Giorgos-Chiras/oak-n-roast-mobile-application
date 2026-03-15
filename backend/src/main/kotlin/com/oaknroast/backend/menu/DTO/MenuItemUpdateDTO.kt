@@ -7,4 +7,5 @@ class MenuItemUpdateDTO (
     var description: String?,
     var basePrice: BigDecimal?,
     var category: String?,
+    var imagePath: String?
 )

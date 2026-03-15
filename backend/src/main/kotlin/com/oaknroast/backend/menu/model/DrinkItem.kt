@@ -8,15 +8,16 @@ import java.math.BigDecimal
 @Entity
 @DiscriminatorValue("DRINK_ITEM")
 
- class DrinkItem(
+ open class DrinkItem(
       name: String,
       description: String?,
       basePrice: BigDecimal,
       category: MenuItemCategory,
       activeStatus: Boolean,
+      imagePath: String?,
 
     @ElementCollection
     @Enumerated(EnumType.STRING)
     var availableCustomizations: MutableList<CustomizationType> = mutableListOf(),
 ) : MenuItem(name = name, description = description, basePrice = basePrice,
-    category =  category,activeStatus = activeStatus)
+    category =  category,activeStatus = activeStatus,imagePath = imagePath)

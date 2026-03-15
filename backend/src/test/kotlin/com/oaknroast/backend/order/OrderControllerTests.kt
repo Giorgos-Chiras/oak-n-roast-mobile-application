@@ -1,6 +1,7 @@
 package com.oaknroast.backend.order
 
 import OrderDTO
+import com.oaknroast.backend.notification.service.NotificationService
 import com.oaknroast.backend.order.DTO.OrderCreateDTO
 import com.oaknroast.backend.order.DTO.OrderItemCreateDTO
 import com.oaknroast.backend.order.DTO.OrderItemDTO
@@ -9,6 +10,8 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.mockito.ArgumentMatchers.anyMap
+import org.mockito.ArgumentMatchers.anyString
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.client.TestRestTemplate
@@ -18,10 +21,11 @@ import org.springframework.http.ResponseEntity
 import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.jdbc.Sql
 import org.springframework.test.context.jdbc.SqlMergeMode
-import java.math.BigDecimal
 import java.time.Duration
 import java.time.LocalDateTime
-import java.time.temporal.ChronoUnit
+import org.mockito.kotlin.*
+import org.springframework.boot.test.mock.mockito.MockBean
+import org.springframework.test.context.ActiveProfiles
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
@@ -39,6 +43,9 @@ import java.time.temporal.ChronoUnit
     executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
 )
 class OrderControllerTests() {
+
+    @MockBean
+    private lateinit var notificationService: NotificationService
 
     @Autowired
     private lateinit var restTemplate: TestRestTemplate
@@ -209,6 +216,48 @@ class OrderControllerTests() {
     }
 
     @Test
+    @Sql(
+        scripts = ["/sql/clean.sql",
+            "/sql/insert_users.sql",
+            "/sql/insert_customization_options.sql",
+            "/sql/insert_menu_items.sql",
+            "/sql/insert_drink_item_available_customizations.sql"],
+        executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
+    )
+    fun orderPlacedShouldTriggerNotifications() {
+
+        val orderCreateDTO = OrderCreateDTO(
+            pickupTime = LocalDateTime.now().plusMinutes(20),
+            items = listOf(
+                OrderItemCreateDTO(
+                    menuItemId = 19L,
+                    quantity = 2,
+                    customizations = emptyList(),
+                ),
+                OrderItemCreateDTO(
+                    menuItemId = 2L,
+                    quantity = 1,
+                    customizations = emptyList()
+                )
+            )
+        )
+
+        val orderResponse = restTemplate.postForEntity(
+            "/orders?userId=1",
+            orderCreateDTO,
+            String::class.java
+        )
+
+        assertThat(orderResponse.statusCode).isEqualTo(HttpStatus.CREATED)
+
+        verify(notificationService, timeout(1000).times(1)).sendToStaff(
+            title = any(),
+            body = any(),
+            data = any()
+        )
+    }
+
+    @Test
     fun shouldReturn400WhenCreatingOrderWithNonExistentMenuItem() {
         val orderDTO = OrderCreateDTO(
             pickupTime = LocalDateTime.now().plusMinutes(20),
@@ -370,6 +419,34 @@ class OrderControllerTests() {
         assertThat(updatedOrder).isNotNull
         assertThat(updatedOrder?.id).isEqualTo(orderId)
         assertThat(updatedOrder?.orderStatus).isEqualTo(OrderStatus.COMPLETED)
+    }
+
+    @Test
+    fun orderStatusChangedShouldTriggerNotifications() {
+        val orderId = 1L
+        val newStatus = "COMPLETED"
+
+        val response = restTemplate.exchange(
+            "/orders/$orderId/$newStatus",
+            HttpMethod.PUT,
+            null,
+            OrderDTO::class.java
+        )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+
+        verify(notificationService, timeout(1000).times(1)).sendToUser(
+            eq(1L),
+            anyString(),
+            anyString(),
+            anyMap()
+        )
+
+        verify(notificationService, timeout(1000).times(1)).sendToStaff(
+            anyString(),
+            anyString(),
+            anyMap()
+        )
     }
 
     @Test

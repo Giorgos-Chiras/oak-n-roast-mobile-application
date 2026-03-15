@@ -1,6 +1,7 @@
 package com.oaknroast.backend.menu.service
 
 import com.oaknroast.backend.customization.enums.CustomizationType
+import com.oaknroast.backend.images.service.FileStorageService
 import com.oaknroast.backend.menu.DTO.MenuItemCreateDTO
 import com.oaknroast.backend.menu.DTO.MenuItemDTO
 import com.oaknroast.backend.menu.DTO.MenuItemUpdateDTO
@@ -13,12 +14,14 @@ import com.oaknroast.backend.menu.model.MenuItem
 import com.oaknroast.backend.menu.repository.MenuItemRepository
 import com.oaknroast.backend.menu.validator.MenuItemValidator
 import org.springframework.stereotype.Service
+import org.springframework.web.multipart.MultipartFile
 
 @Service
 class MenuItemServiceImpl(
     private val menuItemRepository: MenuItemRepository,
     private val menuItemMapper: MenuItemMapper,
     private val menuItemValidator: MenuItemValidator,
+    private val fileStorageService: FileStorageService,
 ) : MenuItemService {
 
     override fun getEntityById(id: Long?): MenuItem {
@@ -69,11 +72,17 @@ class MenuItemServiceImpl(
     }
 
 
-    override fun createMenuItem(menuItem: MenuItemCreateDTO): MenuItemDTO {
+    override fun createMenuItem(menuItem: MenuItemCreateDTO, file: MultipartFile?): MenuItemDTO {
+
+        if (file != null && !file.isEmpty) {
+            val savedPath = fileStorageService.storeFile(file, "menu")
+            menuItem.imagePath = savedPath
+        } else {
+            menuItem.imagePath = null
+        }
         menuItemValidator.validateCreateMenuItem(menuItem)
 
         var menuItemEntity: MenuItem = menuItemMapper.toEntity(menuItem)
-
 
         val savedEntity = menuItemRepository.save(menuItemEntity)
 
