@@ -1,4 +1,4 @@
--- Disable foreign key checks (MariaDB equivalent of REFERENTIAL_INTEGRITY)
+-- Disable foreign key checks
 SET FOREIGN_KEY_CHECKS = 0;
 
 TRUNCATE TABLE drink_item_available_customizations;
@@ -10,6 +10,11 @@ TRUNCATE TABLE menu_items;
 TRUNCATE TABLE customization_option;
 TRUNCATE TABLE users;
 
+TRUNCATE TABLE coupon_transactions;
+TRUNCATE TABLE users_coupons;
+TRUNCATE TABLE coupons;
+
+-- Re-enable foreign key checks
 SET FOREIGN_KEY_CHECKS = 1;
 
 ALTER TABLE orders AUTO_INCREMENT = 10;
@@ -18,3 +23,7 @@ ALTER TABLE menu_items AUTO_INCREMENT = 1;
 ALTER TABLE customization_option AUTO_INCREMENT = 1;
 ALTER TABLE saved_order AUTO_INCREMENT = 1;
 ALTER TABLE users AUTO_INCREMENT = 1;
+
+ALTER TABLE coupons AUTO_INCREMENT = 20;
+ALTER TABLE users_coupons AUTO_INCREMENT = 20;
+ALTER TABLE coupon_transactions AUTO_INCREMENT = 20;
