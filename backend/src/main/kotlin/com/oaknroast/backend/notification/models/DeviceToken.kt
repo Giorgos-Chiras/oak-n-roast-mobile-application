@@ -1,6 +1,6 @@
 package com.oaknroast.backend.notification.models
 
-import com.oaknroast.backend.user.model.User
+import com.oaknroast.backend.UserAndAuth.user.model.User
 import jakarta.persistence.*
 
 @Entity

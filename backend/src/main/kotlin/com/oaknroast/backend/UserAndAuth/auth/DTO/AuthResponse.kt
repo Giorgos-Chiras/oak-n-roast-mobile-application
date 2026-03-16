@@ -1,4 +1,4 @@
-package com.oaknroast.backend.auth.DTO
+package com.oaknroast.backend.UserAndAuth.auth.DTO
 
 data class AuthResponse(
     val registrationStatus: String, // ProceedOTP / Error

@@ -1,4 +1,4 @@
-package com.oaknroast.backend.user.model
+package com.oaknroast.backend.UserAndAuth.user.model
 
 import jakarta.persistence.*
 import java.time.LocalDateTime

@@ -4,7 +4,7 @@ package com.oaknroast.backend.notification.service
 import com.oaknroast.backend.UserAndAuth.user.exception.UserNotFoundException
 import com.oaknroast.backend.notification.models.DeviceToken
 import com.oaknroast.backend.notification.repository.DeviceTokenRepository
-import com.oaknroast.backend.user.repository.UserRepository
+import com.oaknroast.backend.UserAndAuth.user.Repository.UserRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 

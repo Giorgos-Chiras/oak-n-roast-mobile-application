@@ -1,4 +1,4 @@
-package com.oaknroast.backend.user.dto
+package com.oaknroast.backend.UserAndAuth.user.DTO
 
 data class UpdateMeRequest(
     val username: String? = null,

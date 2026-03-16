@@ -1,7 +1,6 @@
-package com.oaknroast.backend.user.repository
+package com.oaknroast.backend.UserAndAuth.user.Repository
 
-import com.oaknroast.backend.user.model.Role
-import com.oaknroast.backend.user.model.User
+import com.oaknroast.backend.UserAndAuth.user.model.User
 import org.springframework.data.jpa.repository.JpaRepository
 import java.util.*
 
@@ -11,4 +10,5 @@ interface UserRepository : JpaRepository<User, Long> {
 
     fun existsByPhoneNumber(phoneNumber: String): Boolean
 
+    fun findByUserId(userId: Long): Optional<User>
 }

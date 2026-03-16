@@ -2,7 +2,7 @@ package com.oaknroast.backend.notification.service
 
 import com.google.firebase.messaging.*
 import com.oaknroast.backend.notification.repository.DeviceTokenRepository
-import com.oaknroast.backend.user.model.Role
+import com.oaknroast.backend.UserAndAuth.user.model.Role
 import org.springframework.stereotype.Service
 
 

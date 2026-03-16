@@ -1,7 +1,7 @@
-package com.oaknroast.backend.user.dto
+package com.oaknroast.backend.UserAndAuth.user.DTO
 
-import com.oaknroast.backend.user.model.AccountStatus
-import com.oaknroast.backend.user.model.Role
+import com.oaknroast.backend.UserAndAuth.user.model.AccountStatus
+import com.oaknroast.backend.UserAndAuth.user.model.Role
 
 data class UserResponse(
     val id: Long,

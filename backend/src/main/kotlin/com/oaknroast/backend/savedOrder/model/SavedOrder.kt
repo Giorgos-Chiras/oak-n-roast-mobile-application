@@ -1,7 +1,7 @@
 package com.oaknroast.backend.savedOrder.model
 
 import com.oaknroast.backend.order.model.Order
-import com.oaknroast.backend.user.model.User
+import com.oaknroast.backend.UserAndAuth.user.model.User
 import jakarta.persistence.*
 
 @Entity

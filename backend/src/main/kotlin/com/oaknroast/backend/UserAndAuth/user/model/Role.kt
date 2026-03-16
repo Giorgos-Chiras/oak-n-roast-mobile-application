@@ -1,4 +1,4 @@
-package com.oaknroast.backend.user.model
+package com.oaknroast.backend.UserAndAuth.user.model
 
 enum class Role {
     CUSTOMER,
