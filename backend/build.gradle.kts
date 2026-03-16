@@ -33,9 +33,8 @@ dependencies {
     implementation("com.google.firebase:firebase-admin:9.2.0")
     testImplementation("org.mockito.kotlin:mockito-kotlin:4.1.0")
 
-
-
-
+    implementation("com.google.zxing:core:3.5.3")
+    implementation("com.google.zxing:javase:3.5.3")
 }
 allOpen {
     annotation("jakarta.persistence.Entity")
