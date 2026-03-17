@@ -61,7 +61,7 @@ class CustomizationControllerTest {
 
     @Test
     fun getCustomizationByCategory_shouldReturnCustomizationList() {
-        val response = restTemplate.getForEntity("/customizations?type=sugar", List::class.java)
+        val response = restTemplate.getForEntity("/admin/customizations?type=sugar", List::class.java)
         assertThat(response).isNotNull
         assertEquals(HttpStatus.OK, response.statusCode)
         assertThat(response.body!!.size).isEqualTo(2)
@@ -69,7 +69,7 @@ class CustomizationControllerTest {
 
     @Test
     fun getAllCustomizationsTest_shouldReturnCustomizationList() {
-        val response = restTemplate.getForEntity("/customizations", List::class.java)
+        val response = restTemplate.getForEntity("/admin/customizations", List::class.java)
         assertThat(response).isNotNull
         assertEquals(HttpStatus.OK, response.statusCode)
         assertThat(response.body!!.size).isEqualTo(12)
@@ -77,7 +77,7 @@ class CustomizationControllerTest {
 
     @Test
     fun getActiveCustomizationByCategory_shouldReturnCustomizationList() {
-        val response = restTemplate.getForEntity("/customizations/active?type=SUGAR", List::class.java)
+        val response = restTemplate.getForEntity("/customizations?type=SUGAR", List::class.java)
         assertThat(response).isNotNull
         assertEquals(HttpStatus.OK, response.statusCode)
         assertThat(response.body!!.size).isEqualTo(1)
@@ -85,7 +85,7 @@ class CustomizationControllerTest {
 
     @Test
     fun getAllActiveCustomizationsTest_shouldReturnCustomizationList() {
-        val response = restTemplate.getForEntity("/customizations/active", List::class.java)
+        val response = restTemplate.getForEntity("/customizations", List::class.java)
         assertThat(response).isNotNull
         assertEquals(HttpStatus.OK, response.statusCode)
         assertThat(response.body!!.size).isEqualTo(11)
@@ -130,7 +130,7 @@ class CustomizationControllerTest {
         )
 
         val response = restTemplate.postForEntity(
-            "/customizations",
+            "/admin/customizations",
             newCustomization,
             CustomizationDTO::class.java
         )
@@ -157,7 +157,7 @@ class CustomizationControllerTest {
         )
 
         val response = restTemplate.postForEntity(
-            "/customizations",
+            "/admin/customizations",
             newCustomization,
             String::class.java
         )
@@ -177,7 +177,7 @@ class CustomizationControllerTest {
         )
 
         val response = restTemplate.postForEntity(
-            "/customizations",
+            "/admin/customizations",
             newCustomization,
             String::class.java
         )
@@ -196,7 +196,7 @@ class CustomizationControllerTest {
         )
 
         val response = restTemplate.postForEntity(
-            "/customizations",
+            "/admin/customizations",
             newCustomization,
             String::class.java
         )
@@ -220,7 +220,7 @@ class CustomizationControllerTest {
         )
 
         val response = restTemplate.exchange(
-            "/customizations/1",
+            "/admin/customizations/1",
             HttpMethod.PUT,
             HttpEntity(updatedCustomization),
             CustomizationDTO::class.java
@@ -247,7 +247,7 @@ class CustomizationControllerTest {
         )
 
         val response = restTemplate.exchange(
-            "/customizations/1",
+            "/admin/customizations/1",
             HttpMethod.PUT,
             HttpEntity(updatedCustomization),
             CustomizationDTO::class.java
@@ -270,7 +270,7 @@ class CustomizationControllerTest {
     fun deleteCustomization_shouldReturnNoContent_whenIdExists() {
 
         val response = restTemplate.exchange(
-            "/customizations/4",
+            "/admin/customizations/4",
             HttpMethod.DELETE,
             null,
             String::class.java
@@ -287,7 +287,7 @@ class CustomizationControllerTest {
     fun deleteCustomization_shouldReturnNotFound_whenIdDoesNotExist() {
 
         val response = restTemplate.exchange(
-            "/customizations/999",
+            "/admin/customizations/999",
             HttpMethod.DELETE,
             null,
             String::class.java
@@ -300,7 +300,7 @@ class CustomizationControllerTest {
     @Test
     fun deleteCustomization_shouldNotAffectOtherCustomizations() {
 
-        restTemplate.exchange("/customizations/2", HttpMethod.DELETE, null, String::class.java)
+        restTemplate.exchange("/admin/customizations/2", HttpMethod.DELETE, null, String::class.java)
 
         val response = restTemplate.getForEntity("/customizations/3", CustomizationDTO::class.java)
         assertThat(response).isNotNull
@@ -314,7 +314,7 @@ class CustomizationControllerTest {
     fun deleteCustomization_shouldDisable_whenForeignKeyRelation() {
 
         val response = restTemplate.exchange(
-            "/customizations/1",
+            "/admin/customizations/1",
             HttpMethod.DELETE,
             null,
             String::class.java

@@ -386,8 +386,7 @@ class MenuItemControllerTests {
             MenuItemDTO::class.java
         )
 
-        println("Status Code " + response.statusCode)
-        println("Body: "+ response.body)
+
 
         assertEquals(HttpStatus.OK, response.statusCode)
         val updatedItem = response.body
@@ -569,7 +568,7 @@ class MenuItemControllerTests {
         val originalStatus = beforeResponse.body!!.activeStatus
 
         val toggleResponse = restTemplate.exchange(
-            "/menu-items/1/active",
+            "/admin/menu-items/1/active",
             HttpMethod.PUT,
             null,
             MenuItemDTO::class.java
@@ -596,7 +595,7 @@ class MenuItemControllerTests {
     fun addCustomizationToItemTest() {
 
         val response = restTemplate.exchange(
-            "/admin/menu-items/1/customization/add/SYRUP",
+            "/admin/menu-items/1/customization/add/syrup",
             HttpMethod.PUT,
             null,
             MenuItemDTO::class.java

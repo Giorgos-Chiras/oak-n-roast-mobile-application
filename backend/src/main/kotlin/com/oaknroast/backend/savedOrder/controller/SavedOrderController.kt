@@ -40,8 +40,7 @@ class SavedOrderController(
         @RequestBody request: CreateSavedOrderRequest
     ): ResponseEntity<SavedOrderDto> {
         val saved = service.createSavedOrder(request)
-        val uri = ServletUriComponentsBuilder
-            .fromCurrentRequest()
+        val uri = fromCurrentRequest()
             .path("/{id}")
             .buildAndExpand(saved.id)
             .toUri()
