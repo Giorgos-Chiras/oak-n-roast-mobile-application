@@ -563,7 +563,7 @@ class OrderControllerTests() {
         )
 
         val response = restTemplate.postForEntity(
-            "/orders/items",
+            "/admin/orders/items",
             createDTO,
             OrderItemDTO::class.java
         )
@@ -607,7 +607,7 @@ class OrderControllerTests() {
         )
 
         val response = restTemplate.postForEntity(
-            "/orders/items",
+            "/admin/orders/items",
             createDTO,
             OrderItemDTO::class.java
         )
@@ -644,7 +644,7 @@ class OrderControllerTests() {
         )
 
         val response = restTemplate.postForEntity(
-            "/orders/items",
+            "/admin/orders/items",
             createDTO,
             String::class.java
         )
@@ -663,7 +663,7 @@ class OrderControllerTests() {
         )
 
         val response = restTemplate.postForEntity(
-            "/orders/items",
+            "/admin/orders/items",
             createDTO,
             String::class.java
         )
@@ -682,7 +682,7 @@ class OrderControllerTests() {
         )
 
         val response = restTemplate.postForEntity(
-            "/orders/items",
+            "/admin/orders/items",
             createDTO,
             String::class.java
         )
@@ -701,7 +701,7 @@ class OrderControllerTests() {
         )
 
         val response = restTemplate.postForEntity(
-            "/orders/items",
+            "/admin/orders/items",
             createDTO,
             String::class.java
         )
@@ -731,7 +731,7 @@ class OrderControllerTests() {
         )
 
         val response = restTemplate.postForEntity(
-            "/orders/items",
+            "/admin/orders/items",
             createDTO,
             String::class.java
         )
@@ -760,7 +760,7 @@ class OrderControllerTests() {
         )
 
         val response = restTemplate.postForEntity(
-            "/orders/items",
+            "/admin/orders/items",
             createDTO,
             String::class.java
         )
