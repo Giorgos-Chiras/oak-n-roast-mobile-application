@@ -18,10 +18,60 @@ import org.springframework.web.bind.annotation.*
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder
 
 
+/**
+ * Controller responsible for managing orders and order items in the system.
+ *
+ * This controller exposes endpoints for retrieving, creating, and updating
+ * orders, as well as managing individual order items.
+ *
+ *
+ * ORDER ENDPOINTS
+ *
+ * - GET /orders/{id}
+ *      Retrieve a single order by its ID.
+ *
+ * - GET /orders
+ *      Retrieve all orders.
+ *      Optionally filter by userId to get orders for a specific user.
+ *
+ * - POST /orders
+ *      Create a new order.
+ *      Returns the created order along with its location URI.
+ *
+ * - PUT /orders/{id}/{orderStatus}
+ *      Update the status of an existing order.
+ *
+ *
+ * ORDER ITEM ENDPOINTS
+ *
+ * - GET /orders/items/{id}
+ *      Retrieve a single order item by its ID.
+ *
+ * - GET /orders/items
+ *      Retrieve all order items.
+ *      Optionally filter by orderID to get items belonging to a specific order.
+ *
+ * - POST /admin/orders/items
+ *      Create a new order item.
+ *      Returns the created order item along with its location URI.
+ *
+ *
+ * ERROR HANDLING
+ *
+ * - Returns 404 NOT FOUND when an order is not found.
+ *
+ *
+ * GENERAL NOTES
+ *
+ * - Order creation and updates are handled via DTOs.
+ * - Admin endpoint is used for creating order items.
+ * - Optional query parameters allow flexible filtering of results.
+ *
+ */
+
 @RestController
 class OrderController(
     private val service: OrderService,
-    private val mapper: OrderMapper
 ) {
 
     @GetMapping("/orders/{id}")
@@ -83,7 +133,7 @@ class OrderController(
         }
     }
 
-    @PostMapping("/orders/items")
+    @PostMapping("/admin/orders/items")
     fun createOrderItem(
         @RequestBody orderItemCreateDTO: OrderItemCreateDTO
     ): ResponseEntity<OrderItemDTO> {

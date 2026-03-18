@@ -14,6 +14,39 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder.fromCurrentRequest
 import java.time.LocalDateTime
 
+/**
+ * Controller responsible for managing saved orders in the system.
+ *
+ * This controller exposes endpoints for retrieving, creating, reordering,
+ * and deleting saved orders.
+ *
+ * USER ENDPOINTS
+ *
+ * - GET /saved-orders/{id}
+ *      Retrieve a single saved order by its ID.
+ *
+ * - GET /saved-orders
+ *      Retrieve saved orders.
+ *      Optionally filter results by user ID.
+ *
+ * - POST /saved-orders
+ *      Create a new saved order.
+ *
+ * - POST /saved-orders/{id}/reorder
+ *      Create a new order based on an existing saved order.
+ *      Optionally accepts a pickup time.
+ *
+ * - DELETE /saved-orders/{id}
+ *      Delete a saved order by its ID.
+ *
+ *
+ * GENERAL NOTES
+ *
+ * - Saved orders should be scoped to the currently authenticated user
+ * - Reordering creates a new order from a previously saved order
+ *
+ */
+
 @RestController
 @RequestMapping("/saved-orders")
 class SavedOrderController(
