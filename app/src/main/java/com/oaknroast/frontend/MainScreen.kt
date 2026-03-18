@@ -54,8 +54,8 @@ import com.oaknroast.frontend.ui.navigation.MainTab
 import com.oaknroast.frontend.ui.screens.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.HomeScreen
 import com.oaknroast.frontend.ui.screens.NewsFeedScreen
-import com.oaknroast.frontend.ui.screens.OrdersScreen
 import com.oaknroast.frontend.ui.screens.StoreInfoScreen
+import com.oaknroast.frontend.ui.screens.menu.MenuScreen
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
 @Composable
@@ -168,7 +168,7 @@ fun MainScreen() {
                     MainTab.NEWS_FEED -> NewsFeedScreen()
                     MainTab.STORE_INFO -> StoreInfoScreen()
                     MainTab.HOME -> HomeScreen()
-                    MainTab.ORDERS -> OrdersScreen()
+                    MainTab.ORDERS -> MenuScreen()
                     MainTab.ACCOUNT -> AccountSettingsScreen()
                 }
             }

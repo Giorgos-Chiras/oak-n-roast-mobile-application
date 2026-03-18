@@ -1,7 +1,10 @@
 package com.oaknroast.frontend.repository
 
 import OrderDTO
-import com.oaknroast.frontend.model.OrderDTOs.*
+import com.google.gson.Gson
+import com.oaknroast.frontend.model.ApiError
+import com.oaknroast.frontend.model.OrderDTOs.OrderCreateDTO
+import com.oaknroast.frontend.model.OrderDTOs.OrderItemDTO
 import com.oaknroast.frontend.remote.OrderApiService
 import com.oaknroast.frontend.remote.RetrofitClient
 
@@ -9,13 +12,21 @@ class OrderRepository(
     private val api: OrderApiService = RetrofitClient.orderApi
 ) {
 
+    private fun extractErrorMessage(responseCode: Int, errorBody: String?): String {
+        return errorBody?.takeIf { it.isNotBlank() } ?: "Request failed: $responseCode"
+    }
+
     suspend fun getOrderById(id: Long): Result<OrderDTO> {
         return try {
             val response = api.getOrderById(id)
             if (response.isSuccessful && response.body() != null) {
                 Result.success(response.body()!!)
             } else {
-                Result.failure(Exception("Failed to load order: ${response.code()}"))
+                val message = extractErrorMessage(
+                    response.code(),
+                    response.errorBody()?.string()
+                )
+                Result.failure(Exception(message))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -28,7 +39,11 @@ class OrderRepository(
             if (response.isSuccessful) {
                 Result.success(response.body().orEmpty())
             } else {
-                Result.failure(Exception("Failed to load orders: ${response.code()}"))
+                val message = extractErrorMessage(
+                    response.code(),
+                    response.errorBody()?.string()
+                )
+                Result.failure(Exception(message))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -41,7 +56,11 @@ class OrderRepository(
             if (response.isSuccessful) {
                 Result.success(response.body().orEmpty())
             } else {
-                Result.failure(Exception("Failed to load user orders: ${response.code()}"))
+                val message = extractErrorMessage(
+                    response.code(),
+                    response.errorBody()?.string()
+                )
+                Result.failure(Exception(message))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -54,7 +73,11 @@ class OrderRepository(
             if (response.isSuccessful && response.body() != null) {
                 Result.success(response.body()!!)
             } else {
-                Result.failure(Exception("Failed to create order: ${response.code()}"))
+                val message = extractErrorMessage(
+                    response.code(),
+                    response.errorBody()?.string()
+                )
+                Result.failure(Exception(message))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -67,7 +90,11 @@ class OrderRepository(
             if (response.isSuccessful && response.body() != null) {
                 Result.success(response.body()!!)
             } else {
-                Result.failure(Exception("Failed to update order status: ${response.code()}"))
+                val message = extractErrorMessage(
+                    response.code(),
+                    response.errorBody()?.string()
+                )
+                Result.failure(Exception(message))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -80,7 +107,11 @@ class OrderRepository(
             if (response.isSuccessful && response.body() != null) {
                 Result.success(response.body()!!)
             } else {
-                Result.failure(Exception("Failed to load order item: ${response.code()}"))
+                val message = extractErrorMessage(
+                    response.code(),
+                    response.errorBody()?.string()
+                )
+                Result.failure(Exception(message))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -93,7 +124,11 @@ class OrderRepository(
             if (response.isSuccessful) {
                 Result.success(response.body().orEmpty())
             } else {
-                Result.failure(Exception("Failed to load order items: ${response.code()}"))
+                val message = extractErrorMessage(
+                    response.code(),
+                    response.errorBody()?.string()
+                )
+                Result.failure(Exception(message))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -106,11 +141,14 @@ class OrderRepository(
             if (response.isSuccessful) {
                 Result.success(response.body().orEmpty())
             } else {
-                Result.failure(Exception("Failed to load order items for order: ${response.code()}"))
+                val message = extractErrorMessage(
+                    response.code(),
+                    response.errorBody()?.string()
+                )
+                Result.failure(Exception(message))
             }
         } catch (e: Exception) {
             Result.failure(e)
         }
     }
-
 }

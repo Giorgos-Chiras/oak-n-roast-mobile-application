@@ -67,7 +67,7 @@ class OrderControllerTests() {
         assertThat(order).isNotNull()
         assertThat(order?.id).isEqualTo(1L)
         assertThat(order?.finalAmount).isEqualByComparingTo("8.90")
-        assertThat(order?.orderStatus).isEqualTo(OrderStatus.COMPLETED)
+        assertThat(order?.orderStatus).isEqualTo("COMPLETED")
         assertThat(order?.userId).isEqualTo(1L)
         assertThat(order?.createdAt).isEqualTo(LocalDateTime.of(2025, 2, 26, 8, 15, 0))
         assertThat(order?.pickupTime).isEqualTo(LocalDateTime.of(2025, 2, 26, 8, 30, 0))
@@ -154,7 +154,7 @@ class OrderControllerTests() {
         val expectedTotal = "10.15"
         assertThat(createdOrder?.finalAmount).isEqualByComparingTo(expectedTotal)
 
-        assertThat(createdOrder?.orderStatus).isEqualTo(OrderStatus.PENDING)
+        assertThat(createdOrder?.orderStatus).isEqualTo("PENDING")
         val expectedPickup = LocalDateTime.now().plusMinutes(20)
         val actualPickup = createdOrder?.pickupTime
 
@@ -206,7 +206,7 @@ class OrderControllerTests() {
         var expectedTotal = "12.00"
         assertThat(createdOrder?.finalAmount).isEqualByComparingTo(expectedTotal)
 
-        assertThat(createdOrder?.orderStatus).isEqualTo(OrderStatus.PENDING)
+        assertThat(createdOrder?.orderStatus).isEqualTo("PENDING")
         val expectedPickup = LocalDateTime.now().plusMinutes(20)
         val actualPickup = createdOrder?.pickupTime
 
@@ -418,7 +418,7 @@ class OrderControllerTests() {
         val updatedOrder = response.body
         assertThat(updatedOrder).isNotNull
         assertThat(updatedOrder?.id).isEqualTo(orderId)
-        assertThat(updatedOrder?.orderStatus).isEqualTo(OrderStatus.COMPLETED)
+        assertThat(updatedOrder?.orderStatus).isEqualTo("COMPLETED")
     }
 
     @Test
