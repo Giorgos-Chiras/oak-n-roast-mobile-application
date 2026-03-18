@@ -17,21 +17,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.oaknroast.frontend.ui.components.menu.MenuGridItemCard
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.width
 
 import androidx.compose.material3.ModalBottomSheet
 
 import androidx.compose.material3.ExperimentalMaterial3Api
-import com.oaknroast.frontend.ui.components.menu.CategoryFilterRow
+import com.oaknroast.frontend.ui.components.menu.CategoryFilterBar
 import com.oaknroast.frontend.ui.components.menu.FloatingCartButton
+import com.oaknroast.frontend.ui.components.menu.MenuGridItemCard
 import com.oaknroast.frontend.ui.components.menu.MenuItemBottomSheetContent
-
+import com.oaknroast.frontend.ui.components.text.SubtitleText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,17 +63,12 @@ fun MenuScreen(
                     modifier = Modifier.align(Alignment.Center),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(
-                        text = uiState.error ?: "Unknown error",
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-
+                    SubtitleText(text = uiState.error ?: "Unknown error")
                     Spacer(modifier = Modifier.height(12.dp))
-
                     Button(onClick = { viewModel.loadMenuItems() }) {
-                        Text(
+                        SubtitleText(
                             text = "Retry",
-                            style = MaterialTheme.typography.labelLarge
+                            color = MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 }
@@ -81,7 +78,7 @@ fun MenuScreen(
                 Column(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    CategoryFilterRow(
+                    CategoryFilterBar(
                         categories = categories,
                         selectedCategory = uiState.selectedCategory,
                         onCategorySelected = viewModel::selectCategory
@@ -91,19 +88,25 @@ fun MenuScreen(
                         columns = GridCells.Fixed(2),
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(
-                            start = 12.dp,
+                            start = 16.dp,
                             top = 8.dp,
-                            end = 12.dp,
+                            end = 16.dp,
                             bottom = 100.dp
                         ),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         items(filteredItems) { item ->
-                            MenuGridItemCard(
-                                menuItem = item,
-                                onClick = { viewModel.selectItem(item) }
-                            )
+                            Box(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                MenuGridItemCard(
+                                    menuItem = item,
+                                    onClick = { viewModel.selectItem(item) },
+                                    modifier = Modifier.width(160.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -116,7 +119,8 @@ fun MenuScreen(
                 onClick = onCartClick,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 20.dp, bottom = 90.dp)
+                    .padding(end = 18.dp, bottom = 14.dp)
+                    .navigationBarsPadding()
             )
         }
     }
@@ -125,10 +129,13 @@ fun MenuScreen(
         ModalBottomSheet(
             onDismissRequest = { viewModel.clearSelectedItem() }
         ) {
+            val allowedCustomizations = viewModel.getAllowedCustomizationsForMenuItem(selectedItem)
+
             MenuItemBottomSheetContent(
                 menuItem = selectedItem,
-                onAddToCart = { customizations, quantity ->
-                    viewModel.addToCart(selectedItem, customizations, quantity)
+                availableCustomizations = allowedCustomizations,
+                onAddToCart = { customizations, quantity, note ->
+                    viewModel.addToCart(selectedItem, customizations, quantity, note)
                     viewModel.clearSelectedItem()
                 },
                 onClose = { viewModel.clearSelectedItem() }

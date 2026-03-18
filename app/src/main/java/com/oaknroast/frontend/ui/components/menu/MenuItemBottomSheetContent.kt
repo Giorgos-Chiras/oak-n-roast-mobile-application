@@ -1,28 +1,49 @@
 package com.oaknroast.frontend.ui.components.menu
 
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.oaknroast.frontend.model.CustomizationDTOs.CustomizationDTO
 import com.oaknroast.frontend.model.MenuItemDTOs.MenuItemDTO
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
+import com.oaknroast.frontend.ui.components.text.BodyText
+import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.utils.buildImageUrl
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MenuItemBottomSheetContent(
     menuItem: MenuItemDTO,
-    onAddToCart: (List<String>, Int) -> Unit,
+    availableCustomizations: List<CustomizationDTO>,
+    onAddToCart: (List<CustomizationDTO>, Int, String) -> Unit,
     onClose: () -> Unit
 ) {
-    var selectedCustomizations by remember { mutableStateOf(setOf<String>()) }
+    var selectedByType by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
     var quantity by remember { mutableStateOf(1) }
+    var note by remember { mutableStateOf("") }
+
+    val groupedCustomizations = availableCustomizations.groupBy { it.type }
+
+    val selectedCustomizations = availableCustomizations.filter { customization ->
+        val id = customization.id ?: return@filter false
+        selectedByType[customization.type] == id
+    }
+
+    val totalPrice =
+        (menuItem.basePrice + selectedCustomizations.sumOf { it.price }) * quantity
 
     Column(
         modifier = Modifier
@@ -41,63 +62,93 @@ fun MenuItemBottomSheetContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = menuItem.name ?: "Menu Item",
-            style = MaterialTheme.typography.headlineMedium
+        TitleText(
+            text = menuItem.name ?: "Menu Item"
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Text(
-            text = menuItem.description ?: "No description available",
-            style = MaterialTheme.typography.bodyMedium
+        BodyText(
+            text = menuItem.description ?: "No description available"
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = "Customizations",
-            style = MaterialTheme.typography.bodyLarge
-        )
+        TitleText(text = "Customizations")
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        if (menuItem.customization.isEmpty()) {
-            Text(
-                text = "No customizations available",
-                style = MaterialTheme.typography.bodyMedium
-            )
+        if (groupedCustomizations.isEmpty()) {
+            BodyText(text = "No customizations available")
         } else {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                menuItem.customization.forEach { option ->
-                    val isSelected = option in selectedCustomizations
+            groupedCustomizations.forEach { (type, customizationsOfType) ->
+                SubtitleText(
+                    text = type.prettyCustomizationName(),
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
 
-                    AssistChip(
-                        onClick = {
-                            selectedCustomizations =
-                                if (isSelected) selectedCustomizations - option
-                                else selectedCustomizations + option
-                        },
-                        label = {
-                            Text(
-                                text = option.prettyCustomizationName(),
-                                style = MaterialTheme.typography.labelLarge
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    customizationsOfType.forEach { customization ->
+                        val id = customization.id ?: return@forEach
+                        val selectedId = selectedByType[type]
+                        val isSelected = selectedId == id
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .clickable {
+                                    selectedByType = selectedByType.toMutableMap().apply {
+                                        put(type, id)
+                                    }
+                                }
+                                .padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = isSelected,
+                                onClick = {
+                                    selectedByType = selectedByType.toMutableMap().apply {
+                                        if (selectedByType[type] == id) {
+                                            remove(type)
+                                        } else {
+                                            put(type, id)
+                                        }
+
+                                    }
+                                }
                             )
+
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(start = 8.dp)
+                            ) {
+                                SubtitleText(
+                                    text = customization.name,
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+
+                                if (customization.price > 0) {
+                                    BodyText(
+                                        text = "+€${"%.2f".format(customization.price)}",
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            }
                         }
-                    )
+                    }
                 }
+
+                Spacer(modifier = Modifier.height(16.dp))
             }
         }
 
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Text(
-            text = "Quantity",
-            style = MaterialTheme.typography.bodyLarge
-        )
+        TitleText(text = "Quantity")
 
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -108,32 +159,45 @@ fun MenuItemBottomSheetContent(
             OutlinedButton(
                 onClick = { if (quantity > 1) quantity-- }
             ) {
-                Text(
+                SubtitleText(
                     text = "-",
-                    style = MaterialTheme.typography.labelLarge
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
-            Text(
+            SubtitleText(
                 text = quantity.toString(),
-                style = MaterialTheme.typography.bodyLarge
+                color = MaterialTheme.colorScheme.onBackground
             )
 
             OutlinedButton(
                 onClick = { quantity++ }
             ) {
-                Text(
+                SubtitleText(
                     text = "+",
-                    style = MaterialTheme.typography.labelLarge
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
 
+        Spacer(modifier = Modifier.height(16.dp))
+
+        TitleText(text = "Note")
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        TextField(
+            value = note,
+            onValueChange = { note = it },
+            placeholder = "Add a note...",
+            modifier = Modifier.fillMaxWidth()
+        )
+
         Spacer(modifier = Modifier.height(20.dp))
 
-        Text(
-            text = "Total: €${"%.2f".format(menuItem.basePrice * quantity)}",
-            style = MaterialTheme.typography.bodyLarge
+        SubtitleText(
+            text = "Total: €${"%.2f".format(totalPrice)}",
+            color = MaterialTheme.colorScheme.primary
         )
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -146,18 +210,23 @@ fun MenuItemBottomSheetContent(
                 onClick = onClose,
                 modifier = Modifier.weight(1f)
             ) {
-                Text(
+                SubtitleText(
                     text = "Close",
-                    style = MaterialTheme.typography.labelLarge
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
 
-            PrimaryButton(
-                onClick = { onAddToCart(selectedCustomizations.toList(), quantity) },
-                modifier = Modifier.weight(1f),
-                text = "Add to Cart"
-            )
-
+            Button(
+                onClick = {
+                    onAddToCart(selectedCustomizations, quantity, note)
+                },
+                modifier = Modifier.weight(1f)
+            ) {
+                SubtitleText(
+                    text = "Add to Cart",
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(20.dp))

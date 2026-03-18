@@ -60,7 +60,7 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         SubtitleText(
-            text = "Login with your phone number to continue."
+            text = "Login with your phone number to continue.",
         )
 
         Spacer(modifier = Modifier.height(28.dp))

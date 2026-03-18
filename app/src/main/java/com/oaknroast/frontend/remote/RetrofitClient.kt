@@ -10,9 +10,9 @@ object RetrofitClient {
 
     //TODO: Change this
     //Emulator URL
-    private const val BASE_URL = "http://10.0.2.2:8080/"
+//    private const val BASE_URL = "http://10.0.2.2:8080/"
 
-//    private const val BASE_URL = "http://192.168.10.14:8080/"
+    private const val BASE_URL = "http://192.168.10.14:8080/"
 
 
     private val logging = HttpLoggingInterceptor().apply {
@@ -38,6 +38,10 @@ object RetrofitClient {
 
     val menuItemApi: MenuItemApiService by lazy {
         retrofit.create(MenuItemApiService::class.java)
+    }
+
+    val customizationApi : CustomizationApiService by lazy {
+        retrofit.create(CustomizationApiService::class.java)
     }
 
 }
