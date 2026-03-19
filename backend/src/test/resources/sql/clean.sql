@@ -13,6 +13,7 @@ TRUNCATE TABLE users;
 TRUNCATE TABLE coupon_transactions;
 TRUNCATE TABLE users_coupons;
 TRUNCATE TABLE coupons;
+TRUNCATE TABLE store_info;
 
 -- Re-enable foreign key checks
 SET FOREIGN_KEY_CHECKS = 1;
@@ -27,3 +28,4 @@ ALTER TABLE users AUTO_INCREMENT = 1;
 ALTER TABLE coupons AUTO_INCREMENT = 20;
 ALTER TABLE users_coupons AUTO_INCREMENT = 20;
 ALTER TABLE coupon_transactions AUTO_INCREMENT = 20;
+ALTER TABLE store_info AUTO_INCREMENT = 1;

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service
 import java.math.BigDecimal
 
 @Service
-class MenuItemValidator {
+class   MenuItemValidator {
 
     fun validateCreateMenuItem(item: MenuItemCreateDTO) {
         validateEmptyFields(item)

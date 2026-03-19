@@ -22,9 +22,9 @@ class CouponValidator {
         if(dto.name !=null)
             validateName(dto.name)
         if(dto.type != null)
-        validateType(dto.type)
+            validateType(dto.type)
         if(dto.redemptionDescription != null)
-        validateRedemptionDescription(dto.redemptionDescription)
+            validateRedemptionDescription(dto.redemptionDescription)
         dto.expiryDate?.let { validateExpiryDate(it) }
     }
 
