@@ -4,6 +4,7 @@ import com.oaknroast.backend.storeInfo.exception.InvalidStoreDataException
 import com.oaknroast.backend.storeInfo.DTO.StoreInfoDTO
 import com.oaknroast.backend.storeInfo.DTO.StoreInfoUpdateDTO
 import org.springframework.stereotype.Service
+import java.math.BigDecimal
 
 @Service
 class StoreInfoValidator {
@@ -14,6 +15,8 @@ class StoreInfoValidator {
             validateAddress(dto.address)
         if (dto.openingHours != null)
             validateOpeningHours(dto.openingHours)
+        if (dto.cashbackRate != null)
+            validateCashbackRate(dto.cashbackRate!!)
         }
 
 
@@ -30,6 +33,11 @@ class StoreInfoValidator {
     private fun validateOpeningHours(openingHours: String) {
         if (openingHours.isBlank()) {
             throw InvalidStoreDataException("Opening hours cannot be blank")
+        }
+    }
+    private fun validateCashbackRate(rate: BigDecimal) {
+        if (rate <= BigDecimal.ZERO || rate > BigDecimal("100") ) {
+            throw InvalidStoreDataException("Cashback must be between 0 and 100")
         }
     }
 }

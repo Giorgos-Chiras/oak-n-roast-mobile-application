@@ -23,7 +23,7 @@ class StoreInfoMapper {
             name = dto.name,
             address = dto.address,
             openingHours = dto.openingHours,
-            cashbackRate = BigDecimal.ZERO
+            cashbackRate = dto.cashbackRate
 
         )
     }

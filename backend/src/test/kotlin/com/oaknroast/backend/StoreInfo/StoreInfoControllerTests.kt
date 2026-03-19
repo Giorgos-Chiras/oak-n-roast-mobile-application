@@ -31,6 +31,7 @@ class StoreInfoControllerTests {
     @Autowired
     lateinit var restTemplate: TestRestTemplate
 
+    @Autowired
     lateinit var jdbcTemplate: JdbcTemplate
 
 

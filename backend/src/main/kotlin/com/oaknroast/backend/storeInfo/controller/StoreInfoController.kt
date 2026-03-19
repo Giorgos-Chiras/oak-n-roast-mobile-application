@@ -30,12 +30,12 @@ class StoreInfoController(
     }
 
     @GetMapping("/{id}")
-    fun findStoreInfoById(@PathVariable id: Long): ResponseEntity<Optional<StoreInfo>?> {
-        return try {
-            ResponseEntity.ok(storeInfoRepository.findStoreInfoById(id))
-        } catch (e: StoreInfoNotFoundException) {
-            ResponseEntity.notFound().build()
-        }
+    fun findStoreInfoById(@PathVariable id: Long): ResponseEntity<StoreInfo> {
+
+        val store = storeInfoRepository.findStoreInfoById(id)
+            .orElseThrow { StoreInfoNotFoundException(id) }
+
+        return ResponseEntity.ok(store)
     }
 
     @GetMapping("/opening-hours")
@@ -88,6 +88,19 @@ class StoreInfoController(
             ResponseEntity.noContent().build()
         } catch (e: StoreInfoNotFoundException) {
             ResponseEntity.notFound().build()
+        }
+    }
+    @ControllerAdvice
+    class GlobalExceptionHandler {
+
+        @ExceptionHandler(StoreInfoNotFoundException::class)
+        fun handleNotFound(ex: StoreInfoNotFoundException): ResponseEntity<String> {
+            return ResponseEntity(ex.message, HttpStatus.NOT_FOUND)
+        }
+
+        @ExceptionHandler(InvalidStoreDataException::class)
+        fun handleInvalidData(ex: InvalidStoreDataException): ResponseEntity<String> {
+            return ResponseEntity(ex.message, HttpStatus.BAD_REQUEST)
         }
     }
 }
