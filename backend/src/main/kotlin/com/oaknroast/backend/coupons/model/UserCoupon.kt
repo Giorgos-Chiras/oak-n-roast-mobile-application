@@ -1,6 +1,6 @@
 package com.oaknroast.backend.coupons.model
 
-import com.oaknroast.backend.user.model.User
+import com.oaknroast.backend.UserAndAuth.user.model.User
 import jakarta.annotation.Generated
 import jakarta.persistence.Entity
 import jakarta.persistence.FetchType

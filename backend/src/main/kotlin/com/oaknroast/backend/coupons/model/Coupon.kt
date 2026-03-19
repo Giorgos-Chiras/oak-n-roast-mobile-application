@@ -1,7 +1,7 @@
 package com.oaknroast.backend.coupons.model
 
 import com.oaknroast.backend.coupons.enums.CouponType
-import com.oaknroast.backend.user.model.User
+import com.oaknroast.backend.UserAndAuth.user.model.User
 import jakarta.persistence.*
 import java.time.LocalDate
 

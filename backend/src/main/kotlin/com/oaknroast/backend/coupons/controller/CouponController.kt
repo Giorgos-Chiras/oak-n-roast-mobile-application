@@ -10,7 +10,7 @@ import com.oaknroast.backend.coupons.exception.InvalidCouponException
 import com.oaknroast.backend.coupons.exception.UserCouponNotFound
 import com.oaknroast.backend.coupons.service.CouponService
 import com.oaknroast.backend.services.QrCodeService
-import com.oaknroast.backend.user.model.User
+import com.oaknroast.backend.UserAndAuth.user.model.User
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType

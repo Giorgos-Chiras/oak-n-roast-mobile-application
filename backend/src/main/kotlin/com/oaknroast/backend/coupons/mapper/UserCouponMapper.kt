@@ -3,7 +3,7 @@ package com.oaknroast.backend.coupons.mapper
 import com.oaknroast.backend.coupons.DTO.UserCouponDTO
 import com.oaknroast.backend.coupons.model.Coupon
 import com.oaknroast.backend.coupons.model.UserCoupon
-import com.oaknroast.backend.user.model.User
+import com.oaknroast.backend.UserAndAuth.user.model.User
 import org.springframework.stereotype.Service
 
 @Service

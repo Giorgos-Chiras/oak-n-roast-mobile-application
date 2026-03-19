@@ -1,6 +1,7 @@
 package com.oaknroast.backend.coupons.service
 
 import com.oaknroast.backend.UserAndAuth.user.exception.UserNotFoundException
+import com.oaknroast.backend.UserAndAuth.user.model.User
 import com.oaknroast.backend.coupons.DTO.CouponCreateDTO
 import com.oaknroast.backend.coupons.DTO.CouponDTO
 import com.oaknroast.backend.coupons.DTO.CouponUpdateDTO
@@ -17,8 +18,7 @@ import com.oaknroast.backend.coupons.mapper.UserCouponMapper
 import com.oaknroast.backend.coupons.model.CouponTransaction
 import com.oaknroast.backend.coupons.repository.CouponTransactionRepository
 import com.oaknroast.backend.coupons.repository.UserCouponRepository
-import com.oaknroast.backend.user.model.User
-import com.oaknroast.backend.user.repository.UserRepository
+import com.oaknroast.backend.UserAndAuth.user.Repository.UserRepository
 import jakarta.persistence.EntityManager
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
