@@ -28,8 +28,10 @@ class OrderItemMapper(
             customizations.add(item.name)
         }
         var price: BigDecimal? = item.price
+        val imagePath: String? = item.menuItem.imagePath
 
-        return OrderItemDTO(id, menuItem, orderId, quantity, customizations, note,price)
+
+        return OrderItemDTO(id, menuItem, orderId, quantity, customizations, note,price,imagePath)
     }
 
     fun toEntity(item: OrderItemCreateDTO): OrderItem {
@@ -52,7 +54,7 @@ class OrderItemMapper(
             customizationPrice+=customization.price
         }
 
-        totalAmount = itemPrice * BigDecimal(quantity) + customizationPrice
+        totalAmount = itemPrice * BigDecimal(quantity) + customizationPrice * BigDecimal(quantity)
 
 
         return OrderItem(null, null, menuItem, quantity, customizations, note.toString(),totalAmount)

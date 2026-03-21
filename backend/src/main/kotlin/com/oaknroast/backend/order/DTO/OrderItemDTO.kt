@@ -10,5 +10,6 @@ class OrderItemDTO(
      val quantity: Int,
      val customizations: List<String> = emptyList(),
      val note: String? = null,
-     val price: BigDecimal?
+     val price: BigDecimal?,
+     val imagePath: String? = null,
 )

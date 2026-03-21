@@ -22,9 +22,6 @@ class MenuViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(MenuUiState())
     val uiState: StateFlow<MenuUiState> = _uiState.asStateFlow()
 
-    private val _cartItems = MutableStateFlow<List<CartItem>>(emptyList())
-    val cartItems: StateFlow<List<CartItem>> = _cartItems.asStateFlow()
-
     init {
         loadInitialData()
     }
@@ -122,25 +119,4 @@ class MenuViewModel : ViewModel() {
         }
     }
 
-    fun addToCart(
-        item: MenuItemDTO,
-        selectedCustomizations: List<CustomizationDTO>,
-        quantity: Int,
-        note: String
-    ) {
-        val id = item.id ?: return
-        val name = item.name ?: return
-
-        val cartItem = CartItem(
-            menuItemId = id,
-            name = name,
-            imagePath = item.imagePath,
-            basePrice = item.basePrice,
-            selectedCustomizations = selectedCustomizations,
-            quantity = quantity,
-            note = note
-        )
-
-        _cartItems.update { it + cartItem }
-    }
 }

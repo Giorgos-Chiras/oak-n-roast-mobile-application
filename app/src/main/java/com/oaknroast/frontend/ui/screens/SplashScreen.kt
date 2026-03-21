@@ -57,12 +57,12 @@ fun SplashScreen(
             )
 
             TitleText(
-                text = "Oak N Roast",
+                text = "Oak n' Roast",
                 modifier = Modifier.alpha(alpha)
             )
 
             BodyText(
-                text = "Crafted coffee, delivered warm",
+                text = "Blessed, Stressed, Coffee obsessed",
                 modifier = Modifier.alpha(alpha)
             )
         }

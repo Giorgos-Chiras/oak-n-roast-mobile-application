@@ -55,7 +55,7 @@ fun OakNRoastApp() {
 
             AppScreen.Register -> {
                 RegisterScreen(
-                    onRegisterClick = { name, email, fullPhoneNumber ->
+                    onRegisterClick = { _, _, fullPhoneNumber ->
                         pendingPhoneNumber = fullPhoneNumber
                         currentScreen = AppScreen.Otp
                     },
@@ -70,7 +70,6 @@ fun OakNRoastApp() {
                     phoneNumber = pendingPhoneNumber,
                     onLoginSuccess = {
                         currentScreen = AppScreen.Main
-
                     },
                     onBackToLogin = {
                         currentScreen = AppScreen.Auth
@@ -89,7 +88,6 @@ fun OakNRoastApp() {
                     }
                 )
             }
-
 
             AppScreen.Main -> MainScreen()
         }

@@ -29,20 +29,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ModalBottomSheet
 
 import androidx.compose.material3.ExperimentalMaterial3Api
+import com.oaknroast.frontend.model.CartItem
 import com.oaknroast.frontend.ui.components.menu.CategoryFilterBar
 import com.oaknroast.frontend.ui.components.menu.FloatingCartButton
 import com.oaknroast.frontend.ui.components.menu.MenuGridItemCard
 import com.oaknroast.frontend.ui.components.menu.MenuItemBottomSheetContent
 import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.ui.screens.checkout.CartViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MenuScreen(
+    cartViewModel: CartViewModel,
     viewModel: MenuViewModel = viewModel(),
     onCartClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val cartItems by viewModel.cartItems.collectAsState()
+    val cartItems by cartViewModel.cartItems.collectAsState()
 
     val filteredItems = viewModel.getFilteredItems()
     val categories = viewModel.getAvailableCategories()
@@ -64,8 +67,10 @@ fun MenuScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     SubtitleText(text = uiState.error ?: "Unknown error")
+
                     Spacer(modifier = Modifier.height(12.dp))
-                    Button(onClick = { viewModel.loadMenuItems() }) {
+
+                    Button(onClick = { viewModel.loadInitialData() }) {
                         SubtitleText(
                             text = "Retry",
                             color = MaterialTheme.colorScheme.onPrimary
@@ -126,20 +131,35 @@ fun MenuScreen(
     }
 
     uiState.selectedItem?.let { selectedItem ->
+        val allowedCustomizations = viewModel.getAllowedCustomizationsForMenuItem(selectedItem)
+
         ModalBottomSheet(
             onDismissRequest = { viewModel.clearSelectedItem() }
         ) {
-            val allowedCustomizations = viewModel.getAllowedCustomizationsForMenuItem(selectedItem)
-
             MenuItemBottomSheetContent(
                 menuItem = selectedItem,
                 availableCustomizations = allowedCustomizations,
                 onAddToCart = { customizations, quantity, note ->
-                    viewModel.addToCart(selectedItem, customizations, quantity, note)
+                    val itemId = selectedItem.id ?: return@MenuItemBottomSheetContent
+                    val itemName = selectedItem.name ?: return@MenuItemBottomSheetContent
+
+                    cartViewModel.addToCart(
+                        CartItem(
+                            menuItemId = itemId,
+                            name = itemName,
+                            imagePath = selectedItem.imagePath,
+                            basePrice = selectedItem.basePrice,
+                            selectedCustomizations = customizations,
+                            quantity = quantity,
+                            note = note
+                        )
+                    )
+
                     viewModel.clearSelectedItem()
                 },
                 onClose = { viewModel.clearSelectedItem() }
             )
         }
+
     }
 }

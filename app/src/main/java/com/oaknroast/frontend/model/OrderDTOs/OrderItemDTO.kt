@@ -7,5 +7,6 @@ data class OrderItemDTO(
      val quantity: Int,
      val customizations: List<String> = emptyList(),
      val note: String? = null,
-     val price: Double?
+     val price: Double?,
+     val imagePath: String? = null,
 )
