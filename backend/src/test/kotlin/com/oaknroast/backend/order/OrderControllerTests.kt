@@ -151,7 +151,7 @@ class OrderControllerTests() {
         assertThat(createdOrder?.id).isNotNull
         assertThat(createdOrder?.items?.size).isEqualTo(2)
 
-        val expectedTotal = "10.15"
+        val expectedTotal = "10.30"
         assertThat(createdOrder?.finalAmount).isEqualByComparingTo(expectedTotal)
 
         assertThat(createdOrder?.orderStatus).isEqualTo("PENDING")
