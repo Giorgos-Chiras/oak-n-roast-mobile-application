@@ -1,6 +1,6 @@
 package com.oaknroast.backend.coupons.service
 
-import com.oaknroast.backend.coupons.DTO.CouponCreateDTO
+import  com.oaknroast.backend.coupons.DTO.CouponCreateDTO
 import com.oaknroast.backend.coupons.DTO.CouponDTO
 import com.oaknroast.backend.coupons.DTO.CouponUpdateDTO
 import com.oaknroast.backend.coupons.DTO.UserCouponDTO
