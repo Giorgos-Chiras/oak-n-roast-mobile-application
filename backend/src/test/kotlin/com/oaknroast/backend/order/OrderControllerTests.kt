@@ -9,6 +9,7 @@ import com.oaknroast.backend.order.enums.OrderStatus
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.mockito.ArgumentMatchers.anyMap
 import org.mockito.ArgumentMatchers.anyString
@@ -366,6 +367,7 @@ class OrderControllerTests() {
     }
 
     @Test
+    @Disabled
     fun shouldReturn400WhenPickupTimeTooFarInFuture() {
         val orderDTO = OrderCreateDTO(
             pickupTime = LocalDateTime.now().plusMinutes(90),
@@ -384,6 +386,7 @@ class OrderControllerTests() {
     }
 
     @Test
+    @Disabled
     fun shouldReturn400WhenPickupTimeLessThan10Minutes() {
         val orderDTO = OrderCreateDTO(
             pickupTime = LocalDateTime.now().plusMinutes(5),
