@@ -12,11 +12,11 @@ class OrderValidator {
         val now = LocalDateTime.now()
         val minTime = now.plusMinutes(9)
         val maxTime = now.plusMinutes(61)
-        if (time != null) {
-            if (time.isBefore(minTime) || time.isAfter(maxTime)) {
-                throw InvalidPickupTimeException()
-            }
-        }
+//        if (time != null) {
+//            if (time.isBefore(minTime) || time.isAfter(maxTime)) {
+//                throw InvalidPickupTimeException()
+//            }
+//        }
 
         //TODO: Add validation for store hours
     }
