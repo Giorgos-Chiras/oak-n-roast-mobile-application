@@ -2,7 +2,7 @@ package com.oaknroast.backend.coupons.model
 
 import jakarta.persistence.*
 
-import com.oaknroast.backend.UserAndAuth.user.model.User
+import com.oaknroast.backend.user.model.User
 import java.time.LocalDateTime
 
 @Entity

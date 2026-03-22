@@ -8,7 +8,7 @@ import com.oaknroast.backend.order.enums.OrderStatus
 import com.oaknroast.backend.order.model.Order
 import com.oaknroast.backend.order.validator.OrderItemValidator
 import com.oaknroast.backend.order.validator.OrderValidator
-import com.oaknroast.backend.UserAndAuth.user.model.User
+import com.oaknroast.backend.user.model.User
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.time.LocalDateTime

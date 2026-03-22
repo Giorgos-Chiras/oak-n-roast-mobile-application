@@ -1,32 +1,36 @@
 package com.oaknroast.backend.notification.controller
 
 
+import com.oaknroast.backend.auth.DTO.RegisterDeviceTokenRequest
 import com.oaknroast.backend.notification.DTO.RegisterTokenRequest
+import com.oaknroast.backend.notification.DTO.UnregisterDeviceTokenRequest
 import com.oaknroast.backend.notification.service.DeviceTokenService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
+import org.springframework.security.core.Authentication
+
 @RestController
-@RequestMapping("/api/notifications")
+@RequestMapping("/notifications")
 class NotificationController(
     private val deviceTokenService: DeviceTokenService
 ) {
 
-    //TODO: Replace with authentication
     @PostMapping("/tokens")
     fun registerToken(
-        @RequestBody request: RegisterTokenRequest,
-        @RequestParam userId: Long
+        @RequestBody request: RegisterDeviceTokenRequest,
+        authentication: Authentication
     ): ResponseEntity<Void> {
+        val userId = authentication.name.toLong()
         deviceTokenService.registerToken(userId, request.token)
         return ResponseEntity.ok().build()
     }
 
     @DeleteMapping("/tokens")
     fun unregisterToken(
-        @RequestParam token: String
+        @RequestBody request: UnregisterDeviceTokenRequest
     ): ResponseEntity<Void> {
-        deviceTokenService.unregisterToken(token)
+        deviceTokenService.unregisterToken(request.token)
         return ResponseEntity.noContent().build()
     }
 }

@@ -2,7 +2,7 @@ package com.oaknroast.backend.order.model
 
 import com.fasterxml.jackson.annotation.JsonManagedReference
 import com.oaknroast.backend.order.enums.OrderStatus
-import com.oaknroast.backend.UserAndAuth.user.model.User
+import com.oaknroast.backend.user.model.User
 import jakarta.persistence.*
 import java.math.BigDecimal
 import java.time.LocalDateTime
