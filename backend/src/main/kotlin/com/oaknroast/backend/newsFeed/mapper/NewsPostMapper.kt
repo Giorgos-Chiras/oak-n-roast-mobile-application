@@ -35,11 +35,11 @@ class NewsPostMapper {
         )
     }
 
-    fun toEntity(newsPost: NewPostDTO): NewsPost {
+    fun toEntity(newsPost: NewPostDTO, mediaURI: String? = null): NewsPost {
         val id: Long? = null
         val title: String? = newsPost.title
         val content: String? = newsPost.content
-        val mediaURI: String? = newsPost.mediaURI
+        val mediaURI: String? = mediaURI
         val publishDate: LocalDate = LocalDate.now()
         val lastEditDate: LocalDate? = null
 

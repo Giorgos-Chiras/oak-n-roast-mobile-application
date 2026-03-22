@@ -1,6 +1,5 @@
 package com.oaknroast.backend.newsFeed.service
 
-import com.oaknroast.backend.newsFeed.DTO.DeletePostDTO
 import com.oaknroast.backend.newsFeed.DTO.EditPostDTO
 import com.oaknroast.backend.newsFeed.DTO.NewPostDTO
 import com.oaknroast.backend.newsFeed.DTO.PostDTO
@@ -18,43 +17,43 @@ class NewsPostServiceImpl(
     private val postMapper: NewsPostMapper
 ) : NewsPostService {
 
-    override fun createNewsPost(dto: NewPostDTO): PostDTO {
-        val newNewsPost: NewsPost = postMapper.toEntity(dto)
+    override fun createNewsPost(dto: NewPostDTO, mediaURI: String?): PostDTO {
+        val newNewsPost: NewsPost = postMapper.toEntity(dto, mediaURI)
         val saidPost: NewsPost = postRepo.save(newNewsPost)
         return postMapper.toDTO(saidPost)
     }
 
-    override fun editNewsPost(dto: EditPostDTO): PostDTO {
+    override fun editNewsPost(id: Long, dto: EditPostDTO): PostDTO {
 
-        if (postRepo.findNewsPostById(dto.id).isPresent) {
+        if (postRepo.findNewsPostById(id).isPresent) {
             if(dto.title !== null){
-                postRepo.updateNewsPostTitleById(dto.id, dto.title)
+                postRepo.updateNewsPostTitleById(id, dto.title)
             }
             if(dto.content !== null){
-                postRepo.updateNewsPostContentById(dto.id, dto.content)
+                postRepo.updateNewsPostContentById(id, dto.content)
             }
             if(dto.mediaURI !== null){
-                postRepo.updateNewsPostMediaURIById(dto.id, dto.mediaURI)
+                postRepo.updateNewsPostMediaURIById(id, dto.mediaURI)
             }
 
             val lastEditDate: LocalDate = LocalDate.now()
-            postRepo.updateNewsPostLastEditDateById(dto.id, lastEditDate)
+            postRepo.updateNewsPostLastEditDateById(id, lastEditDate)
 
             // I hate this, its redundant but its also "safer". Future maintainers, optimize this
-            val post: NewsPost = postRepo.findNewsPostById(dto.id).get()
+            val post: NewsPost = postRepo.findNewsPostById(id).get()
             return postMapper.toDTO(post)
         }
         else {
-            throw NewsPostNotFoundException(dto.id)
+            throw NewsPostNotFoundException(id)
         }
     }
 
-    override fun deleteNewsPost(dto: DeletePostDTO){
-        if (postRepo.findNewsPostById(dto.postId).isPresent) {
-            postRepo.deleteNewsPostById(dto.postId)
+    override fun deleteNewsPost(id: Long){
+        if (postRepo.findNewsPostById(id).isPresent) {
+            postRepo.deleteNewsPostById(id)
         }
         else {
-            throw NewsPostNotFoundException(dto.postId)
+            throw NewsPostNotFoundException(id)
         }
     }
 
