@@ -27,10 +27,10 @@ interface CustomizationApiService {
         @Query("type") type: String
     ): Response<List<CustomizationDTO>>
 
-    @GET("customizations/active")
+    @GET("customizations")
     suspend fun getAllActiveCustomizations(): Response<List<CustomizationDTO>>
 
-    @GET("customizations/active")
+    @GET("customizations")
     suspend fun getActiveCustomizationsByType(
         @Query("type") type: String
     ): Response<List<CustomizationDTO>>

@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.time.LocalDateTime
 
 class CheckoutViewModel(
     private val orderRepository: OrderRepository = OrderRepository()
@@ -43,6 +44,9 @@ class CheckoutViewModel(
         onSuccess: (OrderDTO) -> Unit
     ) {
         val pickupTime = _uiState.value.selectedPickupTime
+        Log.d("Pickup Time", pickupTime.toString())
+        Log.d("Current Pickup Time", LocalDateTime.now().toString())
+
 
         if (cartItems.isEmpty()) {
             _uiState.value = _uiState.value.copy(error = "Your cart is empty.")
