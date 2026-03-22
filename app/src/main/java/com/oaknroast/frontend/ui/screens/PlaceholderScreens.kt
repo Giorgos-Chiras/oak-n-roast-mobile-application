@@ -22,19 +22,8 @@ fun StoreInfoScreen() {
     }
 }
 
-@Composable
-fun HomeScreen() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Home – Main Hub", style = MaterialTheme.typography.headlineMedium)
-    }
-}
 
-@Composable
-fun OrdersScreen() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Orders", style = MaterialTheme.typography.headlineMedium)
-    }
-}
+
 
 @Composable
 fun AccountSettingsScreen() {

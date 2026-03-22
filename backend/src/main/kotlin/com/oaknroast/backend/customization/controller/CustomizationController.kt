@@ -13,6 +13,48 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import java.net.URI
 
+/**
+ * Controller responsible for managing customizations in the system.
+ *
+ * This controller exposes both public and administrative endpoints for
+ * retrieving, creating, updating, and managing customization entities.
+ *
+ * PUBLIC ENDPOINTS
+ *
+ * - GET /customizations/{id}
+ *      Retrieve a single customization by its ID.
+ *
+ * - GET /customizations
+ *      Retrieve all active customizations.
+ *      Optionally filter results by type.
+ *
+ *
+ * ADMIN ENDPOINTS
+ *
+ * - GET /admin/customizations
+ *      Retrieve all customizations (active and inactive).
+ *      Can optionally be filtered by type.
+ *
+ * - POST /admin/customizations
+ *      Create a new customization.
+ *
+ * - PUT /admin/customizations/{id}
+ *      Update an existing customization.
+ *
+ * - PUT /admin/customizations/{id}/active
+ *      Toggle active status (activate/deactivate).
+ *
+ * - DELETE /admin/customizations/{id}
+ *      Delete a customization.
+ *
+ *
+ * GENERAL NOTES
+ *
+ * - Public endpoints return only active customizations
+ * - Admin endpoints require proper authorization
+ *
+ */
+
 @RestController
 class CustomizationController(
     private val service: CustomizationService
@@ -24,18 +66,6 @@ class CustomizationController(
     }
 
     @GetMapping("/customizations")
-    fun getCustomizations(
-        @RequestParam(required = false) type: String?
-    ): ResponseEntity<List<CustomizationDTO>> {
-
-        if (type == null || type.isEmpty()) {
-            return ResponseEntity.ok(service.getAllCustomizations())
-        } else {
-            return ResponseEntity.ok(service.getCustomizationsByType(type))
-        }
-    }
-
-    @GetMapping("/customizations/active")
     fun getActiveCustomizations(
         @RequestParam(required = false) type: String?
     ): ResponseEntity<List<CustomizationDTO>> {
@@ -47,8 +77,21 @@ class CustomizationController(
         }
     }
 
-    @PostMapping("/customizations")
-    fun addCustomization(@RequestBody dto: CustomizationCreateDTO):
+    @GetMapping("admin/customizations")
+    fun getCustomizations(
+        @RequestParam(required = false) type: String?
+    ): ResponseEntity<List<CustomizationDTO>> {
+
+        if (type == null || type.isEmpty()) {
+            return ResponseEntity.ok(service.getAllCustomizations())
+        } else {
+            return ResponseEntity.ok(service.getCustomizationsByType(type))
+        }
+    }
+
+
+    @PostMapping("/admin/customizations")
+    fun createCustomization(@RequestBody dto: CustomizationCreateDTO):
             ResponseEntity<CustomizationDTO> {
 
         val createdCustomization: CustomizationDTO = service.addCustomization(dto)
@@ -61,8 +104,8 @@ class CustomizationController(
             .body(createdCustomization)
     }
 
-    @PutMapping("/customizations/{id}")
-    fun updateCustomizationById(
+    @PutMapping("/admin/customizations/{id}")
+    fun updateCustomization(
         @PathVariable id: Long,
         @RequestBody dto: CustomizationUpdateDTO
     ): ResponseEntity<CustomizationDTO> {
@@ -72,7 +115,7 @@ class CustomizationController(
 
     }
 
-    @PutMapping("/customizations/{id}/active")
+    @PutMapping("/admin/customizations/{id}/active")
     fun updateCustomizationActiveStatus(
         @PathVariable id: Long,
     ): ResponseEntity<CustomizationDTO> {
@@ -81,7 +124,7 @@ class CustomizationController(
         return ResponseEntity.ok(updatedItem)
     }
 
-    @DeleteMapping("/customizations/{id}")
+    @DeleteMapping("/admin/customizations/{id}")
     fun deleteMenuItem(@PathVariable id: Long): ResponseEntity<Void> {
         service.deleteCustomization(id)
         return ResponseEntity.noContent().build()
