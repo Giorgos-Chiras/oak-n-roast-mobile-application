@@ -26,7 +26,9 @@ import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
 @Composable
 fun HomeScreen(
     activeOrder: OrderDTO? = null,
-    onViewOrderClick: () -> Unit = {}
+    onViewOrderClick: () -> Unit = {},
+    onCancelOrderClick: () -> Unit = {},
+    isCancelling: Boolean = false
 ) {
     Column(
         modifier = Modifier
@@ -37,7 +39,9 @@ fun HomeScreen(
             if (order.orderStatus?.uppercase() != "COMPLETED") {
                 OngoingOrderBanner(
                     order = order,
-                    onViewOrderClick = onViewOrderClick
+                    onViewOrderClick = onViewOrderClick,
+                    onCancelOrderClick = onCancelOrderClick,
+                    isCancelling = isCancelling
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))

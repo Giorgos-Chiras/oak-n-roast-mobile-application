@@ -19,8 +19,13 @@ class ActiveOrderViewModel(
     private val _activeOrder = MutableStateFlow<OrderDTO?>(null)
     val activeOrder: StateFlow<OrderDTO?> = _activeOrder.asStateFlow()
 
-    private var pollingJob: Job? = null
+    private val _isCancelling = MutableStateFlow(false)
+    val isCancelling: StateFlow<Boolean> = _isCancelling.asStateFlow()
 
+    private val _cancelError = MutableStateFlow<String?>(null)
+    val cancelError: StateFlow<String?> = _cancelError.asStateFlow()
+
+    private var pollingJob: Job? = null
     private var cancelledAtMillis: Long? = null
 
     fun setActiveOrder(order: OrderDTO) {
@@ -35,21 +40,44 @@ class ActiveOrderViewModel(
         _activeOrder.value = null
     }
 
+    fun clearCancelError() {
+        _cancelError.value = null
+    }
+
+    fun cancelActiveOrder() {
+        val orderId = _activeOrder.value?.id ?: return
+
+        viewModelScope.launch {
+            _isCancelling.value = true
+            _cancelError.value = null
+
+            orderRepository.updateOrderStatus(orderId, "CANCELLED")
+                .onSuccess { updatedOrder ->
+                    _activeOrder.value = updatedOrder
+                    if (updatedOrder.orderStatus?.uppercase() == "CANCELLED") {
+                        cancelledAtMillis = System.currentTimeMillis()
+                    }
+                }
+                .onFailure { throwable ->
+                    _cancelError.value = throwable.message ?: "Failed to cancel order."
+                }
+
+            _isCancelling.value = false
+        }
+    }
+
     private fun startPolling() {
         val orderId = _activeOrder.value?.id ?: return
 
         pollingJob?.cancel()
         pollingJob = viewModelScope.launch {
             while (isActive) {
-
                 orderRepository.getOrderById(orderId)
                     .onSuccess { updatedOrder ->
-
                         val status = updatedOrder.orderStatus?.uppercase()
                         _activeOrder.value = updatedOrder
 
                         when (status) {
-
                             "COMPLETED" -> {
                                 clearActiveOrder()
                                 return@launch
@@ -80,5 +108,4 @@ class ActiveOrderViewModel(
             }
         }
     }
-
 }
