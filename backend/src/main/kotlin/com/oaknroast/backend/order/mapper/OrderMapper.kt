@@ -25,7 +25,8 @@ class OrderMapper(
 
         val id: Long? = order.id
         val finalAmount: BigDecimal? = order.finalAmount
-        val status: OrderStatus? = order.orderStatus
+            val status: String? = order.orderStatus.toString()
+
         val createdAt: LocalDateTime? = order.createdAt
         val pickupTime: LocalDateTime? = order.pickupTime
         val items: MutableList<OrderItemDTO> = mutableListOf<OrderItemDTO>()

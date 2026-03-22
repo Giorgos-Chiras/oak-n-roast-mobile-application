@@ -1,0 +1,11 @@
+import com.oaknroast.frontend.model.OrderDTOs.OrderItemDTO
+
+data class OrderDTO(
+    val id: Long?,
+    val finalAmount: Double?,
+    val orderStatus: String?,
+    val createdAt: String?,
+    val pickupTime: String?,
+    val items: List<OrderItemDTO> = emptyList(),
+    val userId: Long
+)

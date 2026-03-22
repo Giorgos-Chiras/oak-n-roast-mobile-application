@@ -6,7 +6,7 @@ import java.time.LocalDateTime
 class OrderDTO(
     val id: Long?,
     val finalAmount: BigDecimal?,
-    val orderStatus: OrderStatus?,
+    val orderStatus: String?,
     val createdAt: LocalDateTime?,
     val pickupTime: LocalDateTime?,
     val items: List<OrderItemDTO> = emptyList(),

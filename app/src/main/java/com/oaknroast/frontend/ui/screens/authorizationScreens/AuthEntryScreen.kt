@@ -42,7 +42,7 @@ fun AuthEntryScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            TitleText(text = "Oak N' Roast")
+            TitleText(text = "Oak n' Roast")
 
             Spacer(modifier = Modifier.height(8.dp))
 
