@@ -1,38 +1,32 @@
 package com.oaknroast.frontend.ui.screens.authorizationScreens
 
 import android.app.Activity
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
+import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
-import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
-import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 import com.oaknroast.frontend.utils.PhoneAuthManager
 import kotlinx.coroutines.delay
 
 @Composable
 fun OtpScreen(
     phoneNumber: String,
-    onLoginSuccess: (String?) -> Unit,
+    onVerificationSuccess: (String) -> Unit,
     onBackToLogin: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    errorMessage: String? = null,
+    isLoading: Boolean = false
 ) {
     val context = LocalContext.current
     val activity = context as? Activity ?: return
@@ -43,6 +37,9 @@ fun OtpScreen(
         mutableStateOf("We sent a verification code to $phoneNumber")
     }
     var secondsRemaining by rememberSaveable { mutableStateOf(60) }
+    var otpErrorMessage by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val displayedError = otpErrorMessage ?: errorMessage
 
     val phoneAuthManager = remember(activity) {
         PhoneAuthManager(
@@ -51,10 +48,15 @@ fun OtpScreen(
                 verificationId = returnedVerificationId
                 statusMessage = "OTP sent to $phoneNumber"
                 secondsRemaining = 60
+                otpErrorMessage = null
             },
-            onLoginSuccess = { verifiedPhone ->
+            onVerificationSuccess = { firebaseToken ->
                 statusMessage = "Phone verified successfully."
-                onLoginSuccess(verifiedPhone)
+                otpErrorMessage = null
+                onVerificationSuccess(firebaseToken)
+            },
+            onError = { error ->
+                otpErrorMessage = error
             }
         )
     }
@@ -91,16 +93,25 @@ fun OtpScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-
-            Spacer(modifier = Modifier.height(6.dp))
-
             BodyText(text = statusMessage)
+
+            if (!displayedError.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = displayedError,
+                    color = Color.Red,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
             Spacer(modifier = Modifier.height(28.dp))
 
             TextField(
                 value = otpCode,
-                onValueChange = { otpCode = it.filter(Char::isDigit) },
+                onValueChange = {
+                    otpCode = it.filter(Char::isDigit)
+                    otpErrorMessage = null
+                },
                 label = "OTP code",
                 placeholder = "Enter 6-digit code",
                 modifier = Modifier.fillMaxWidth()
@@ -109,26 +120,25 @@ fun OtpScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             PrimaryButton(
-                text = "Verify OTP",
+                text = if (isLoading) "Verifying..." else "Verify OTP",
                 onClick = {
                     verificationId?.let { id ->
                         phoneAuthManager.verifyOtp(id, otpCode.trim())
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !verificationId.isNullOrBlank() && otpCode.isNotBlank()
+                enabled = !verificationId.isNullOrBlank() && otpCode.length == 6 && !isLoading
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
             if (secondsRemaining > 0) {
-                BodyText(
-                    text = "Resend available in ${secondsRemaining}s"
-                )
+                BodyText(text = "Resend available in ${secondsRemaining}s")
             } else {
                 SecondaryButton(
                     text = "Resend OTP",
                     onClick = {
+                        otpErrorMessage = null
                         phoneAuthManager.sendOtp(phoneNumber)
                     }
                 )
@@ -137,7 +147,7 @@ fun OtpScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             SecondaryButton(
-                text = "Back to Login",
+                text = "Back",
                 onClick = onBackToLogin
             )
         }

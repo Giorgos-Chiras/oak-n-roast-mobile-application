@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
 class CheckoutViewModel(
-    private val orderRepository: OrderRepository = OrderRepository()
+    private val orderRepository: OrderRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CheckoutUiState())

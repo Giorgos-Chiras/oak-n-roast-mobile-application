@@ -1,4 +1,4 @@
-package com.oaknroast.frontend.remote
+package com.oaknroast.frontend.remote.apiservices
 
 import com.oaknroast.frontend.model.CustomizationDTOs.CustomizationCreateDTO
 import com.oaknroast.frontend.model.CustomizationDTOs.CustomizationDTO

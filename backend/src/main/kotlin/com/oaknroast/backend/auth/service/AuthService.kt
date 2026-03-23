@@ -3,6 +3,8 @@ package com.oaknroast.backend.user.auth.service
 import com.google.firebase.auth.FirebaseAuth
 import com.oaknroast.backend.auth.DTO.AuthResponse
 import com.oaknroast.backend.auth.DTO.AuthUserDto
+import com.oaknroast.backend.auth.DTO.CheckLoginRequest
+import com.oaknroast.backend.auth.DTO.CheckRegisterRequest
 import com.oaknroast.backend.auth.DTO.LoginRequest
 import com.oaknroast.backend.auth.DTO.RegisterRequest
 import com.oaknroast.backend.services.FirebaseAuthService
@@ -11,6 +13,7 @@ import com.oaknroast.backend.user.enums.AccountStatus
 import com.oaknroast.backend.user.enums.Role
 import com.oaknroast.backend.user.exception.DuplicateEmailException
 import com.oaknroast.backend.user.exception.DuplicatePhoneNumberException
+import com.oaknroast.backend.user.exception.UserNotFoundException
 import com.oaknroast.backend.user.repository.UserRepository
 import com.oaknroast.backend.user.model.User
 
@@ -72,9 +75,8 @@ class AuthService(
 
         val firebaseUser = FirebaseAuth.getInstance().getUser(decodedToken.uid)
         val phoneNumber = firebaseUser.phoneNumber
-            ?: throw ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
-                "Phone number missing from Firebase user record"
+            ?: throw UserNotFoundException(
+                "User with this phone number does not exist"
             )
 
         val user = userRepository.findByPhoneNumber(phoneNumber)
@@ -101,5 +103,37 @@ class AuthService(
             role = this.role.name,
             status = this.status.name
         )
+    }
+
+     fun checkLogin(request: CheckLoginRequest) {
+        val user = userRepository.findByPhoneNumber(request.phoneNumber)
+            .orElseThrow {
+                UserNotFoundException("User with this phone number does not exist")
+            }
+
+        if (user.status == AccountStatus.DISABLED) {
+            throw IllegalStateException("This account is disabled")
+        }
+    }
+
+     fun checkRegister(request: CheckRegisterRequest) {
+        val email = request.email.trim().lowercase()
+        val phoneNumber = request.phoneNumber.trim()
+
+        if (email.isBlank()) {
+            throw IllegalArgumentException("Email is required")
+        }
+
+        if (phoneNumber.isBlank()) {
+            throw IllegalArgumentException("Phone number is required")
+        }
+
+        if (userRepository.existsByPhoneNumber(phoneNumber)) {
+            throw IllegalArgumentException("Phone number already registered")
+        }
+
+        if (userRepository.existsByEmail(email)) {
+            throw IllegalArgumentException("Email already registered")
+        }
     }
 }

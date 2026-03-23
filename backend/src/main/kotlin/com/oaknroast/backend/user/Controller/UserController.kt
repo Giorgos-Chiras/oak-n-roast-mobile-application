@@ -67,7 +67,7 @@ class UserController(
         return ResponseEntity.ok(userService.userExistsByEmail(email))
     }
 
-    @GetMapping
+    @GetMapping("/me")
     fun getMe(): ResponseEntity<UserResponse> {
         val userId = currentUserService.getCurrentUserId()
         return ResponseEntity.ok(userService.getCurrentUser(userId))

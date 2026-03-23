@@ -1,4 +1,4 @@
-package com.oaknroast.frontend.remote
+package com.oaknroast.frontend.remote.apiservices
 
 import com.oaknroast.frontend.model.MenuItemDTOs.MenuItemDTO
 import com.oaknroast.frontend.model.MenuItemDTOs.MenuItemUpdateDTO

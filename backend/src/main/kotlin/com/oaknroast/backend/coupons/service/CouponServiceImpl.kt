@@ -107,7 +107,7 @@ class CouponServiceImpl(
     @Transactional(readOnly = true)
     override fun getUserCoupons(userId: Long, redeemed: Boolean?): List<UserCouponDTO> {
         if (!userRepository.existsById(userId)) {
-            throw UserNotFoundException(userId)
+            throw UserNotFoundException("User not found")
         }
 
         val userCoupons = if (redeemed == null) {
@@ -125,7 +125,7 @@ class CouponServiceImpl(
 
     @Transactional
     override fun assignCouponToUser(userId: Long, couponId: Long): UserCouponDTO {
-        val user = userRepository.findById(userId).orElseThrow { UserNotFoundException(userId) }
+        val user = userRepository.findById(userId).orElseThrow { UserNotFoundException("User not found") }
         val coupon = couponRepository.findById(couponId).orElseThrow { CouponNotFoundException(couponId) }
 
         if (!coupon.valid) {

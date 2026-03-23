@@ -2,15 +2,14 @@ package com.oaknroast.frontend.repository
 
 import OrderDTO
 import com.google.gson.Gson
-import com.oaknroast.frontend.model.ApiError
 import com.oaknroast.frontend.model.OrderDTOs.OrderCreateDTO
 import com.oaknroast.frontend.model.OrderDTOs.OrderItemDTO
-import com.oaknroast.frontend.remote.OrderApiService
+import com.oaknroast.frontend.remote.apiservices.OrderApiService
 import com.oaknroast.frontend.remote.RetrofitClient
 import com.oaknroast.frontend.remote.safeApiCall
 
 class OrderRepository(
-    private val api: OrderApiService = RetrofitClient.orderApi
+    private val api: OrderApiService
 ) {
 
     suspend fun getOrderById(id: Long): Result<OrderDTO> =

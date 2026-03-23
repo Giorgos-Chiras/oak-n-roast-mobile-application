@@ -23,7 +23,7 @@ class DeviceTokenServiceImpl(
         }
 
         val user = userRepository.findById(userId)
-            .orElseThrow { UserNotFoundException(userId) }
+            .orElseThrow { UserNotFoundException("User not found") }
 
         val existingToken = deviceTokenRepository.findByToken(trimmedToken)
 

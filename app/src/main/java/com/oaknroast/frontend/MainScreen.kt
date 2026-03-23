@@ -32,12 +32,17 @@ import com.oaknroast.frontend.ui.screens.*
 import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
 import com.oaknroast.frontend.ui.screens.checkout.CartViewModel
 import com.oaknroast.frontend.ui.screens.checkout.CheckoutScreen
+import com.oaknroast.frontend.ui.screens.checkout.CheckoutViewModel
 import com.oaknroast.frontend.ui.screens.menu.MenuScreen
+import com.oaknroast.frontend.ui.screens.menu.MenuViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
 @Composable
 fun MainScreen(
+    activeOrderViewModel: ActiveOrderViewModel,
+    menuViewModel: MenuViewModel,
+    checkoutViewModel: CheckoutViewModel,
     onViewOrderDetails: (OrderDTO) -> Unit
 ) {
     AppBackground {
@@ -45,7 +50,6 @@ fun MainScreen(
         var ordersFlowScreen by remember { mutableStateOf(OrdersFlowScreen.Menu) }
 
         val cartViewModel: CartViewModel = viewModel()
-        val activeOrderViewModel: ActiveOrderViewModel = viewModel()
         val activeOrder by activeOrderViewModel.activeOrder.collectAsState()
         val isCancelling by activeOrderViewModel.isCancelling.collectAsState()
         var showCancelDialog by remember { mutableStateOf(false) }
@@ -193,6 +197,7 @@ fun MainScreen(
                             when (ordersFlowScreen) {
                                 OrdersFlowScreen.Menu -> {
                                     MenuScreen(
+                                        viewModel = menuViewModel,
                                         cartViewModel = cartViewModel,
                                         onCartClick = {
                                             ordersFlowScreen = OrdersFlowScreen.Checkout
@@ -202,6 +207,7 @@ fun MainScreen(
 
                                 OrdersFlowScreen.Checkout -> {
                                     CheckoutScreen(
+                                        checkoutViewModel = checkoutViewModel,
                                         cartViewModel = cartViewModel,
                                         onBackClick = {
                                             ordersFlowScreen = OrdersFlowScreen.Menu

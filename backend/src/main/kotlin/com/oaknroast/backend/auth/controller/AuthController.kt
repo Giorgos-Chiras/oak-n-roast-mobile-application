@@ -2,6 +2,8 @@ package com.oaknroast.backend.auth.controller
 
 import com.oaknroast.backend.auth.DTO.AuthResponse
 import com.oaknroast.backend.auth.DTO.AuthUserDto
+import com.oaknroast.backend.auth.DTO.CheckLoginRequest
+import com.oaknroast.backend.auth.DTO.CheckRegisterRequest
 import com.oaknroast.backend.auth.DTO.LoginRequest
 import com.oaknroast.backend.auth.DTO.RegisterRequest
 import com.oaknroast.backend.services.CurrentUserService
@@ -28,5 +30,17 @@ class AuthController(
     @PostMapping("/login")
     fun login(@RequestBody request: LoginRequest): ResponseEntity<AuthResponse> {
         return ResponseEntity.ok(authService.login(request))
+    }
+
+    @PostMapping("/check-login")
+    fun checkLogin(@RequestBody request: CheckLoginRequest): ResponseEntity<Unit> {
+        authService.checkLogin(request)
+        return ResponseEntity.ok().build()
+    }
+
+    @PostMapping("/check-register")
+    fun checkRegister(@RequestBody request: CheckRegisterRequest): ResponseEntity<Unit> {
+        authService.checkRegister(request)
+        return ResponseEntity.ok().build()
     }
 }

@@ -1,5 +1,8 @@
 package com.oaknroast.backend.user.exception
 
+class UserNotFoundException : RuntimeException {
 
-class UserNotFoundException(id: Long) : RuntimeException("User with id $id not found") {
+    constructor(message: String) : super(message)
+
+    constructor(id: Long) : super("User $id not found")
 }

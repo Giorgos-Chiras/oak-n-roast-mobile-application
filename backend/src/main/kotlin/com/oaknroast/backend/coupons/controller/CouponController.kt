@@ -149,8 +149,4 @@ class GlobalExceptionHandler {
             .body(mapOf("error" to ex.message!!))
     }
 
-    @ExceptionHandler(UserNotFoundException::class)
-    fun handleUserNotFound(ex: UserNotFoundException): ResponseEntity<Map<String, String>> {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(mapOf("error" to ex.message!!))
-    }
 }

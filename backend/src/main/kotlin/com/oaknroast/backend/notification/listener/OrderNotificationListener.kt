@@ -29,6 +29,9 @@ class OrderNotificationListener(
         val order = event.order
         val userId = order.user.id!!
 
+        println("EVENT: handleOrderPlaced orderId=${order.id} userId=${order.user.id}")
+
+
         notificationService.sendToUser(
             userId = userId,
             title = "Order Status Updated",
@@ -39,6 +42,9 @@ class OrderNotificationListener(
                 "type" to "status_change"
             )
         )
+
+        println("EVENT: handleOrderStatusChanged orderId=${order.id} userId=$userId status=${order.orderStatus}")
+
 
         notificationService.sendToStaff(
             title = "Order Status Changed",

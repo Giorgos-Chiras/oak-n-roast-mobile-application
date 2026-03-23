@@ -29,8 +29,8 @@ import com.oaknroast.frontend.utils.formatPickupTime
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun CheckoutScreen(
+    checkoutViewModel: CheckoutViewModel,
     cartViewModel: CartViewModel,
-    checkoutViewModel: CheckoutViewModel = viewModel(),
     onBackClick: () -> Unit,
     onOrderPlaced: (OrderDTO) -> Unit
 ) {

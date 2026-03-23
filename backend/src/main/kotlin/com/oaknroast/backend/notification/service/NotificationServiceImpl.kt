@@ -22,7 +22,12 @@ class NotificationServiceImpl(
             .map { it.token }
             .distinct()
 
-        if (tokens.isEmpty()) return
+        println("sendToUser userId=$userId tokens=$tokens title=$title")
+
+        if (tokens.isEmpty()) {
+            println("sendToUser: no tokens found for userId=$userId")
+            return
+        }
 
         if (tokens.size == 1) {
             val token = tokens.first()
@@ -39,8 +44,10 @@ class NotificationServiceImpl(
                 .build()
 
             try {
-                FirebaseMessaging.getInstance().send(message)
+                val response = FirebaseMessaging.getInstance().send(message)
+                println("sendToUser success response=$response")
             } catch (e: FirebaseMessagingException) {
+                println("sendToUser failed code=${e.messagingErrorCode} message=${e.message}")
                 if (e.messagingErrorCode == MessagingErrorCode.UNREGISTERED) {
                     deviceTokenRepository.deleteByToken(token)
                 }
