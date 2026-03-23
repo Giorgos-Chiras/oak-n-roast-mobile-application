@@ -8,7 +8,9 @@ import com.oaknroast.backend.order.enums.OrderStatus
 import com.oaknroast.backend.order.model.Order
 import com.oaknroast.backend.order.validator.OrderItemValidator
 import com.oaknroast.backend.order.validator.OrderValidator
+import com.oaknroast.backend.services.CurrentUserService
 import com.oaknroast.backend.user.model.User
+import com.oaknroast.backend.user.repository.UserRepository
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.time.LocalDateTime
@@ -18,6 +20,8 @@ class OrderMapper(
     private val orderItemMapper: OrderItemMapper,
     private val orderItemValidator: OrderItemValidator,
     private val orderValidator: OrderValidator,
+    private val currentUserService: CurrentUserService,
+    private val userRepository: UserRepository
 
 ) {
 
@@ -41,7 +45,11 @@ class OrderMapper(
     }
 
     fun toEntity(dto: OrderCreateDTO): Order {
-        //TODO: Set user to get id from security config
+
+        val userId = currentUserService.getCurrentUserId()
+        val user = userRepository.findById(userId)
+            .orElseThrow { RuntimeException("User not found") }
+
         val order = Order(
             id = null,
             pickupTime = dto.pickupTime ?: LocalDateTime.now().plusMinutes(10),
@@ -49,7 +57,7 @@ class OrderMapper(
             orderStatus = OrderStatus.PENDING,
             items = mutableListOf(),
             createdAt = LocalDateTime.now(),
-            user = User(1, "john_doe", "john.doe@email.com", "+35799123456")
+            user = user
         )
 
 

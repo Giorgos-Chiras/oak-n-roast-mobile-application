@@ -4,14 +4,14 @@ package com.oaknroast.frontend.repository
 import com.oaknroast.frontend.model.CustomizationDTOs.CustomizationCreateDTO
 import com.oaknroast.frontend.model.CustomizationDTOs.CustomizationDTO
 import com.oaknroast.frontend.model.CustomizationDTOs.CustomizationUpdateDTO
-import com.oaknroast.frontend.remote.CustomizationApiService
+import com.oaknroast.frontend.remote.apiservices.CustomizationApiService
 import com.oaknroast.frontend.remote.RetrofitClient
 
 import com.oaknroast.frontend.remote.safeApiCall
 import com.oaknroast.frontend.remote.safeApiCallUnit
 
 class CustomizationRepository(
-    private val api: CustomizationApiService = RetrofitClient.customizationApi
+    private val api: CustomizationApiService
 ) {
 
     suspend fun getCustomizationById(id: Long): Result<CustomizationDTO> =

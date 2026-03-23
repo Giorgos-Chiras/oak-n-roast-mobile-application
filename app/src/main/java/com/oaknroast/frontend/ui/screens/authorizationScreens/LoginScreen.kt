@@ -28,11 +28,15 @@ import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.dropdown.CountryCode
 
+import com.oaknroast.frontend.ui.components.AuthErrorMessage
+
 
 @Composable
 fun LoginScreen(
     onLoginClick: (fullPhoneNumber: String) -> Unit,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    errorMessage: String? = null,
+    isLoading: Boolean = false
 ) {
     val countryOptions = remember {
         listOf(
@@ -44,7 +48,7 @@ fun LoginScreen(
     var selectedCountry by remember { mutableStateOf(countryOptions.first()) }
     var phone by rememberSaveable { mutableStateOf("") }
 
-    val canSubmit = phone.isNotBlank()
+    val canSubmit = phone.isNotBlank() && !isLoading
 
     Column(
         modifier = Modifier
@@ -52,7 +56,6 @@ fun LoginScreen(
             .padding(horizontal = 24.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.Start
     ) {
-
         Spacer(modifier = Modifier.height(24.dp))
 
         TitleText(text = "Welcome Back")
@@ -63,13 +66,17 @@ fun LoginScreen(
             text = "Login with your phone number to continue.",
         )
 
+        if (!errorMessage.isNullOrBlank()) {
+            Spacer(modifier = Modifier.height(16.dp))
+            AuthErrorMessage(message = errorMessage)
+        }
+
         Spacer(modifier = Modifier.height(28.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             CountryCodeDropdown(
                 selectedCountry = selectedCountry,
                 options = countryOptions,
@@ -91,7 +98,7 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(28.dp))
 
         PrimaryButton(
-            text = "Send OTP",
+            text = if (isLoading) "Please wait..." else "Send OTP",
             onClick = {
                 val fullPhoneNumber = selectedCountry.dialCode + phone
                 onLoginClick(fullPhoneNumber)

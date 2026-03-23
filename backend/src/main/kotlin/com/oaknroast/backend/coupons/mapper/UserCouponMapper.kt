@@ -15,7 +15,7 @@ class UserCouponMapper {
             couponId = userCoupon.coupon.id!!,
             couponName = userCoupon.coupon.name,
             userId = userCoupon.user.id!!,
-            userName = userCoupon.user.username,
+            userName = userCoupon.user.fullName,
             redeemed = userCoupon.redeemed,
             redeemedAt = userCoupon.redeemedAt
         )

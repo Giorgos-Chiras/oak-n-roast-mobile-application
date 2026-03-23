@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class ActiveOrderViewModel(
-    private val orderRepository: OrderRepository = OrderRepository()
+    private val orderRepository: OrderRepository
 ) : ViewModel() {
 
     private val _activeOrder = MutableStateFlow<OrderDTO?>(null)

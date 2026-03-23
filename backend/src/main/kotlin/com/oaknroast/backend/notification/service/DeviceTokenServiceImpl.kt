@@ -1,7 +1,7 @@
 package com.oaknroast.backend.notification.service
 
 
-import com.oaknroast.backend.UserAndAuth.user.exception.UserNotFoundException
+import com.oaknroast.backend.user.exception.UserNotFoundException
 import com.oaknroast.backend.notification.models.DeviceToken
 import com.oaknroast.backend.notification.repository.DeviceTokenRepository
 import com.oaknroast.backend.user.repository.UserRepository
@@ -17,26 +17,43 @@ class DeviceTokenServiceImpl(
 
     @Transactional
     override fun registerToken(userId: Long, token: String) {
-        val user = userRepository.findById(userId)
-            .orElseThrow { UserNotFoundException(userId) }
+        val trimmedToken = token.trim()
+        if (trimmedToken.isBlank()) {
+            throw IllegalArgumentException("Device token is required")
+        }
 
-        val existingToken = deviceTokenRepository.findByUserId(userId)
+        val user = userRepository.findById(userId)
+            .orElseThrow { UserNotFoundException("User not found") }
+
+        val existingToken = deviceTokenRepository.findByToken(trimmedToken)
+
         when {
             existingToken == null -> {
-                deviceTokenRepository.save(DeviceToken(user = user, token = token))
+                deviceTokenRepository.save(
+                    DeviceToken(
+                        user = user,
+                        token = trimmedToken
+                    )
+                )
             }
-            existingToken.token == token -> {
+
+            existingToken.user.id == userId -> {
                 return
             }
+
             else -> {
-                deviceTokenRepository.delete(existingToken)
-                deviceTokenRepository.save(DeviceToken(user = user, token = token))
+                existingToken.user = user
             }
         }
     }
 
     @Transactional
     override fun unregisterToken(token: String) {
-        deviceTokenRepository.deleteByToken(token)
+        val trimmedToken = token.trim()
+        if (trimmedToken.isBlank()) {
+            throw IllegalArgumentException("Device token is required")
+        }
+
+        deviceTokenRepository.deleteByToken(trimmedToken)
     }
 }

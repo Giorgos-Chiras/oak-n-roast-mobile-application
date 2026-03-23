@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.oaknroast.frontend.ui.components.AuthErrorMessage
 import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TextField
@@ -30,7 +31,9 @@ import com.oaknroast.frontend.utils.isValidEmail
 @Composable
 fun RegisterScreen(
     onRegisterClick: (name: String, email: String, fullPhoneNumber: String) -> Unit,
-    onBackToLogin: () -> Unit
+    onBackToLogin: () -> Unit,
+    errorMessage: String? = null,
+    isLoading: Boolean = false
 ) {
     val countryOptions = remember {
         listOf(
@@ -51,7 +54,8 @@ fun RegisterScreen(
     val canSubmit = name.isNotBlank() &&
             email.isNotBlank() &&
             isValidEmail(email) &&
-            phone.isNotBlank()
+            phone.isNotBlank() &&
+            !isLoading
 
     Box(
         modifier = Modifier
@@ -73,6 +77,11 @@ fun RegisterScreen(
             SubtitleText(
                 text = "Register to start ordering your favorite coffee."
             )
+
+            if (!errorMessage.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(16.dp))
+                AuthErrorMessage(message = errorMessage)
+            }
 
             Spacer(modifier = Modifier.height(28.dp))
 
@@ -129,7 +138,7 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(28.dp))
 
             PrimaryButton(
-                text = "Register",
+                text = if (isLoading) "Please wait..." else "Register",
                 onClick = {
                     val fullPhoneNumber = selectedCountry.dialCode + phone
                     onRegisterClick(

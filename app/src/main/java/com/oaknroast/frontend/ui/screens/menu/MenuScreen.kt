@@ -40,9 +40,9 @@ import com.oaknroast.frontend.ui.screens.checkout.CartViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MenuScreen(
+    viewModel: MenuViewModel,
     cartViewModel: CartViewModel,
-    viewModel: MenuViewModel = viewModel(),
-    onCartClick: () -> Unit = {}
+    onCartClick: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val cartItems by cartViewModel.cartItems.collectAsState()

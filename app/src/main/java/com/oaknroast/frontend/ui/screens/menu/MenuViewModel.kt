@@ -14,10 +14,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 import kotlinx.coroutines.flow.update
-class MenuViewModel : ViewModel() {
+class MenuViewModel(
+    private val menuRepository: MenuItemRepository,
+    private val customizationRepository: CustomizationRepository
+) : ViewModel() {
 
-    private val menuRepository = MenuItemRepository()
-    private val customizationRepository = CustomizationRepository()
 
     private val _uiState = MutableStateFlow(MenuUiState())
     val uiState: StateFlow<MenuUiState> = _uiState.asStateFlow()

@@ -1,6 +1,7 @@
 package com.oaknroast.backend.coupons.service
 
-import com.oaknroast.backend.UserAndAuth.user.exception.UserNotFoundException
+import com.oaknroast.backend.user.exception.UserNotFoundException
+import com.oaknroast.backend.user.model.User
 import com.oaknroast.backend.coupons.DTO.CouponCreateDTO
 import com.oaknroast.backend.coupons.DTO.CouponDTO
 import com.oaknroast.backend.coupons.DTO.CouponUpdateDTO
@@ -17,10 +18,7 @@ import com.oaknroast.backend.coupons.mapper.UserCouponMapper
 import com.oaknroast.backend.coupons.model.CouponTransaction
 import com.oaknroast.backend.coupons.repository.CouponTransactionRepository
 import com.oaknroast.backend.coupons.repository.UserCouponRepository
-import com.oaknroast.backend.user.model.User
 import com.oaknroast.backend.user.repository.UserRepository
-import jakarta.persistence.EntityManager
-import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
@@ -109,7 +107,7 @@ class CouponServiceImpl(
     @Transactional(readOnly = true)
     override fun getUserCoupons(userId: Long, redeemed: Boolean?): List<UserCouponDTO> {
         if (!userRepository.existsById(userId)) {
-            throw UserNotFoundException(userId)
+            throw UserNotFoundException("User not found")
         }
 
         val userCoupons = if (redeemed == null) {
@@ -127,7 +125,7 @@ class CouponServiceImpl(
 
     @Transactional
     override fun assignCouponToUser(userId: Long, couponId: Long): UserCouponDTO {
-        val user = userRepository.findById(userId).orElseThrow { UserNotFoundException(userId) }
+        val user = userRepository.findById(userId).orElseThrow { UserNotFoundException("User not found") }
         val coupon = couponRepository.findById(couponId).orElseThrow { CouponNotFoundException(couponId) }
 
         if (!coupon.valid) {

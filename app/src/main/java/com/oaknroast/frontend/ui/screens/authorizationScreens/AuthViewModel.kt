@@ -1,0 +1,154 @@
+package com.oaknroast.frontend.ui.screens.authorizationScreens
+
+import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.google.firebase.messaging.FirebaseMessaging
+import com.oaknroast.frontend.model.AuthDTOs.UserDto
+import com.oaknroast.frontend.remote.SessionManager
+import com.oaknroast.frontend.repository.AuthRepository
+import com.oaknroast.frontend.repository.NotificationRepository
+import kotlinx.coroutines.launch
+
+
+class AuthViewModel(
+    private val repository: AuthRepository,
+    private val notificationRepository: NotificationRepository,
+    private val sessionManager: SessionManager,
+) : ViewModel() {
+
+    var uiState by mutableStateOf<AuthUiState>(AuthUiState.Idle)
+        private set
+
+    var currentUser by mutableStateOf<UserDto?>(null)
+        private set
+
+    fun clearState() {
+        uiState = AuthUiState.Idle
+    }
+
+    fun checkLogin(
+        phoneNumber: String,
+        onSuccess: () -> Unit
+    ) {
+        viewModelScope.launch {
+            uiState = AuthUiState.Loading
+
+            val result = repository.checkLogin(phoneNumber)
+
+            result.onSuccess {
+                uiState = AuthUiState.Idle
+                onSuccess()
+            }.onFailure {
+                uiState = AuthUiState.Error(it.message ?: "Login failed.")
+            }
+        }
+    }
+
+    fun checkRegister(
+        fullName: String,
+        email: String,
+        phoneNumber: String,
+        onSuccess: () -> Unit
+    ) {
+        viewModelScope.launch {
+            uiState = AuthUiState.Loading
+
+            val result = repository.checkRegister(
+                email = email,
+                phoneNumber = phoneNumber
+            )
+
+            result.onSuccess {
+                uiState = AuthUiState.Idle
+                onSuccess()
+            }.onFailure {
+                uiState = AuthUiState.Error(it.message ?: "Registration failed.")
+            }
+        }
+    }
+
+    fun register(firebaseIdToken: String, name: String, email: String) {
+        viewModelScope.launch {
+            uiState = AuthUiState.Loading
+
+            val result = repository.register(firebaseIdToken, name, email)
+
+            result.onSuccess { authResponse ->
+                sessionManager.saveToken(authResponse.token)
+                currentUser = authResponse.user
+
+                FirebaseMessaging.getInstance().token
+                    .addOnSuccessListener { fcmToken ->
+                        viewModelScope.launch {
+                            notificationRepository.registerDeviceToken(fcmToken)
+                        }
+                    }
+
+                uiState = AuthUiState.Success
+            }.onFailure {
+                uiState = AuthUiState.Error(it.message ?: "Registration failed.")
+            }
+        }
+    }
+
+    fun login(firebaseIdToken: String) {
+        viewModelScope.launch {
+            uiState = AuthUiState.Loading
+
+            val result = repository.login(firebaseIdToken)
+
+            result.onSuccess { authResponse ->
+                sessionManager.saveToken(authResponse.token)
+                currentUser = authResponse.user
+
+                FirebaseMessaging.getInstance().token
+                    .addOnSuccessListener { fcmToken ->
+                        viewModelScope.launch {
+                            notificationRepository.registerDeviceToken(fcmToken)
+                        }
+                    }
+
+                uiState = AuthUiState.Success
+            }.onFailure {
+                uiState = AuthUiState.Error(it.message ?: "Login failed.")
+            }
+        }
+    }
+
+    fun validateSavedSession(
+        onValid: () -> Unit,
+        onInvalid: () -> Unit
+    ) {
+        val token = sessionManager.getToken()
+
+        if (token.isNullOrBlank()) {
+            onInvalid()
+            return
+        }
+
+        viewModelScope.launch {
+            val result = repository.getCurrentUser()
+
+            result.onSuccess { user ->
+                currentUser = user
+
+                FirebaseMessaging.getInstance().token
+                    .addOnSuccessListener { fcmToken ->
+                        viewModelScope.launch {
+                            notificationRepository.registerDeviceToken(fcmToken)
+                        }
+                    }
+
+                onValid()
+            }.onFailure {
+                sessionManager.clearToken()
+                currentUser = null
+                onInvalid()
+            }
+        }
+    }
+}

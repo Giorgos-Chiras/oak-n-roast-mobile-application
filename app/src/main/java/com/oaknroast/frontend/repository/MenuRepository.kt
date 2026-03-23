@@ -4,7 +4,7 @@ import com.oaknroast.backend.menu.DTO.MenuItemCreateDTO
 import com.oaknroast.frontend.model.MenuItemDTOs.MenuItemDTO
 import com.oaknroast.frontend.model.MenuItemDTOs.MenuItemUpdateDTO
 import com.google.gson.Gson
-import com.oaknroast.frontend.remote.MenuItemApiService
+import com.oaknroast.frontend.remote.apiservices.MenuItemApiService
 import com.oaknroast.frontend.remote.RetrofitClient
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -16,7 +16,7 @@ import com.oaknroast.frontend.remote.safeApiCallUnit
 
 
 class MenuItemRepository(
-    private val api: MenuItemApiService = RetrofitClient.menuItemApi
+    private val api: MenuItemApiService
 ) {
 
     suspend fun getMenuItemById(id: Long): Result<MenuItemDTO> =
