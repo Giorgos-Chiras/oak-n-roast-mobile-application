@@ -3,6 +3,7 @@ package com.oaknroast.backend.adminAnalytics.service
 import com.oaknroast.backend.adminAnalytics.DTO.CouponSavings
 import com.oaknroast.backend.adminAnalytics.DTO.OrderItemCount
 import com.oaknroast.backend.adminAnalytics.DTO.OrderedItemSanitized
+import com.oaknroast.backend.coupons.model.Coupon
 import com.oaknroast.backend.menu.model.MenuItem
 import com.oaknroast.backend.order.model.Order
 import com.oaknroast.backend.order.model.OrderItem
@@ -23,7 +24,7 @@ interface AdminAnalyticsService {
       fun getOverallMostOrderedItem(): MenuItem?
       fun getOrderItemCountInAllOrders(): List<OrderItemCount>
       fun getOverallCouponSavings(): List<CouponSavings>
-      fun getOverallMostCommonOrder(): List<OrderedItemSanitized>
+      fun getOverallMostCommonOrder(): List<OrderedItemSanitized>?
 
       /** USER ANALYTICS FUNCTIONS **/
       fun getOrdersByUserId(userId: Long?): List<Order>

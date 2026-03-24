@@ -44,10 +44,10 @@ class AllAnalyticsMapper(
         var tmpOIS: OrderedItemSanitized
         for (orderedItem in mco){
             tempCustomizations.clear()
-            for (customization in orderedItem.second){
+            for (customization in orderedItem.customizations){
                 tempCustomizations.add(customization)
             }
-            tmpOIS = OrderedItemSanitized(orderedItem.first, tempCustomizations, orderedItem.third)
+            tmpOIS = OrderedItemSanitized(orderedItem.menuItem, tempCustomizations, orderedItem.quantity)
             mostCommonOrder.add(tmpOIS)
         }
         return AllAnalyticsDTO(

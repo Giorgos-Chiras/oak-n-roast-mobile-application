@@ -22,7 +22,7 @@ class AdminAnalyticsController(
 
 
     @GetMapping("/adminAnalytics/all")
-    fun generateAnalytics(): ResponseEntity<List<AllAnalyticsDTO> {
+    fun generateAnalytics(): ResponseEntity<AllAnalyticsDTO> {
         /* Function for all analytics:
             (1): totalSpending
             (2): totalCashbackRedeem
@@ -55,7 +55,8 @@ class AdminAnalyticsController(
             mco
         )
 
-        return ResponseEntity.ok(orders)
+
+        return ResponseEntity.ok(AllAnalDTO)
     }
 
 

@@ -1,9 +1,8 @@
 package com.oaknroast.backend.adminAnalytics.DTO
 
+import com.oaknroast.backend.coupons.model.Coupon
 import java.math.BigDecimal
 import com.oaknroast.backend.menu.model.MenuItem
-import com.oaknroast.backend.order.model.Order
-import com.oaknroast.backend.order.model.OrderItem
 
 typealias OrderItemCount = Pair<OrderedItemSanitized, Long>
 typealias CouponSavings = Pair<Coupon, BigDecimal>
@@ -16,5 +15,5 @@ class AllAnalyticsDTO(
     val mostOrderedItem: MenuItem?,
     val itemOrderPopularity: List<OrderItemCount>,
     val eachCouponSavings: List<CouponSavings>,
-    val mostCommonOrder: List<OrderedItemSanitized>
+    val mostCommonOrder: List<OrderedItemSanitized>?
 )

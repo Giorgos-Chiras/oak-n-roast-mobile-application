@@ -1,11 +1,11 @@
 package com.oaknroast.backend.adminAnalytics.service
 
-import com.oaknroast.backend.UserAndAuth.user.exception.UserNotFoundException
 import com.oaknroast.backend.adminAnalytics.DTO.CouponSavings
 import com.oaknroast.backend.adminAnalytics.DTO.OrderItemCount
 import com.oaknroast.backend.adminAnalytics.DTO.OrderedItemSanitized
 import com.oaknroast.backend.adminAnalytics.mapper.AllAnalyticsMapper
 import com.oaknroast.backend.adminAnalytics.mapper.UserAnalyticsMapper
+import com.oaknroast.backend.coupons.model.Coupon
 import com.oaknroast.backend.menu.exception.MenuItemNotFoundException
 import com.oaknroast.backend.menu.model.MenuItem
 import com.oaknroast.backend.menu.repository.MenuItemRepository
@@ -17,6 +17,7 @@ import com.oaknroast.backend.order.model.OrderItem
 import com.oaknroast.backend.order.repository.OrderItemRepository
 import com.oaknroast.backend.order.repository.OrderRepository
 import com.oaknroast.backend.order.validator.OrderItemValidator
+import com.oaknroast.backend.user.exception.UserNotFoundException
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
@@ -32,7 +33,7 @@ class AdminAnalyticsServiceImpl
     private val userAnalyticsMapper: UserAnalyticsMapper,
     private val itemMapper: OrderItemMapper,
     private val itemValidator: OrderItemValidator,
-    private val eventPublisher: ApplicationEventPublisher
+    private val eventPublisher: ApplicationEventPublisher,
     private val menuItemRepository: MenuItemRepository
 
 ) : AdminAnalyticsService {
@@ -122,7 +123,7 @@ class AdminAnalyticsServiceImpl
         TODO("Not yet implemented")
     }
 
-    override fun getOverallMostCommonOrder(): List<OrderedItemSanitized> {
+    override fun getOverallMostCommonOrder(): List<OrderedItemSanitized>? {
         val orderLists: List<Order> = orderRepository.findAll()
 
         // Oh lawd
