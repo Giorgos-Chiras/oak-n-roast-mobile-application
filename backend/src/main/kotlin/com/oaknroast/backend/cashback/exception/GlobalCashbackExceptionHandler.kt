@@ -24,8 +24,10 @@ class GlobalCashbackExceptionHandler {
 
     @ExceptionHandler(Exception::class)
     fun handleGenericException(ex: Exception): ResponseEntity<ErrorResponse> {
+        ex.printStackTrace()
+
         return ResponseEntity(
-            ErrorResponse("Internal server error"),
+            ErrorResponse(ex.message ?: "Internal server error"),
             HttpStatus.INTERNAL_SERVER_ERROR
         )
     }

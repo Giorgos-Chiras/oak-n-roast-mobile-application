@@ -1,5 +1,6 @@
 package com.oaknroast.backend.Cashback
 
+import com.google.type.Decimal
 import com.oaknroast.backend.cashback.enums.CashbackLookupMethod
 
 import com.oaknroast.backend.cashback.dto.request.EarnCashbackRequest
@@ -21,6 +22,7 @@ import java.math.BigDecimal
     scripts = [
         "/sql/clean.sql",
         "/sql/insert_users.sql",
+        "/sql/insert_store_info.sql",
         "/sql/insert_cashback.sql",
         "/sql/insert_cashback_transactions.sql"
     ],
@@ -54,7 +56,7 @@ class CashbackControllerTests {
     @Test
     fun shouldGetCashbackAccount() {
         val response = restTemplate.getForEntity(
-            "/api/cashback/account/1",
+            "/cashback/account/1",
             String::class.java
         )
 
@@ -65,10 +67,10 @@ class CashbackControllerTests {
     // ---------- Lookup ----------
     @Test
     fun shouldLookupByPhone() {
-        val request = mapOf("phoneNumber" to "+35711111111")
+        val request = mapOf("phoneNumber" to "+35799123456")
 
         val response = restTemplate.postForEntity(
-            "/api/cashback/lookup/phone",
+            "/cashback/lookup/phone",
             request,
             String::class.java
         )
@@ -87,10 +89,13 @@ class CashbackControllerTests {
         )
 
         val response = restTemplate.postForEntity(
-            "/api/cashback/earn",
+            "/cashback/earn",
             request,
             String::class.java
         )
+
+        println("Status: ${response.statusCode}")
+        println("Body: ${response.body}")
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
 
@@ -114,7 +119,7 @@ class CashbackControllerTests {
         )
 
         val response = restTemplate.postForEntity(
-            "/api/cashback/redeem",
+            "/cashback/redeem",
             request,
             String::class.java
         )
@@ -141,7 +146,7 @@ class CashbackControllerTests {
         )
 
         val response = restTemplate.postForEntity(
-            "/api/cashback/preview",
+            "/cashback/preview",
             request,
             String::class.java
         )
@@ -153,7 +158,7 @@ class CashbackControllerTests {
     @Test
     fun shouldGetTransactionHistory() {
         val response = restTemplate.getForEntity(
-            "/api/cashback/transactions/1",
+            "/cashback/transactions/1",
             Array<Any>::class.java
         )
 
