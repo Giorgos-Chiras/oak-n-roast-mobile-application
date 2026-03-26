@@ -70,7 +70,7 @@ class AdminAnalyticsServiceImpl
     }
 
     override fun getAllSpentCashback(): BigDecimal {
-        //val allCoupons = couponRep.findAll()
+        //val allCoupons = cashbackTransactionRep.findAll()
         var total: BigDecimal = BigDecimal.ZERO
 
 
@@ -197,6 +197,7 @@ class AdminAnalyticsServiceImpl
         if (userId==null){
             throw OrderItemNotFoundException(0)
         }
+        // TODO: Add user validation
         val orders: List<Order> = orderRepository.findOrderByUserId(userId)
         val orderItems: MutableList<OrderItem> = mutableListOf<OrderItem>()
         var tmp: List<OrderItem>
@@ -263,6 +264,7 @@ class AdminAnalyticsServiceImpl
         if (userId==null){
             throw UserNotFoundException(0)
         }
+        // TODO: Add user validation
         val userCouponTransactions: List<CouponTransaction> = couponTransactionRep.findByUserId(userId)
 
         val tempMap: MutableMap<Coupon, Long> = mutableMapOf<Coupon, Long>()
