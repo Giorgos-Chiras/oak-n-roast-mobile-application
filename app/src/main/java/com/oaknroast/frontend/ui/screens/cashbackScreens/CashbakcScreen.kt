@@ -1,4 +1,4 @@
-package com.oaknroast.frontend.ui.screens
+package com.oaknroast.frontend.ui.screens.cashbackScreens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -19,7 +19,6 @@ import com.oaknroast.frontend.ui.components.cashback.CashbackTransactionItem
 import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
-import com.oaknroast.frontend.ui.screens.cashbackScreens.CashbackUiState
 
 @Composable
 fun CashbackScreen(

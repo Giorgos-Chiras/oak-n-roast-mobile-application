@@ -50,7 +50,8 @@ fun MainScreen(
     cashbackViewModel: CashbackViewModel,
     userId: Long,
     onViewOrderDetails: (OrderDTO) -> Unit,
-    onCashbackClick: () -> Unit
+    onCashbackClick: () -> Unit,
+    onCouponsClick: () -> Unit
 ){
     AppBackground {
         var selectedTab by remember { mutableStateOf(MainTab.HOME) }
@@ -195,6 +196,7 @@ fun MainScreen(
                                 activeOrder = activeOrder,
                                 cashbackUiState = cashbackUiState,
                                 onCashbackClick = onCashbackClick,
+                                onCouponsClick = onCouponsClick,
                                 onRetryCashback = {
                                     cashbackViewModel.refresh(userId)
                                 },

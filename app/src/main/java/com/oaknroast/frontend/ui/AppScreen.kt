@@ -9,4 +9,5 @@ enum class AppScreen {
     Main,
     OrderDetails,
     Cashback,
+    Coupons
 }

@@ -16,16 +16,19 @@ import com.oaknroast.frontend.remote.apiservices.*
 import com.oaknroast.frontend.repository.*
 import com.oaknroast.frontend.ui.AppScreen
 import com.oaknroast.frontend.ui.components.AppBackground
-import com.oaknroast.frontend.ui.screens.CashbackScreen
 import com.oaknroast.frontend.ui.screens.OrderDetailsScreen
 import com.oaknroast.frontend.ui.screens.SplashScreen
 import com.oaknroast.frontend.ui.screens.authorizationScreens.*
+import com.oaknroast.frontend.ui.screens.cashbackScreens.CashbackScreen
 import com.oaknroast.frontend.ui.screens.cashbackScreens.CashbackViewModel
 import com.oaknroast.frontend.ui.screens.cashbackScreens.CashbackViewModelFactory
 import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
 import com.oaknroast.frontend.ui.screens.checkout.CheckoutViewModel
+import com.oaknroast.frontend.ui.screens.couponScreens.CouponsScreen
 import com.oaknroast.frontend.ui.screens.menu.MenuViewModel
 import com.oaknroast.frontend.ui.theme.OakNRoastTheme
+import com.oaknroast.frontend.viewmodel.coupon.CouponViewModel
+import com.oaknroast.frontend.viewmodel.coupon.CouponViewModelFactory
 
 class MainActivity : ComponentActivity() {
     @RequiresApi(Build.VERSION_CODES.O)
@@ -69,6 +72,13 @@ fun OakNRoastApp() {
             sessionManager = sessionManager
         )
     }
+
+    val couponApi = remember { retrofit.create(CouponApiService::class.java) }
+    val couponRepository = remember { CouponRepository(couponApi) }
+
+    val couponViewModel: CouponViewModel = viewModel(
+        factory = CouponViewModelFactory(couponRepository)
+    )
 
     val checkoutViewModel = remember {
         CheckoutViewModel(orderRepository)
@@ -224,7 +234,12 @@ fun OakNRoastApp() {
                             currentScreen = AppScreen.OrderDetails
                         },
                         onCashbackClick = {
+                            cashbackViewModel.loadCashbackData(userId)
                             currentScreen = AppScreen.Cashback
+                        },
+                        onCouponsClick = {
+                            couponViewModel.loadCoupons(userId)
+                            currentScreen = AppScreen.Coupons
                         }
                     )
                 }
@@ -260,7 +275,36 @@ fun OakNRoastApp() {
                     currentScreen = AppScreen.Auth
                 }
             }
+
+            AppScreen.Coupons -> {
+                val userId = sessionManager.getUserId()
+                val couponUiState by couponViewModel.uiState.collectAsState()
+                val selectedCouponQr by couponViewModel.selectedCouponQr.collectAsState()
+
+                if (userId != null) {
+                    CouponsScreen(
+                        couponUiState = couponUiState,
+                        selectedCouponQr = selectedCouponQr,
+                        onBackClick = {
+                            currentScreen = AppScreen.Main
+                        },
+                        onRetry = {
+                            couponViewModel.refresh(userId)
+                        },
+                        onCouponClick = { coupon ->
+                            couponViewModel.loadCouponQr(coupon.id)
+                        },
+                        onDismissCouponDetails = {
+                            couponViewModel.clearSelectedCouponQr()
+                        }
+                    )
+                } else {
+                    currentScreen = AppScreen.Auth
+                }
+            }
         }
+
+
     }
 }
 
