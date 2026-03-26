@@ -9,16 +9,22 @@ class SessionManager(context: Context) {
 
     fun saveToken(token: String) {
         prefs.edit().putString("jwt_token", token).apply()
-        Log.d("SESSION", "Saved token: $token")
     }
 
     fun getToken(): String? {
-        val token = prefs.getString("jwt_token", null)
-        Log.d("SESSION", "Read token: $token")
-        return token
+        return prefs.getString("jwt_token", null)
+    }
+
+    fun saveUserId(userId: Long) {
+        prefs.edit().putLong("user_id", userId).apply()
+    }
+
+    fun getUserId(): Long? {
+        val id = prefs.getLong("user_id", -1L)
+        return if (id == -1L) null else id
     }
 
     fun clearToken() {
-        prefs.edit().remove("jwt_token").apply()
+        prefs.edit().clear().apply()
     }
 }

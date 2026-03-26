@@ -1,24 +1,17 @@
 package com.oaknroast.backend.cashback.service
 
-import com.oaknroast.backend.cashback.enums.CashbackTransactionType
-import com.oaknroast.backend.storeInfo.repository.StoreInfoRepository
-import kotlin.jvm.optionals.getOrElse
-
 import com.oaknroast.backend.cashback.dto.request.CashbackLookupByPhoneRequest
 import com.oaknroast.backend.cashback.dto.request.CashbackLookupByQrRequest
 import com.oaknroast.backend.cashback.dto.request.EarnCashbackRequest
 import com.oaknroast.backend.cashback.dto.request.RedeemCashbackRequest
-import com.oaknroast.backend.cashback.dto.response.CashbackAccountResponse
-import com.oaknroast.backend.cashback.dto.response.CashbackLookupResponse
-import com.oaknroast.backend.cashback.dto.response.CashbackOperationResponse
-import com.oaknroast.backend.cashback.dto.response.CashbackPreviewResponse
-import com.oaknroast.backend.cashback.dto.response.CashbackTransactionResponse
+import com.oaknroast.backend.cashback.dto.response.*
+import com.oaknroast.backend.cashback.enums.CashbackTransactionType
 import com.oaknroast.backend.cashback.exception.CashbackOperationException
 import com.oaknroast.backend.cashback.exception.CashbackValidationException
+import com.oaknroast.backend.cashback.mapper.CashbackMapper
 import com.oaknroast.backend.cashback.model.CashbackTransaction
 import com.oaknroast.backend.cashback.repository.CashbackAccountRepository
 import com.oaknroast.backend.cashback.repository.CashbackTransactionRepository
-import com.oaknroast.backend.cashback.mapper.CashbackMapper
 import com.oaknroast.backend.cashback.validator.CashbackValidator
 import com.oaknroast.backend.storeInfo.service.StoreInfoService
 import com.oaknroast.backend.user.repository.UserRepository
@@ -26,6 +19,7 @@ import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.math.RoundingMode
+import kotlin.jvm.optionals.getOrElse
 
 @Service
 class CashbackServiceImpl(
@@ -263,7 +257,17 @@ class CashbackServiceImpl(
             throw CashbackValidationException("QR code data is required")
         }
 
-        return cleanedQr.toLongOrNull()
-            ?: throw CashbackValidationException("Invalid QR code data")
+        return when {
+            cleanedQr.startsWith("cashbackAccountId:") -> {
+                cleanedQr.removePrefix("cashbackAccountId:")
+                    .toLongOrNull()
+                    ?: throw CashbackValidationException("Invalid cashback QR code")
+            }
+
+            else -> {
+                cleanedQr.toLongOrNull()
+                    ?: throw CashbackValidationException("Invalid QR code data")
+            }
+        }
     }
 }

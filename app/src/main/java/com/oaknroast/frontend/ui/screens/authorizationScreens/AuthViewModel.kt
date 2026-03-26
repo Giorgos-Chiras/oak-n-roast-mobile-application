@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens.authorizationScreens
 
-import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,7 +11,6 @@ import com.oaknroast.frontend.remote.SessionManager
 import com.oaknroast.frontend.repository.AuthRepository
 import com.oaknroast.frontend.repository.NotificationRepository
 import kotlinx.coroutines.launch
-
 
 class AuthViewModel(
     private val repository: AuthRepository,
@@ -79,6 +77,7 @@ class AuthViewModel(
 
             result.onSuccess { authResponse ->
                 sessionManager.saveToken(authResponse.token)
+                sessionManager.saveUserId(authResponse.user.id)
                 currentUser = authResponse.user
 
                 FirebaseMessaging.getInstance().token
@@ -103,6 +102,7 @@ class AuthViewModel(
 
             result.onSuccess { authResponse ->
                 sessionManager.saveToken(authResponse.token)
+                sessionManager.saveUserId(authResponse.user.id)
                 currentUser = authResponse.user
 
                 FirebaseMessaging.getInstance().token
@@ -135,6 +135,7 @@ class AuthViewModel(
 
             result.onSuccess { user ->
                 currentUser = user
+                sessionManager.saveUserId(user.id)
 
                 FirebaseMessaging.getInstance().token
                     .addOnSuccessListener { fcmToken ->
