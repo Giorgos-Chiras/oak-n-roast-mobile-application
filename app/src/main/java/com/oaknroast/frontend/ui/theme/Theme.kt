@@ -1,20 +1,33 @@
 package com.oaknroast.frontend.ui.theme
 
-import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.material3.Typography
 
-private val OakColorScheme = darkColorScheme(
+private val OakColorScheme = lightColorScheme(
     primary = OakOrange,
     secondary = OakOrangeDark,
     tertiary = OakOrangeLight,
 
-    onPrimary = WhitePrimary,
-    onSecondary = WhitePrimary,
-    onTertiary = WhitePrimary,
+    background = Background,
+    surface = SurfaceWhite,
+    surfaceVariant = SurfaceLight,
 
-    onBackground = WhitePrimary,
-    onSurface = WhitePrimary
+    onPrimary = TextOnPrimary,
+    onSecondary = TextOnPrimary,
+    onTertiary = TextOnPrimary,
+
+    onBackground = TextPrimary,
+    onSurface = TextPrimary,
+    onSurfaceVariant = TextSecondary,
+
+    outline = BorderLight,
+    outlineVariant = DividerLight,
+
+    error = ErrorText,
+    onError = WhitePrimary,
+    errorContainer = ErrorBackground,
+    onErrorContainer = ErrorText
 )
 
 @Composable

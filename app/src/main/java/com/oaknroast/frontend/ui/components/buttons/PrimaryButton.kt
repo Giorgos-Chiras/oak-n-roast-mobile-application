@@ -10,6 +10,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.oaknroast.frontend.ui.theme.DisabledBackground
+import com.oaknroast.frontend.ui.theme.DisabledContent
+import com.oaknroast.frontend.ui.theme.OakOrange
+import com.oaknroast.frontend.ui.theme.TextOnPrimary
 
 @Composable
 fun PrimaryButton(
@@ -26,10 +30,10 @@ fun PrimaryButton(
             .height(56.dp),
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-            disabledContainerColor = MaterialTheme.colorScheme.surface,
-            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+            containerColor = OakOrange,
+            contentColor = TextOnPrimary,
+            disabledContainerColor = DisabledBackground,
+            disabledContentColor = DisabledContent
         ),
         elevation = ButtonDefaults.buttonElevation(
             defaultElevation = 6.dp,

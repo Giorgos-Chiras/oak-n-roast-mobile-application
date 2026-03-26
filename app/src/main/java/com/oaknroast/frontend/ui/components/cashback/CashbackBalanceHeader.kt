@@ -28,7 +28,7 @@ fun CashbackBalanceHeader(balance: BigDecimal) {
             Spacer(modifier = Modifier.height(8.dp))
             TitleText(
                 text = formatEuro(balance),
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onBackground,
             )
             Spacer(modifier = Modifier.height(6.dp))
             BodyText("Use this when paying in store.")

@@ -1,5 +1,6 @@
 package com.oaknroast.frontend.ui.components.cashback
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,6 +13,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.model.CashbackDTOs.response.CashbackTransactionResponse
+import com.oaknroast.frontend.ui.components.AppBackground
 import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 
@@ -28,44 +30,48 @@ fun CashbackTransactionItem(
     }
 
     val typeLabel = if (isEarned) "Earned" else "Redeemed"
-
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        tonalElevation = 2.dp,
-        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
+    AppBackground {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.background,
+            border = BorderStroke(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+            )        )
+        {
+            Column(
+                modifier = Modifier.padding(16.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(typeColor.copy(alpha = 0.12f))
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    BodyText(
-                        text = typeLabel,
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(typeColor.copy(alpha = 0.12f))
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        BodyText(
+                            text = typeLabel,
+                            color = typeColor
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    SubtitleText(
+                        text = formatEuro(transaction.amount),
                         color = typeColor
                     )
                 }
 
-                Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.height(10.dp))
 
-                SubtitleText(
-                    text = formatEuro(transaction.amount),
-                    color = typeColor
+                BodyText(
+                    text = "Date: ${formatTransactionDate(transaction.createdAt)}"
                 )
             }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            BodyText(
-                text = "Date: ${formatTransactionDate(transaction.createdAt)}"
-            )
         }
     }
 }
