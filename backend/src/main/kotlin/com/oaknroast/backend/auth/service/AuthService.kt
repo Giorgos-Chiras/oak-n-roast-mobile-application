@@ -1,12 +1,9 @@
 package com.oaknroast.backend.user.auth.service
 
 import com.google.firebase.auth.FirebaseAuth
-import com.oaknroast.backend.auth.DTO.AuthResponse
-import com.oaknroast.backend.auth.DTO.AuthUserDto
-import com.oaknroast.backend.auth.DTO.CheckLoginRequest
-import com.oaknroast.backend.auth.DTO.CheckRegisterRequest
-import com.oaknroast.backend.auth.DTO.LoginRequest
-import com.oaknroast.backend.auth.DTO.RegisterRequest
+import com.oaknroast.backend.auth.DTO.*
+import com.oaknroast.backend.cashback.model.CashbackAccount
+import com.oaknroast.backend.cashback.repository.CashbackAccountRepository
 import com.oaknroast.backend.services.FirebaseAuthService
 import com.oaknroast.backend.services.JwtService
 import com.oaknroast.backend.user.enums.AccountStatus
@@ -14,19 +11,20 @@ import com.oaknroast.backend.user.enums.Role
 import com.oaknroast.backend.user.exception.DuplicateEmailException
 import com.oaknroast.backend.user.exception.DuplicatePhoneNumberException
 import com.oaknroast.backend.user.exception.UserNotFoundException
-import com.oaknroast.backend.user.repository.UserRepository
 import com.oaknroast.backend.user.model.User
-
+import com.oaknroast.backend.user.repository.UserRepository
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.server.ResponseStatusException
+import java.math.BigDecimal
 
 @Service
 class AuthService(
     private val userRepository: UserRepository,
     private val firebaseAuthService: FirebaseAuthService,
-    private val jwtService: JwtService
+    private val jwtService: JwtService,
+    private val cashbackAccountRepository: CashbackAccountRepository,
 ) {
 
     @Transactional
@@ -60,6 +58,13 @@ class AuthService(
                 email = email,
                 phoneNumber = phoneNumber,
                 role = Role.CUSTOMER
+            )
+        )
+
+        cashbackAccountRepository.save(
+            CashbackAccount(
+                user = user,
+                balance = BigDecimal.ZERO
             )
         )
 

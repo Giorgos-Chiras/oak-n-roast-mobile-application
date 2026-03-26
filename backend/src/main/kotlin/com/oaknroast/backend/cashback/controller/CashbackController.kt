@@ -7,13 +7,17 @@ import com.oaknroast.backend.cashback.dto.request.EarnCashbackRequest
 import com.oaknroast.backend.cashback.dto.request.RedeemCashbackRequest
 import com.oaknroast.backend.cashback.dto.response.*
 import com.oaknroast.backend.cashback.service.CashbackService
+import com.oaknroast.backend.services.QrCodeService
 import jakarta.validation.Valid
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("/cashback")
 class CashbackController(
-    private val cashbackService: CashbackService
+    private val cashbackService: CashbackService,
+    private val qrCodeService: QrCodeService,
 ) {
 
     @GetMapping("/account/{userId}")
@@ -63,5 +67,20 @@ class CashbackController(
         @PathVariable userId: Long
     ): List<CashbackTransactionResponse> {
         return cashbackService.getTransactionHistory(userId)
+    }
+
+    @GetMapping("/{userId}/qr", produces = [MediaType.IMAGE_PNG_VALUE])
+    fun generateCashbackQr(
+        @PathVariable userId: Long
+    ): ResponseEntity<ByteArray> {
+        val id = cashbackService.getCashbackAccountByUserId(userId)
+
+        val qrContent = "cashbackAccountId:$id"
+        val qrBytes = qrCodeService.generateQrCode(qrContent)
+
+        return ResponseEntity
+            .ok()
+            .contentType(MediaType.IMAGE_PNG)
+            .body(qrBytes)
     }
 }
