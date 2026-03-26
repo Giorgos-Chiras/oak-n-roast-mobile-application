@@ -28,7 +28,11 @@ import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.navigation.MainTab
-import com.oaknroast.frontend.ui.screens.*
+import com.oaknroast.frontend.ui.screens.AccountSettingsScreen
+import com.oaknroast.frontend.ui.screens.HomeScreen
+import com.oaknroast.frontend.ui.screens.NewsFeedScreen
+import com.oaknroast.frontend.ui.screens.StoreInfoScreen
+import com.oaknroast.frontend.ui.screens.cashbackScreens.CashbackViewModel
 import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
 import com.oaknroast.frontend.ui.screens.checkout.CartViewModel
 import com.oaknroast.frontend.ui.screens.checkout.CheckoutScreen
@@ -43,8 +47,12 @@ fun MainScreen(
     activeOrderViewModel: ActiveOrderViewModel,
     menuViewModel: MenuViewModel,
     checkoutViewModel: CheckoutViewModel,
-    onViewOrderDetails: (OrderDTO) -> Unit
-) {
+    cashbackViewModel: CashbackViewModel,
+    userId: Long,
+    onViewOrderDetails: (OrderDTO) -> Unit,
+    onCashbackClick: () -> Unit,
+    onCouponsClick: () -> Unit
+){
     AppBackground {
         var selectedTab by remember { mutableStateOf(MainTab.HOME) }
         var ordersFlowScreen by remember { mutableStateOf(OrdersFlowScreen.Menu) }
@@ -52,7 +60,12 @@ fun MainScreen(
         val cartViewModel: CartViewModel = viewModel()
         val activeOrder by activeOrderViewModel.activeOrder.collectAsState()
         val isCancelling by activeOrderViewModel.isCancelling.collectAsState()
+        val cashbackUiState by cashbackViewModel.uiState.collectAsState()
         var showCancelDialog by remember { mutableStateOf(false) }
+
+        LaunchedEffect(userId) {
+            cashbackViewModel.loadCashbackData(userId)
+        }
 
         Scaffold(
             containerColor = Color.Transparent,
@@ -181,6 +194,12 @@ fun MainScreen(
                         MainTab.HOME -> {
                             HomeScreen(
                                 activeOrder = activeOrder,
+                                cashbackUiState = cashbackUiState,
+                                onCashbackClick = onCashbackClick,
+                                onCouponsClick = onCouponsClick,
+                                onRetryCashback = {
+                                    cashbackViewModel.refresh(userId)
+                                },
                                 onViewOrderClick = {
                                     activeOrder?.let { order ->
                                         onViewOrderDetails(order)
@@ -216,6 +235,7 @@ fun MainScreen(
                                             activeOrderViewModel.setActiveOrder(order)
                                             ordersFlowScreen = OrdersFlowScreen.Menu
                                             selectedTab = MainTab.HOME
+                                            cashbackViewModel.refresh(userId)
                                         }
                                     )
                                 }
@@ -294,7 +314,6 @@ fun MainScreen(
         }
     }
 }
-
 @Composable
 fun ModernNavIcon(
     icon: ImageVector,
