@@ -1,7 +1,7 @@
 package com.oaknroast.backend.adminAnalytics.mapper
 
 import com.oaknroast.backend.adminAnalytics.DTO.AllAnalyticsDTO
-import com.oaknroast.backend.adminAnalytics.DTO.CouponSavings
+import com.oaknroast.backend.adminAnalytics.DTO.CouponUsage
 import com.oaknroast.backend.adminAnalytics.DTO.OrderItemCount
 import com.oaknroast.backend.adminAnalytics.DTO.OrderedItemSanitized
 import com.oaknroast.backend.customization.model.Customization
@@ -19,7 +19,7 @@ class AllAnalyticsMapper(
         totCashRed: BigDecimal?,
         moi: MenuItem?,
         itemOrderPop: MutableList<OrderItemCount>,
-        couponSepSaving: MutableList<CouponSavings>,
+        couponSepSaving: MutableList<CouponUsage>,
         mco: List<OrderedItemSanitized>
     ): AllAnalyticsDTO {
 
@@ -28,7 +28,7 @@ class AllAnalyticsMapper(
         val totalCashbackRedeem: BigDecimal? = totCashRed
         val mostOrderedItem: MenuItem? = moi
         val itemOrderPopularity: MutableList<OrderItemCount> = mutableListOf<OrderItemCount>()
-        val eachCouponSavings: MutableList<CouponSavings> = mutableListOf<CouponSavings>()
+        val eachCouponUsage: MutableList<CouponUsage> = mutableListOf<CouponUsage>()
         val mostCommonOrder: MutableList<OrderedItemSanitized> = mutableListOf<OrderedItemSanitized>()
 
         for (itemPair in itemOrderPop) {
@@ -36,7 +36,7 @@ class AllAnalyticsMapper(
         }
 
         for (couponPair in couponSepSaving) {
-            eachCouponSavings.add(Pair(couponPair.first, couponPair.second))
+            eachCouponUsage.add(Pair(couponPair.first, couponPair.second))
         }
 
         // temp values to help with DTO conversion
@@ -55,7 +55,7 @@ class AllAnalyticsMapper(
             totalCashbackRedeem,
             mostOrderedItem,
             itemOrderPopularity,
-            eachCouponSavings,
+            eachCouponUsage,
             mostCommonOrder
         )
     }

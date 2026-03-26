@@ -1,6 +1,6 @@
 package com.oaknroast.backend.adminAnalytics.service
 
-import com.oaknroast.backend.adminAnalytics.DTO.CouponSavings
+import com.oaknroast.backend.adminAnalytics.DTO.CouponUsage
 import com.oaknroast.backend.adminAnalytics.DTO.OrderItemCount
 import com.oaknroast.backend.adminAnalytics.DTO.OrderedItemSanitized
 import com.oaknroast.backend.coupons.model.Coupon
@@ -23,7 +23,7 @@ interface AdminAnalyticsService {
       fun getAllSpentCashback(): BigDecimal
       fun getOverallMostOrderedItem(): MenuItem?
       fun getOrderItemCountInAllOrders(): List<OrderItemCount>
-      fun getOverallCouponSavings(): List<CouponSavings>
+      fun getOverallCouponUsage(): List<CouponUsage>
       fun getOverallMostCommonOrder(): List<OrderedItemSanitized>?
 
       /** USER ANALYTICS FUNCTIONS **/
@@ -33,5 +33,5 @@ interface AdminAnalyticsService {
       fun getUserSpending(userId: Long?): BigDecimal
       fun getUserRedeemTotal(userId: Long?): BigDecimal
       fun getUserMostOrderedItem(userId: Long?): MenuItem?
-      fun getUserCouponSavings(userId: Long?): List<CouponSavings>
+      fun getUserCouponUsage(userId: Long?): List<CouponUsage>
 }

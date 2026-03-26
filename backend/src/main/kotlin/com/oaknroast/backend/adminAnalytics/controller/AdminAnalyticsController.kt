@@ -28,7 +28,7 @@ class AdminAnalyticsController(
             (2): totalCashbackRedeem
             (3): mostOrderedItem
             (4): itemOrderPopularity
-            (5): eachCouponSavings
+            (5): eachCouponUsages
             (6): mostCommonOrder
         */
 
@@ -41,7 +41,7 @@ class AdminAnalyticsController(
         // Get stats for (4)
         val itemOrderPop = service.getOrderItemCountInAllOrders()
         // Get stats for (5)
-        val couponSavingsStats = service.getOverallCouponSavings()
+        val couponUsageStats = service.getOverallCouponUsage()
         // Get stats for (6)
         val mco = service.getOverallMostCommonOrder()
 
@@ -51,7 +51,7 @@ class AdminAnalyticsController(
             totCashbackRedeem,
             moi,
             itemOrderPop,
-            couponSavingsStats,
+            couponUsageStats,
             mco
         )
 
@@ -77,7 +77,7 @@ class AdminAnalyticsController(
         // Get stats for (3)
         val moi = service.getUserMostOrderedItem(userID.toLong())
         // Get stats for (4)
-        val individualCouponSavings = service.getUserCouponSavings(userID.toLong())
+        val individualCouponSavings = service.getUserCouponUsage(userID.toLong())
 
         // Make into DTO
         val userAnalDTO = UserAnalyticsDTO(

@@ -7,5 +7,5 @@ class UserAnalyticsDTO(
     val totalSpending: BigDecimal?,
     val redeemedCashbackTotal: BigDecimal?,
     val mostOrderedItem: MenuItem?,
-    val individualCouponSavings: List<CouponSavings>
+    val individualCouponUsage: List<CouponUsage>
 )

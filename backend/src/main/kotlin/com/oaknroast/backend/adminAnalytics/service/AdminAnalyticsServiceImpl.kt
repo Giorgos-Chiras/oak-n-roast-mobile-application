@@ -1,11 +1,14 @@
 package com.oaknroast.backend.adminAnalytics.service
 
-import com.oaknroast.backend.adminAnalytics.DTO.CouponSavings
+import com.oaknroast.backend.adminAnalytics.DTO.CouponUsage
 import com.oaknroast.backend.adminAnalytics.DTO.OrderItemCount
 import com.oaknroast.backend.adminAnalytics.DTO.OrderedItemSanitized
 import com.oaknroast.backend.adminAnalytics.mapper.AllAnalyticsMapper
 import com.oaknroast.backend.adminAnalytics.mapper.UserAnalyticsMapper
 import com.oaknroast.backend.coupons.model.Coupon
+import com.oaknroast.backend.coupons.model.CouponTransaction
+import com.oaknroast.backend.coupons.repository.CouponRepository
+import com.oaknroast.backend.coupons.repository.CouponTransactionRepository
 import com.oaknroast.backend.menu.exception.MenuItemNotFoundException
 import com.oaknroast.backend.menu.model.MenuItem
 import com.oaknroast.backend.menu.repository.MenuItemRepository
@@ -34,7 +37,9 @@ class AdminAnalyticsServiceImpl
     private val itemMapper: OrderItemMapper,
     private val itemValidator: OrderItemValidator,
     private val eventPublisher: ApplicationEventPublisher,
-    private val menuItemRepository: MenuItemRepository
+    private val menuItemRepository: MenuItemRepository,
+    private val couponRep: CouponRepository,
+    private val couponTransactionRep: CouponTransactionRepository
 
 ) : AdminAnalyticsService {
 
@@ -65,6 +70,10 @@ class AdminAnalyticsServiceImpl
     }
 
     override fun getAllSpentCashback(): BigDecimal {
+        //val allCoupons = couponRep.findAll()
+        var total: BigDecimal = BigDecimal.ZERO
+
+
         TODO("Not yet implemented")
     }
 
@@ -119,8 +128,22 @@ class AdminAnalyticsServiceImpl
         return tempMap.toList()
     }
 
-    override fun getOverallCouponSavings(): List<CouponSavings> {
-        TODO("Not yet implemented")
+    override fun getOverallCouponUsage(): List<CouponUsage> {
+        val allCouponTransactions: List<CouponTransaction> = couponTransactionRep.findAll()
+
+        val tempMap: MutableMap<Coupon, Long> = mutableMapOf<Coupon, Long>()
+        for (couponTrans in allCouponTransactions) {
+            if (!tempMap.containsKey(couponTrans.coupon)) {
+                // If the coupon wasnt tracked before, track it
+                tempMap[couponTrans.coupon] = 1L
+            }
+            else {
+                // Apparently Kotlin doesnt like me not initializing values beforehand, so i have to affirm it its not nullable
+                tempMap[couponTrans.coupon]!!.plus(1L)
+            }
+        }
+        // VERY CONVENIENTLY toList returns it as a list of pairs, thank you typealias
+        return tempMap.toList()
     }
 
     override fun getOverallMostCommonOrder(): List<OrderedItemSanitized>? {
@@ -236,7 +259,24 @@ class AdminAnalyticsServiceImpl
         return moi
     }
 
-    override fun getUserCouponSavings(userId: Long?): List<CouponSavings> {
-        TODO("Not yet implemented")
+    override fun getUserCouponUsage(userId: Long?): List<CouponUsage> {
+        if (userId==null){
+            throw UserNotFoundException(0)
+        }
+        val userCouponTransactions: List<CouponTransaction> = couponTransactionRep.findByUserId(userId)
+
+        val tempMap: MutableMap<Coupon, Long> = mutableMapOf<Coupon, Long>()
+        for (couponTrans in userCouponTransactions) {
+            if (!tempMap.containsKey(couponTrans.coupon)) {
+                // If the coupon wasnt tracked before, track it
+                tempMap[couponTrans.coupon] = 1L
+            }
+            else {
+                // Apparently Kotlin doesnt like me not initializing values beforehand, so i have to affirm it its not nullable
+                tempMap[couponTrans.coupon]!!.plus(1L)
+            }
+        }
+        // VERY CONVENIENTLY toList returns it as a list of pairs, thank you typealias
+        return tempMap.toList()
     }
 }
