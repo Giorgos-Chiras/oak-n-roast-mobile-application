@@ -25,9 +25,9 @@ import java.time.LocalDate
     scripts = [
         "/sql/clean.sql",
         "/sql/insert_users.sql",
-        "/sql/insert_coupons.sql",
-        "/sql/insert_user_coupons.sql",
-        "/sql/insert_coupon_transactions.sql",
+        "/sql/insert_store_info.sql",
+        "/sql/insert_cashback.sql",
+        "/sql/insert_cashback_transactions.sql"
     ],
     executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
 )

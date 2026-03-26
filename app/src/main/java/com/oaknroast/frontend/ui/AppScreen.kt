@@ -7,5 +7,7 @@ enum class AppScreen {
     Register,
     Login,
     Main,
-    OrderDetails
+    OrderDetails,
+    Cashback,
+    Coupons
 }

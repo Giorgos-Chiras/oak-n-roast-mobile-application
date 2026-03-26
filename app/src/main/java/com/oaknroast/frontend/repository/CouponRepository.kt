@@ -1,0 +1,45 @@
+package com.oaknroast.frontend.repository
+
+import com.oaknroast.frontend.model.CouponDTOs.DTO.CouponDTO
+import com.oaknroast.frontend.model.CouponDTOs.DTO.UserCouponDTO
+import com.oaknroast.frontend.remote.apiservices.CouponApiService
+import com.oaknroast.frontend.remote.safeApiCall
+
+
+class CouponRepository(
+    private val api: CouponApiService
+) {
+
+    suspend fun getUserCoupons(
+        userId: Long,
+        redeemed: Boolean? = null
+    ): Result<List<UserCouponDTO>> =
+        safeApiCall { api.getUserCoupons(userId, redeemed) }
+
+    suspend fun getUserCouponById(userCouponId: Long): Result<UserCouponDTO> =
+        safeApiCall { api.getUserCouponById(userCouponId) }
+
+    suspend fun redeemUserCoupon(userCouponId: Long): Result<UserCouponDTO> =
+        safeApiCall { api.redeemUserCoupon(userCouponId) }
+
+    suspend fun getAllCoupons(): Result<List<CouponDTO>> =
+        safeApiCall { api.getAllCoupons() }
+
+    suspend fun getCouponQr(userCouponId: Long): Result<ByteArray> {
+        return try {
+            val response = api.getCouponQr(userCouponId)
+            if (response.isSuccessful) {
+                val bytes = response.body()?.bytes()
+                if (bytes != null && bytes.isNotEmpty()) {
+                    Result.success(bytes)
+                } else {
+                    Result.failure(Exception("Coupon QR response body was empty"))
+                }
+            } else {
+                Result.failure(Exception("Failed to load coupon QR: ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+}
