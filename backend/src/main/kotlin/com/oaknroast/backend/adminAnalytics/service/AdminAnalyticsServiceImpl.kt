@@ -39,7 +39,8 @@ class AdminAnalyticsServiceImpl
     private val eventPublisher: ApplicationEventPublisher,
     private val menuItemRepository: MenuItemRepository,
     private val couponRep: CouponRepository,
-    private val couponTransactionRep: CouponTransactionRepository
+    private val couponTransactionRep: CouponTransactionRepository,
+    private val cashbackTransactionRep: CashbackTransactionRepository
 
 ) : AdminAnalyticsService {
 
@@ -70,11 +71,15 @@ class AdminAnalyticsServiceImpl
     }
 
     override fun getAllSpentCashback(): BigDecimal {
-        //val allCoupons = cashbackTransactionRep.findAll()
+        val allCashbackTransactions = cashbackTransactionRep.findAll()
         var total: BigDecimal = BigDecimal.ZERO
 
 
-        TODO("Not yet implemented")
+        for (transaction in allCashbackTransactions)
+            if (transaction.type == CashbackTransactionType.REDEEM)
+                total += transaction.amount
+
+        return total
     }
 
     override fun getOverallMostOrderedItem(): MenuItem? {
