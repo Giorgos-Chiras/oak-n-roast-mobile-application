@@ -18,6 +18,7 @@ import coil.compose.AsyncImage
 import com.oaknroast.frontend.model.OrderDTOs.OrderItemDTO
 import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.ui.theme.*
 import com.oaknroast.frontend.utils.buildImageUrl
 
 @Composable
@@ -25,80 +26,84 @@ fun OrderDetailsItemCard(
     item: OrderItemDTO,
     modifier: Modifier = Modifier
 ) {
-    AppBackground {
-        Card(
-            modifier = modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.background
-            ),
-            border = BorderStroke(
-                1.dp,
-                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-            )
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = SurfaceWhite
+        ),
+        border = BorderStroke(
+            1.2.dp,
+            OakOrange.copy(alpha = 0.22f)
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 2.dp
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp)
         ) {
-            Row(
+            AsyncImage(
+                model = buildImageUrl(item.imagePath),
+                contentDescription = item.menuItemName,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp)
+                    .size(72.dp)
+                    .clip(RoundedCornerShape(16.dp)),
+                contentScale = ContentScale.Fit
+            )
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(
+                modifier = Modifier.weight(1f)
             ) {
-                AsyncImage(
-                    model = buildImageUrl(item.imagePath),
-                    contentDescription = item.menuItemName,
-                    modifier = Modifier
-                        .size(72.dp)
-                        .clip(RoundedCornerShape(16.dp)),
-                    contentScale = ContentScale.Fit
+                Text(
+                    text = item.menuItemName ?: "Item",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = TextPrimary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
 
+                Spacer(modifier = Modifier.height(4.dp))
 
-                Spacer(modifier = Modifier.width(12.dp))
+                SubtitleText(
+                    text = "Qty: ${item.quantity}",
+                    color = TextSecondary
+                )
 
-                Column(
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = item.menuItemName ?: "Item",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                if (item.customizations.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(6.dp))
 
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    SubtitleText(text = "Qty: ${item.quantity}")
-
-                    if (item.customizations.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        item.customizations.forEach { customization ->
-                            BodyText(
-                                text = "• $customization"
-                            )
-                        }
-                    }
-
-                    if (!item.note.isNullOrBlank()) {
-                        Spacer(modifier = Modifier.height(6.dp))
+                    item.customizations.forEach { customization ->
                         BodyText(
-                            text = "Note: ${item.note}",
-                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f)
+                            text = "• $customization",
+                            color = TextMuted
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Column(
-                    horizontalAlignment = Alignment.End
-                ) {
-                    Text(
-                        text = "€${"%.2f".format(item.price ?: 0.0)}",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.primary
+                if (!item.note.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    BodyText(
+                        text = "Note: ${item.note}",
+                        color = TextSecondary
                     )
                 }
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Column(
+                horizontalAlignment = Alignment.End
+            ) {
+                Text(
+                    text = "€${"%.2f".format(item.price ?: 0.0)}",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = OakOrange
+                )
             }
         }
     }

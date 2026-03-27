@@ -1,6 +1,7 @@
 package com.oaknroast.frontend.ui.components.menu
 
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -10,14 +11,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.text.SubtitleText
-import com.oaknroast.frontend.ui.theme.CategoryFilterRowColor
+import com.oaknroast.frontend.ui.theme.OakOrange
+import com.oaknroast.frontend.ui.theme.SurfaceWhite
+import com.oaknroast.frontend.ui.theme.TextOnPrimary
+import com.oaknroast.frontend.ui.theme.TextPrimary
 
 @Composable
 fun CategoryFilterBar(
@@ -30,9 +32,10 @@ fun CategoryFilterBar(
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 10.dp),
         shape = RoundedCornerShape(28.dp),
-        tonalElevation = 4.dp,
-        shadowElevation = 6.dp,
-        color = CategoryFilterRowColor.copy(alpha = 0.6f)
+        tonalElevation = 0.dp,
+        shadowElevation = 4.dp,
+        color = SurfaceWhite,
+        border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.35f))
     ) {
         Row(
             modifier = Modifier
@@ -47,21 +50,23 @@ fun CategoryFilterBar(
                     selected = selected,
                     onClick = { onCategorySelected(category) },
                     shape = RoundedCornerShape(22.dp),
-                    border = null,
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = selected,
+                        borderColor = if (selected) OakOrange else OakOrange.copy(alpha = 0.45f),
+                        selectedBorderColor = OakOrange,
+                        borderWidth = 1.2.dp
+                    ),
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primary,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                        labelColor = MaterialTheme.colorScheme.onSurface
+                        selectedContainerColor = OakOrange,
+                        selectedLabelColor = TextOnPrimary,
+                        containerColor = SurfaceWhite,
+                        labelColor = TextPrimary
                     ),
                     label = {
                         SubtitleText(
                             text = if (category == "ALL") "All" else category.prettyCategoryName(),
-                            color = if (selected) {
-                                MaterialTheme.colorScheme.onPrimary
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            },
+                            color = if (selected) TextOnPrimary else TextPrimary
                         )
                     }
                 )

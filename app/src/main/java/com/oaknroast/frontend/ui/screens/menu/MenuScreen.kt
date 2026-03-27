@@ -1,41 +1,31 @@
 package com.oaknroast.frontend.ui.screens.menu
 
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.Button
-import androidx.compose.runtime.*
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.width
-
-import androidx.compose.material3.ModalBottomSheet
-
-import androidx.compose.material3.ExperimentalMaterial3Api
 import com.oaknroast.frontend.model.CartItem
+import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.menu.CategoryFilterBar
 import com.oaknroast.frontend.ui.components.menu.FloatingCartButton
 import com.oaknroast.frontend.ui.components.menu.MenuGridItemCard
 import com.oaknroast.frontend.ui.components.menu.MenuItemBottomSheetContent
 import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.screens.checkout.CartViewModel
+import com.oaknroast.frontend.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,36 +42,52 @@ fun MenuScreen(
     val cartCount = cartItems.sumOf { it.quantity }
 
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Background)
     ) {
         when {
             uiState.isLoading -> {
                 CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center)
+                    modifier = Modifier.align(Alignment.Center),
+                    color = OakOrange
                 )
             }
 
             uiState.error != null -> {
                 Column(
-                    modifier = Modifier.align(Alignment.Center),
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(horizontal = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    SubtitleText(text = uiState.error ?: "Unknown error")
+                    TitleText(
+                        text = "Something went wrong",
+                        color = TextPrimary
+                    )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
-                    Button(onClick = { viewModel.loadInitialData() }) {
-                        SubtitleText(
-                            text = "Retry",
-                            color = MaterialTheme.colorScheme.onPrimary
-                        )
-                    }
+                    SubtitleText(
+                        text = uiState.error ?: "Unknown error",
+                        color = TextSecondary
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    PrimaryButton(
+                        text = "Retry",
+                        onClick = { viewModel.loadInitialData() },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
 
             else -> {
                 Column(
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Background)
                 ) {
                     CategoryFilterBar(
                         categories = categories,
@@ -134,7 +140,14 @@ fun MenuScreen(
         val allowedCustomizations = viewModel.getAllowedCustomizationsForMenuItem(selectedItem)
 
         ModalBottomSheet(
-            onDismissRequest = { viewModel.clearSelectedItem() }
+            onDismissRequest = { viewModel.clearSelectedItem() },
+            containerColor = SurfaceWhite,
+            contentColor = TextPrimary,
+            dragHandle = {
+                BottomSheetDefaults.DragHandle(
+                    color = BorderMedium
+                )
+            }
         ) {
             MenuItemBottomSheetContent(
                 menuItem = selectedItem,
@@ -160,6 +173,5 @@ fun MenuScreen(
                 onClose = { viewModel.clearSelectedItem() }
             )
         }
-
     }
 }

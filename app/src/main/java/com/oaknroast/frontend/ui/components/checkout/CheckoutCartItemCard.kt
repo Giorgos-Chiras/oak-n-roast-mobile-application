@@ -1,19 +1,11 @@
 package com.oaknroast.frontend.ui.components.checkout
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,10 +15,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.oaknroast.frontend.model.CartItem
-import com.oaknroast.frontend.ui.theme.MenuItemGridColor
-import com.oaknroast.frontend.utils.buildImageUrl
 import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.utils.buildImageUrl
 
 @Composable
 fun CheckoutCartItemCard(
@@ -45,7 +36,7 @@ fun CheckoutCartItemCard(
         ),
         border = BorderStroke(
             1.dp,
-            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+            MaterialTheme.colorScheme.primary
         )
     ) {
         Row(
@@ -105,7 +96,6 @@ fun CheckoutCartItemCard(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // ✅ RIGHT SIDE (price + bin below)
             Column(
                 horizontalAlignment = Alignment.End
             ) {

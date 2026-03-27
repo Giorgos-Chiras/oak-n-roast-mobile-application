@@ -1,9 +1,6 @@
 package com.oaknroast.frontend.ui.components.checkout
 
 import androidx.compose.foundation.BorderStroke
-import com.oaknroast.frontend.ui.components.text.SubtitleText
-import com.oaknroast.frontend.ui.components.text.TitleText
-import com.oaknroast.frontend.ui.theme.CategoryFilterRowColor
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -14,6 +11,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.model.CartItem
+import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.theme.OakOrange
+import com.oaknroast.frontend.ui.theme.SurfaceWhite
+import com.oaknroast.frontend.ui.theme.TextPrimary
+import com.oaknroast.frontend.ui.theme.TextSecondary
 
 
 @Composable
@@ -30,18 +33,23 @@ fun CheckoutSummaryCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)
+            containerColor = SurfaceWhite
         ),
         border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+            1.2.dp,
+            OakOrange.copy(alpha = 0.25f)
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 2.dp
         )
-
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
         ) {
-            TitleText(text = "Order Summary")
+            TitleText(
+                text = "Order Summary",
+                color = TextPrimary
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -49,11 +57,14 @@ fun CheckoutSummaryCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                SubtitleText(text = "Total")
+                SubtitleText(
+                    text = "Total",
+                    color = TextSecondary
+                )
                 Text(
                     text = "€${"%.2f".format(total)}",
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary
+                    color = OakOrange
                 )
             }
         }

@@ -1,26 +1,24 @@
 package com.oaknroast.frontend.ui.components.menu
 
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.oaknroast.frontend.model.CustomizationDTOs.CustomizationDTO
 import com.oaknroast.frontend.model.MenuItemDTOs.MenuItemDTO
-import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
-import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.components.text.TextField
+import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.theme.*
 import com.oaknroast.frontend.utils.buildImageUrl
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -58,6 +56,8 @@ fun MenuItemBottomSheetContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(260.dp)
+                .clip(RoundedCornerShape(24.dp)),
+            contentScale = ContentScale.Fit
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -84,13 +84,13 @@ fun MenuItemBottomSheetContent(
             groupedCustomizations.forEach { (type, customizationsOfType) ->
                 SubtitleText(
                     text = type.prettyCustomizationName(),
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = TextPrimary
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     customizationsOfType.forEach { customization ->
                         val id = customization.id ?: return@forEach
@@ -101,12 +101,18 @@ fun MenuItemBottomSheetContent(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(16.dp))
+                                .background(SurfaceWhite)
+                                .border(
+                                    width = 1.dp,
+                                    color = if (isSelected) OakOrange else BorderLight,
+                                    shape = RoundedCornerShape(16.dp)
+                                )
                                 .clickable {
                                     selectedByType = selectedByType.toMutableMap().apply {
                                         put(type, id)
                                     }
                                 }
-                                .padding(horizontal = 8.dp, vertical = 6.dp),
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(
@@ -118,9 +124,12 @@ fun MenuItemBottomSheetContent(
                                         } else {
                                             put(type, id)
                                         }
-
                                     }
-                                }
+                                },
+                                colors = RadioButtonDefaults.colors(
+                                    selectedColor = OakOrange,
+                                    unselectedColor = BorderMedium
+                                )
                             )
 
                             Column(
@@ -130,13 +139,13 @@ fun MenuItemBottomSheetContent(
                             ) {
                                 SubtitleText(
                                     text = customization.name,
-                                    color = MaterialTheme.colorScheme.onBackground
+                                    color = TextPrimary
                                 )
 
                                 if (customization.price > 0) {
                                     BodyText(
                                         text = "+€${"%.2f".format(customization.price)}",
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = OakOrange
                                     )
                                 }
                             }
@@ -157,25 +166,37 @@ fun MenuItemBottomSheetContent(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             OutlinedButton(
-                onClick = { if (quantity > 1) quantity-- }
+                onClick = { if (quantity > 1) quantity-- },
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.2.dp, OakOrange),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = SurfaceWhite,
+                    contentColor = OakOrange
+                )
             ) {
                 SubtitleText(
                     text = "-",
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = OakOrange
                 )
             }
 
             SubtitleText(
                 text = quantity.toString(),
-                color = MaterialTheme.colorScheme.onBackground
+                color = TextPrimary
             )
 
             OutlinedButton(
-                onClick = { quantity++ }
+                onClick = { quantity++ },
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.2.dp, OakOrange),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = SurfaceWhite,
+                    contentColor = OakOrange
+                )
             ) {
                 SubtitleText(
                     text = "+",
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = OakOrange
                 )
             }
         }
@@ -197,7 +218,7 @@ fun MenuItemBottomSheetContent(
 
         SubtitleText(
             text = "Total: €${"%.2f".format(totalPrice)}",
-            color = MaterialTheme.colorScheme.primary
+            color = OakOrange
         )
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -206,13 +227,19 @@ fun MenuItemBottomSheetContent(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            TextButton(
+            OutlinedButton(
                 onClick = onClose,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.2.dp, OakOrange),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = SurfaceWhite,
+                    contentColor = OakOrange
+                )
             ) {
                 SubtitleText(
                     text = "Close",
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = OakOrange
                 )
             }
 
@@ -220,11 +247,16 @@ fun MenuItemBottomSheetContent(
                 onClick = {
                     onAddToCart(selectedCustomizations, quantity, note)
                 },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = OakOrange,
+                    contentColor = TextOnPrimary
+                )
             ) {
                 SubtitleText(
                     text = "Add to Cart",
-                    color = MaterialTheme.colorScheme.onPrimary
+                    color = TextOnPrimary
                 )
             }
         }
