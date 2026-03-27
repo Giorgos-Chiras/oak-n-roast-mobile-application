@@ -1,11 +1,8 @@
 package com.oaknroast.frontend.ui.components.coupons
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -20,8 +17,8 @@ import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.model.CouponDTOs.DTO.CouponDTO
 import com.oaknroast.frontend.model.CouponDTOs.DTO.UserCouponDTO
 import com.oaknroast.frontend.ui.components.text.BodyText
-import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.theme.WhitePrimary
 import com.oaknroast.frontend.utils.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,9 +40,14 @@ fun CouponDetailsBottomSheet(
 
     val statusColor = when (statusText) {
         "Redeemed" -> Color(0xFF757575)
-        "Expired" -> Color(0xFFD32F2F)
-        "Unavailable" -> Color(0xFFD32F2F)
+        "Expired", "Unavailable" -> Color(0xFFC62828)
         else -> Color(0xFF2E7D32)
+    }
+
+    val statusBackground = when (statusText) {
+        "Redeemed" -> Color(0xFFF1F1F1)
+        "Expired", "Unavailable" -> Color(0xFFFFEBEE)
+        else -> WhitePrimary
     }
 
     ModalBottomSheet(
@@ -61,11 +63,17 @@ fun CouponDetailsBottomSheet(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
                 shape = RoundedCornerShape(28.dp),
                 color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 3.dp,
-                shadowElevation = 8.dp
+                tonalElevation = 0.dp,
+                shadowElevation = 4.dp,
+                border = BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.primary
+                )
             ) {
                 Column(
                     modifier = Modifier
@@ -75,7 +83,7 @@ fun CouponDetailsBottomSheet(
                 ) {
                     TitleText(
                         text = userCoupon.couponName,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.primary
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
@@ -83,7 +91,12 @@ fun CouponDetailsBottomSheet(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
-                            .background(statusColor.copy(alpha = 0.14f))
+                            .background(statusBackground)
+                            .border(
+                                width = 1.dp,
+                                color = statusColor,
+                                shape = RoundedCornerShape(50)
+                            )
                             .padding(horizontal = 14.dp, vertical = 7.dp)
                     ) {
                         BodyText(
@@ -105,11 +118,17 @@ fun CouponDetailsBottomSheet(
             Spacer(modifier = Modifier.height(18.dp))
 
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
                 shape = RoundedCornerShape(28.dp),
                 color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 4.dp,
-                shadowElevation = 8.dp
+                tonalElevation = 0.dp,
+                shadowElevation = 4.dp,
+                border = BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.primary
+                )
             ) {
                 Column(
                     modifier = Modifier
@@ -117,35 +136,43 @@ fun CouponDetailsBottomSheet(
                         .padding(20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    SubtitleText("Scan at checkout")
+                    TitleText(
+                        text = "Scan at checkout",
+                        color = MaterialTheme.colorScheme.primary
+                    )
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    Box(
-                        modifier = Modifier
-                            .size(220.dp)
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(Color.White),
-                        contentAlignment = Alignment.Center
+                    Surface(
+                        shape = RoundedCornerShape(22.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant
                     ) {
-                        if (qrImage != null && isAvailable) {
-                            Image(
-                                bitmap = qrImage,
-                                contentDescription = "Coupon QR Code",
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(12.dp)
-                            )
-                        } else {
-                            BodyText(
-                                text = when {
-                                    userCoupon.redeemed -> "Coupon already redeemed"
-                                    coupon?.valid == false -> "Coupon unavailable"
-                                    isExpired -> "Coupon expired"
-                                    else -> "QR code unavailable"
-                                },
-                                color = Color.Black
-                            )
+                        Box(
+                            modifier = Modifier
+                                .size(220.dp)
+                                .clip(RoundedCornerShape(22.dp))
+                                .background(Color.White),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (qrImage != null && isAvailable) {
+                                Image(
+                                    bitmap = qrImage,
+                                    contentDescription = "Coupon QR Code",
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(12.dp)
+                                )
+                            } else {
+                                BodyText(
+                                    text = when {
+                                        userCoupon.redeemed -> "Coupon already redeemed"
+                                        coupon?.valid == false -> "Coupon unavailable"
+                                        isExpired -> "Coupon expired"
+                                        else -> "QR code unavailable"
+                                    },
+                                    color = Color.Black
+                                )
+                            }
                         }
                     }
 
@@ -166,32 +193,34 @@ fun CouponDetailsBottomSheet(
             Spacer(modifier = Modifier.height(18.dp))
 
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
                 shape = RoundedCornerShape(28.dp),
                 color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 2.dp,
-                shadowElevation = 6.dp
+                tonalElevation = 0.dp,
+                shadowElevation = 4.dp,
+                border = BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.primary
+                )
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp)
                 ) {
                     TitleText(
                         text = "Coupon Info",
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.primary
                     )
 
                     Spacer(modifier = Modifier.height(14.dp))
-
-                    DetailRow(
-                        label = "Type",
-                        value = coupon?.type ?: "N/A"
-                    )
 
                     Spacer(modifier = Modifier.height(10.dp))
 
                     DetailRow(
                         label = "Status",
-                        value = statusText
+                        value = statusText,
+                        valueColor = statusColor
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))

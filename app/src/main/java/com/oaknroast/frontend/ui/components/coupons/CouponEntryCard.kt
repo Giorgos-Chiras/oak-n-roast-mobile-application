@@ -32,7 +32,7 @@ fun CouponEntryCard(
         shadowElevation = 6.dp,
         border = BorderStroke(
             width = 1.dp,
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+            color = MaterialTheme.colorScheme.primary
         )
     ) {
         Row(
