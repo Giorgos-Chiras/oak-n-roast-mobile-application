@@ -6,10 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -139,8 +136,14 @@ fun MenuScreen(
     uiState.selectedItem?.let { selectedItem ->
         val allowedCustomizations = viewModel.getAllowedCustomizationsForMenuItem(selectedItem)
 
+
+        val sheetState = rememberModalBottomSheetState(
+            skipPartiallyExpanded = true
+        )
+
         ModalBottomSheet(
             onDismissRequest = { viewModel.clearSelectedItem() },
+            sheetState = sheetState,
             containerColor = SurfaceWhite,
             contentColor = TextPrimary,
             dragHandle = {
@@ -148,30 +151,37 @@ fun MenuScreen(
                     color = BorderMedium
                 )
             }
-        ) {
-            MenuItemBottomSheetContent(
-                menuItem = selectedItem,
-                availableCustomizations = allowedCustomizations,
-                onAddToCart = { customizations, quantity, note ->
-                    val itemId = selectedItem.id ?: return@MenuItemBottomSheetContent
-                    val itemName = selectedItem.name ?: return@MenuItemBottomSheetContent
+        )
+        {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+            ) {
+                MenuItemBottomSheetContent(
+                    menuItem = selectedItem,
+                    availableCustomizations = allowedCustomizations,
+                    onAddToCart = { customizations, quantity, note ->
+                        val itemId = selectedItem.id ?: return@MenuItemBottomSheetContent
+                        val itemName = selectedItem.name ?: return@MenuItemBottomSheetContent
 
-                    cartViewModel.addToCart(
-                        CartItem(
-                            menuItemId = itemId,
-                            name = itemName,
-                            imagePath = selectedItem.imagePath,
-                            basePrice = selectedItem.basePrice,
-                            selectedCustomizations = customizations,
-                            quantity = quantity,
-                            note = note
+                        cartViewModel.addToCart(
+                            CartItem(
+                                menuItemId = itemId,
+                                name = itemName,
+                                imagePath = selectedItem.imagePath,
+                                basePrice = selectedItem.basePrice,
+                                selectedCustomizations = customizations,
+                                quantity = quantity,
+                                note = note
+                            )
                         )
-                    )
 
-                    viewModel.clearSelectedItem()
-                },
-                onClose = { viewModel.clearSelectedItem() }
-            )
+                        viewModel.clearSelectedItem()
+                    },
+                    onClose = { viewModel.clearSelectedItem() }
+                )
+            }
         }
     }
 }

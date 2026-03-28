@@ -5,6 +5,8 @@
         <domain includeSubdomains="true">localhost</domain>
         <domain includeSubdomains="true">192.168.10.14</domain>
         <domain includeSubdomains="true">192.168.10.126</domain>
+        <domain includeSubdomains="true">192.168.10.44</domain>
+
 
 
     </domain-config>
