@@ -11,11 +11,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.text.TitleText
-import com.oaknroast.frontend.ui.theme.CategoryFilterRowColor
+import com.oaknroast.frontend.ui.theme.OakOrange
+import com.oaknroast.frontend.ui.theme.SurfaceWhite
+import com.oaknroast.frontend.ui.theme.TextOnPrimary
+import com.oaknroast.frontend.ui.theme.TextPrimary
 
 @Composable
 fun PickupTimeSelector(
@@ -25,13 +29,13 @@ fun PickupTimeSelector(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
-        TitleText(text = "Pickup Time")
+        TitleText(text = "Pickup Time", color = TextPrimary)
 
         Spacer(modifier = Modifier.height(10.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             options.forEach { option ->
                 val isSelected = selectedTime == option
@@ -39,24 +43,16 @@ fun PickupTimeSelector(
                 Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .height(52.dp)
-                        .clip(RoundedCornerShape(18.dp))
+                        .height(44.dp)
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable { onTimeSelected(option) },
-                    shape = RoundedCornerShape(18.dp),
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.surface
-                    },
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (isSelected) OakOrange else SurfaceWhite,
                     border = BorderStroke(
-                        1.dp,
-                        if (isSelected) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-                        }
+                        1.2.dp,
+                        if (isSelected) OakOrange else OakOrange.copy(alpha = 0.35f)
                     ),
-                    tonalElevation = if (isSelected) 4.dp else 0.dp
+                    shadowElevation = if (isSelected) 3.dp else 0.dp
                 ) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -64,14 +60,12 @@ fun PickupTimeSelector(
                     ) {
                         Text(
                             text = option,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = if (isSelected) {
-                                MaterialTheme.colorScheme.onPrimary
-                            } else {
-                                MaterialTheme.colorScheme.onBackground
-                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (isSelected) TextOnPrimary else TextPrimary,
                             textAlign = TextAlign.Center,
-                            maxLines = 1
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }

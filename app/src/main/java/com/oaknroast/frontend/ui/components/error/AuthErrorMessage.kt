@@ -1,4 +1,4 @@
-package com.oaknroast.frontend.ui.components
+package com.oaknroast.frontend.ui.components.error
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -10,31 +10,39 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.oaknroast.frontend.ui.theme.ErrorBackground
+import com.oaknroast.frontend.ui.theme.ErrorBorder
+import com.oaknroast.frontend.ui.theme.ErrorText
 
 @Composable
 fun AuthErrorMessage(
     message: String,
     modifier: Modifier = Modifier
 ) {
+    val cleaned = message
+        .replace("\"message\"", "")
+        .replace("{", "")
+        .replace("}", "")
+        .replace(":", "")
+        .trim()
     Box(
         modifier = modifier
             .fillMaxWidth()
             .background(
-                color = Color(0xFFFFEBEE),
+                color = ErrorBackground,
                 shape = RoundedCornerShape(12.dp)
             )
             .border(
                 width = 1.dp,
-                color = Color(0xFFFFCDD2),
+                color = ErrorBorder,
                 shape = RoundedCornerShape(12.dp)
             )
             .padding(12.dp)
     ) {
         Text(
-            text = message,
-            color = Color(0xFFC62828),
+            text = cleaned,
+            color = ErrorText,
             style = MaterialTheme.typography.bodyMedium
         )
     }

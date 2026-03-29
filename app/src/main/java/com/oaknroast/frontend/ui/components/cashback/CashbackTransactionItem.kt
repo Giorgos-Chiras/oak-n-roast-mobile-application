@@ -1,5 +1,6 @@
 package com.oaknroast.frontend.ui.components.cashback
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.model.CashbackDTOs.response.CashbackTransactionResponse
 import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.utils.formatDateTime
 
 @Composable
 fun CashbackTransactionItem(
@@ -32,8 +34,13 @@ fun CashbackTransactionItem(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        tonalElevation = 2.dp,
-        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp,
+        shadowElevation = 4.dp,
+        border = BorderStroke(
+            1.dp,
+            typeColor
+        )
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
@@ -64,12 +71,9 @@ fun CashbackTransactionItem(
             Spacer(modifier = Modifier.height(10.dp))
 
             BodyText(
-                text = "Date: ${formatTransactionDate(transaction.createdAt)}"
+                text = "Date: ${formatDateTime(transaction.createdAt)}",
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
-}
-
-fun formatTransactionDate(raw: String): String {
-    return raw.replace("T", " ").substringBefore(".")
 }

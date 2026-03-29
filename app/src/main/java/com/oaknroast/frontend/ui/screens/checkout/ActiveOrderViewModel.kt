@@ -3,6 +3,7 @@ package com.oaknroast.frontend.ui.screens.checkout
 import OrderDTO
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.oaknroast.frontend.remote.SessionManager
 import com.oaknroast.frontend.repository.OrderRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable.isActive
@@ -13,11 +14,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class ActiveOrderViewModel(
-    private val orderRepository: OrderRepository
+    private val orderRepository: OrderRepository,
+    private val sessionManager: SessionManager
 ) : ViewModel() {
 
     private val _activeOrder = MutableStateFlow<OrderDTO?>(null)
     val activeOrder: StateFlow<OrderDTO?> = _activeOrder.asStateFlow()
+
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     private val _isCancelling = MutableStateFlow(false)
     val isCancelling: StateFlow<Boolean> = _isCancelling.asStateFlow()
@@ -27,6 +32,28 @@ class ActiveOrderViewModel(
 
     private var pollingJob: Job? = null
     private var cancelledAtMillis: Long? = null
+
+    fun loadActiveOrder() {
+        val userId = sessionManager.getUserId() ?: return
+
+        viewModelScope.launch {
+            _isLoading.value = true
+
+            orderRepository.getOrdersByUserId(userId)
+                .onSuccess { orders ->
+                    val active = orders.firstOrNull { order ->
+                        order.orderStatus?.uppercase() !in setOf("COMPLETED", "CANCELLED")
+                    }
+                    _activeOrder.value = active
+                    if (active != null) startPolling()
+                }
+                .onFailure {
+                    _activeOrder.value = null
+                }
+
+            _isLoading.value = false
+        }
+    }
 
     fun setActiveOrder(order: OrderDTO) {
         _activeOrder.value = order

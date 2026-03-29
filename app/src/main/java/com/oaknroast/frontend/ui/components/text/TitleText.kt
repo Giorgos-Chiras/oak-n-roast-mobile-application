@@ -5,13 +5,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import com.oaknroast.frontend.ui.theme.TextMuted
+import com.oaknroast.frontend.ui.theme.TextPrimary
+import com.oaknroast.frontend.ui.theme.TextSecondary
 
 @Composable
 fun TitleText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onBackground
+    color: Color = TextPrimary
 ) {
     Text(
         text = text,
@@ -25,7 +27,7 @@ fun TitleText(
 fun SubtitleText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
+    color: Color = TextSecondary,
 ) {
     Text(
         text = text,
@@ -39,7 +41,7 @@ fun SubtitleText(
 fun BodyText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.65f)
+    color: Color = TextMuted
 ) {
     Text(
         text = text,

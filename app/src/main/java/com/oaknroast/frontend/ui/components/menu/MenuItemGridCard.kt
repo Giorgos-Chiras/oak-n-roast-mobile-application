@@ -1,6 +1,7 @@
 package com.oaknroast.frontend.ui.components.menu
 
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,7 +20,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.oaknroast.frontend.model.MenuItemDTOs.MenuItemDTO
-import com.oaknroast.frontend.ui.theme.MenuItemGridColor
+import com.oaknroast.frontend.ui.theme.OakOrange
+import com.oaknroast.frontend.ui.theme.SurfaceWhite
+import com.oaknroast.frontend.ui.theme.TextPrimary
 import com.oaknroast.frontend.utils.buildImageUrl
 
 
@@ -35,11 +38,14 @@ fun MenuGridItemCard(
             .clip(RoundedCornerShape(24.dp))
             .clickable { onClick() },
         shape = RoundedCornerShape(24.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MenuItemGridColor.copy(alpha = 0.6f)
+            containerColor = SurfaceWhite
+        ),
+        border = BorderStroke(
+            1.2.dp,
+            OakOrange.copy(alpha = 0.4f)
         )
-
     ) {
         Column(
             modifier = Modifier
@@ -51,7 +57,7 @@ fun MenuGridItemCard(
                 model = buildImageUrl(menuItem.imagePath),
                 contentDescription = menuItem.name ?: "Menu item image",
                 modifier = Modifier
-                    .width(40.dp)
+                    .width(70.dp)
                     .height(80.dp)
                     .clip(RoundedCornerShape(20.dp)),
                 contentScale = ContentScale.Fit
@@ -62,7 +68,7 @@ fun MenuGridItemCard(
             Text(
                 text = menuItem.name ?: "Unnamed Item",
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = TextPrimary,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -78,7 +84,7 @@ fun MenuGridItemCard(
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontSize = 22.sp
                 ),
-                color = MaterialTheme.colorScheme.primary,
+                color = OakOrange,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )

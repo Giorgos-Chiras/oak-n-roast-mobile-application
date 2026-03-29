@@ -1,10 +1,14 @@
 package com.oaknroast.backend.customization.enums
 
 enum class CustomizationType {
-    COFFEE,
+    COFFEE_TYPE,
+    COFFEE_STRENGTH,
+    SIZE,
     MILK,
+    MILK_TYPE,
     SUGAR,
+    SUGAR_TYPE,
     SYRUP,
-    OTHER_SWEETENERS,
+    TEA,
     OTHER
 }

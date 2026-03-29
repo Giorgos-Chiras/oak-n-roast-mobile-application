@@ -9,8 +9,7 @@ import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
 
-//    private const val BASE_URL = "https://oak-n-roast-mobile-application-production.up.railway.app/"
-private const val BASE_URL = "http://10.0.2.2:8080"
+    private const val BASE_URL = "https://oak-n-roast-mobile-application-production.up.railway.app/"
 
     private val logging = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY

@@ -4,13 +4,15 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.oaknroast.frontend.ui.theme.DisabledContent
+import com.oaknroast.frontend.ui.theme.OakOrange
 
 @Composable
 fun SecondaryButton(
@@ -28,11 +30,11 @@ fun SecondaryButton(
         shape = RoundedCornerShape(16.dp),
         border = BorderStroke(
             width = 1.2.dp,
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f)
+            color = OakOrange
         ),
         colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.primary,
-            disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+            contentColor = OakOrange,
+            disabledContentColor = DisabledContent
         )
     ) {
         Text(
