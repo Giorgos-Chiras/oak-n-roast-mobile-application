@@ -46,7 +46,10 @@ fun MenuScreen(
     val filteredItems = viewModel.getFilteredItems()
     val categories = viewModel.getAvailableCategories()
     val cartCount = cartItems.sumOf { it.quantity }
-    val cartTotal = cartItems.sumOf { it.basePrice * it.quantity }
+    val cartTotal = cartItems.sumOf { item ->
+        val customizationTotal = item.selectedCustomizations.sumOf { it.price }
+        (item.basePrice + customizationTotal) * item.quantity
+    }
 
     // Animate cart button appearance
     val cartVisible = cartCount > 0

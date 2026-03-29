@@ -9,6 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.text.BodyText
+import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.screens.cashbackScreens.CashbackUiState
 import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
@@ -42,9 +43,8 @@ fun CashbackCard(
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(
+                        TitleText(
                             text = "€0.00",
-                            style = MaterialTheme.typography.displaySmall,
                             color = OakOrange.copy(alpha = 0.65f)
                         )
 
@@ -61,9 +61,8 @@ fun CashbackCard(
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(
+                        TitleText(
                             text = formatEuro(cashbackUiState.account.balance),
-                            style = MaterialTheme.typography.displaySmall,
                             color = OakOrange
                         )
 

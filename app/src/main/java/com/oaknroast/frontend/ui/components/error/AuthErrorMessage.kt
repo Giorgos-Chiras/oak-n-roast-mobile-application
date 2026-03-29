@@ -20,6 +20,12 @@ fun AuthErrorMessage(
     message: String,
     modifier: Modifier = Modifier
 ) {
+    val cleaned = message
+        .replace("\"message\"", "")
+        .replace("{", "")
+        .replace("}", "")
+        .replace(":", "")
+        .trim()
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -35,7 +41,7 @@ fun AuthErrorMessage(
             .padding(12.dp)
     ) {
         Text(
-            text = message,
+            text = cleaned,
             color = ErrorText,
             style = MaterialTheme.typography.bodyMedium
         )
