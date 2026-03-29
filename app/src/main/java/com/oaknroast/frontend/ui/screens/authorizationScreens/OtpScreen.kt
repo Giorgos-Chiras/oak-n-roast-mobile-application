@@ -1,5 +1,6 @@
 package com.oaknroast.frontend.ui.screens.authorizationScreens
 
+import OakHeader
 import android.app.Activity
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
@@ -83,6 +84,7 @@ fun OtpScreen(
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
         ) {
+            OakHeader()
             Spacer(modifier = Modifier.height(24.dp))
 
             TitleText(text = "Enter OTP")

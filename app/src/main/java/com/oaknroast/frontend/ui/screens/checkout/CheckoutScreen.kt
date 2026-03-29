@@ -1,36 +1,47 @@
 package com.oaknroast.frontend.ui.screens.checkout
 
+import OakHeader
 import OrderDTO
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.BorderStroke
-import com.oaknroast.frontend.ui.components.checkout.CheckoutCartItemCard
-import com.oaknroast.frontend.ui.components.checkout.PickupTimeSelector
-import com.oaknroast.frontend.ui.components.text.SubtitleText
-import com.oaknroast.frontend.ui.components.text.TitleText
-
+import androidx.compose.animation.*
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
+import com.oaknroast.frontend.ui.components.checkout.CheckoutCartItemCard
 import com.oaknroast.frontend.ui.components.checkout.CheckoutSummaryCard
-import com.oaknroast.frontend.ui.components.text.BodyText
+import com.oaknroast.frontend.ui.components.checkout.PickupTimeSelector
+import com.oaknroast.frontend.ui.components.error.InlineErrorBanner
+import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.theme.Background
+import com.oaknroast.frontend.ui.theme.OakOrange
+import com.oaknroast.frontend.ui.theme.SurfaceWhite
+import com.oaknroast.frontend.ui.theme.TextSecondary
 import com.oaknroast.frontend.utils.formatPickupTime
+
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun CheckoutScreen(
     checkoutViewModel: CheckoutViewModel,
     cartViewModel: CartViewModel,
+    hasActiveOrder: Boolean,
     onBackClick: () -> Unit,
     onOrderPlaced: (OrderDTO) -> Unit
 ) {
@@ -38,197 +49,193 @@ fun CheckoutScreen(
     val uiState by checkoutViewModel.uiState.collectAsState()
 
     val pickupOptions = remember {
-        listOf(
-            "ASAP",
-            "In 15 min",
-            "In 30 min",
-            "In 45 min",
-            "In 1 hour"
-        )
+        listOf("ASAP", "In 15 min", "In 30 min", "In 45 min", "In 1 hour")
     }
+    val subtotal = cartItems.sumOf { item ->
+        val customizationTotal = item.selectedCustomizations.sumOf { it.price }
+        (item.basePrice + customizationTotal) * item.quantity
+    }
+    val itemCount = cartItems.sumOf { it.quantity }
+
+    Box(modifier = Modifier.fillMaxSize().background(Background)) {
+        Column(modifier = Modifier.fillMaxSize()) {
+
+            OakHeader(onBackClick = onBackClick)
 
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp)
-    ) {
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TitleText(
-                text = "Checkout",
-                modifier = Modifier.weight(1f)
-            )
-
-            Surface(
-                onClick = onBackClick,
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
-                border = BorderStroke(
-                    1.dp,
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
-                ),
-                tonalElevation = 2.dp
+            AnimatedVisibility(
+                visible = uiState.error != null,
+                enter = slideInVertically() + fadeIn(),
+                exit = slideOutVertically() + fadeOut()
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.ArrowBack,
-                        contentDescription = "Back",
-                        tint = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.size(18.dp)
-                    )
+                InlineErrorBanner(
+                    message = uiState.error ?: "Something went wrong",
+                    onDismiss = { checkoutViewModel.clearError() },
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                )
+            }
 
-                    Spacer(modifier = Modifier.width(6.dp))
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(
+                    start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp
+                ),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
 
-                    SubtitleText(
-                        text = "Back",
-                        color = MaterialTheme.colorScheme.onBackground
+                item {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    PickupTimeSelector(
+                        options = pickupOptions,
+                        selectedTime = uiState.selectedPickupTime,
+                        onTimeSelected = checkoutViewModel::selectPickupTime
                     )
                 }
-            }
-        }
 
-        Spacer(modifier = Modifier.height(12.dp))
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TitleText(text = "Your Order")
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = OakOrange.copy(alpha = 0.12f)
+                        ) {
+                            SubtitleText(
+                                text = "$itemCount item${if (itemCount != 1) "s" else ""}",
+                                color = OakOrange,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
 
-        if (uiState.error != null) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.15f)
-                )
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    SubtitleText(
-                        text = uiState.error ?: "Something went wrong",
-                        color = MaterialTheme.colorScheme.onBackground
+                itemsIndexed(cartItems) { index, item ->
+                    val alpha by animateFloatAsState(
+                        targetValue = 1f,
+                        animationSpec = tween(250, delayMillis = index * 50),
+                        label = "itemAlpha"
                     )
-
-                    TextButton(onClick = { checkoutViewModel.clearError() }) {
-                        SubtitleText(
-                            text = "Dismiss",
-                            color = MaterialTheme.colorScheme.primary
+                    Box(modifier = Modifier.alpha(alpha)) {
+                        CheckoutCartItemCard(
+                            item = item,
+                            onRemoveClick = { cartViewModel.removeCartItem(item) },
+                            onQuantityChange = { newQty -> cartViewModel.updateQuantity(item, newQty) }
                         )
                     }
                 }
+
+                item {
+                    CheckoutSummaryCard(cartItems = cartItems)
+                }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-        }
-
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-            contentPadding = PaddingValues(bottom = 20.dp)
-        ) {
-            item {
-                PickupTimeSelector(
-                    options = pickupOptions,
-                    selectedTime = uiState.selectedPickupTime,
-                    onTimeSelected = checkoutViewModel::selectPickupTime
-                )
-            }
-
-            item {
-                TitleText(text = "Your Items")
-            }
-
-            items(cartItems) { item ->
-                CheckoutCartItemCard(
-                    item = item,
-                    onRemoveClick = { cartViewModel.removeCartItem(item) }
-                )
-            }
-
-            item {
-                CheckoutSummaryCard(cartItems = cartItems)
-            }
-        }
-
-        Button(
-            onClick = {
-                checkoutViewModel.placeOrder(
-                    cartItems = cartItems,
-                    onSuccess = { order ->
-                        onOrderPlaced(order)
+            Surface(
+                color = Background,
+                shadowElevation = 12.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TitleText(text = "Total")
+                        TitleText(
+                            text = "€${"%.2f".format(subtotal)}",
+                            color = OakOrange
+                        )
                     }
-                )
-            },
-            enabled = cartItems.isNotEmpty() && !uiState.isPlacingOrder,
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(bottom = 12.dp)
-        ) {
-            if (uiState.isPlacingOrder) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-            } else {
-                SubtitleText(
-                    text = "Place Order",
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
+                    if (hasActiveOrder) {
+                        InlineErrorBanner(
+                            message = "You already have an active order. Please wait for it to complete or cancel it before placing a new one.",
+                            onDismiss = {}
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                    PrimaryButton(
+                        text = "Place Order",
+                        onClick = {
+                            checkoutViewModel.placeOrder(
+                                cartItems = cartItems,
+                                hasActiveOrder = hasActiveOrder,
+                                onSuccess = { order -> onOrderPlaced(order) }
+                            )
+                        },
+                        enabled = cartItems.isNotEmpty() && !uiState.isPlacingOrder && !hasActiveOrder,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
     }
+
     if (uiState.showConfirmationDialog) {
         AlertDialog(
             onDismissRequest = { },
+            containerColor = SurfaceWhite,
+            shape = RoundedCornerShape(28.dp),
+            title = {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+
+                    TitleText(text = "Order Confirmed!")
+                }
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SubtitleText(
+                        text = "Your order has been placed successfully.",
+                        color = TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = Background,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(14.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            TitleText(
+                                text = formatPickupTime(uiState.confirmedPickupTime) ?: "—",
+                                color = OakOrange
+                            )
+                        }
+                    }
+                }
+            },
             confirmButton = {
-                Button(
+                PrimaryButton(
+                    text = "Done",
                     onClick = {
-                        val placedOrder = uiState.placedOrder ?: return@Button
+                        val placedOrder = uiState.placedOrder ?: return@PrimaryButton
                         cartViewModel.clearCart()
                         checkoutViewModel.dismissConfirmation()
                         onOrderPlaced(placedOrder)
-                    }
-                ) {
-                    SubtitleText(
-                        text = "Done",
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                }
-            },
-            title = {
-                TitleText(text = "Order Confirmed")
-            },
-            text = {
-                Column {
-                    SubtitleText(
-                        text = "Your order has been placed successfully.",
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    SubtitleText(
-                        text = "Pickup time:",
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-
-                    BodyText(
-                        text = formatPickupTime( uiState.confirmedPickupTime) ?: "-",
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         )
     }
 }
+
+
+
+

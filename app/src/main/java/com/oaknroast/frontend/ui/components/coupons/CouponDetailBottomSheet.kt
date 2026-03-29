@@ -241,7 +241,7 @@ fun CouponDetailsBottomSheet(
                             Spacer(modifier = Modifier.height(10.dp))
                             DetailRow(
                                 label = "Redeemed At",
-                                value = formatCouponDateTime(userCoupon.redeemedAt)
+                                value = formatDateTime(userCoupon.redeemedAt)
                             )
                         }
                     }

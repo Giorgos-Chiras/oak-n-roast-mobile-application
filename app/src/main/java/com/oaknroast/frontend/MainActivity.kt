@@ -43,7 +43,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun OakNRoastApp() {
@@ -85,7 +84,7 @@ fun OakNRoastApp() {
     }
 
     val activeOrderViewModel = remember {
-        ActiveOrderViewModel(orderRepository)
+        ActiveOrderViewModel(orderRepository, sessionManager)
     }
 
     val menuViewModel = remember {
@@ -117,8 +116,10 @@ fun OakNRoastApp() {
         var pendingPhoneNumber by remember { mutableStateOf("") }
         var selectedOrder by remember { mutableStateOf<OrderDTO?>(null) }
 
+        // Trigger load + navigate on successful auth
         LaunchedEffect(authState) {
             if (authState is AuthUiState.Success) {
+                activeOrderViewModel.loadActiveOrder()
                 currentScreen = AppScreen.Main
             }
         }
@@ -129,6 +130,7 @@ fun OakNRoastApp() {
                     onSplashFinished = {
                         authViewModel.validateSavedSession(
                             onValid = {
+                                activeOrderViewModel.loadActiveOrder()
                                 currentScreen = AppScreen.Main
                             },
                             onInvalid = {
@@ -234,7 +236,7 @@ fun OakNRoastApp() {
                             currentScreen = AppScreen.OrderDetails
                         },
                         onCashbackClick = {
-                            cashbackViewModel.loadCashbackData(userId)
+                            cashbackViewModel.loadCashback(userId)
                             currentScreen = AppScreen.Cashback
                         },
                         onCouponsClick = {
@@ -303,8 +305,5 @@ fun OakNRoastApp() {
                 }
             }
         }
-
-
     }
 }
-
