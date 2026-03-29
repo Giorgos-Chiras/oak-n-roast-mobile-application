@@ -11,6 +11,7 @@ import com.oaknroast.backend.menu.service.MenuItemService
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
 import java.net.URI
@@ -77,6 +78,7 @@ class MenuItemController(private val menuItemService: MenuItemService) {
      * or 404 not found if item doesn't exist
      */
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/menu-items/{id}")
     fun getMenuItem(@PathVariable id: Long): ResponseEntity<MenuItemDTO> {
         return ResponseEntity.ok(menuItemService.getMenuItemById(id))
@@ -88,6 +90,7 @@ class MenuItemController(private val menuItemService: MenuItemService) {
      *  Or all items if category isn't specified
 
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/admin/menu-items")
     fun getAllMenuItemsByCategory(
         @RequestParam(required = false) category: String?
@@ -104,6 +107,7 @@ class MenuItemController(private val menuItemService: MenuItemService) {
     /**
      * Returns a list of all active menu items, filtered by category
      */
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/menu-items/active")
     fun getAllActiveMenuItems(
         @RequestParam(required = false) category: String?
@@ -123,6 +127,7 @@ class MenuItemController(private val menuItemService: MenuItemService) {
      * Creates an items by taking a Menu Item Create DTO body with an image
      * If no image is provided use default image
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/admin/menu-items", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun createMenuItem(
         @RequestPart("menuItem") dto: MenuItemCreateDTO,
@@ -140,6 +145,7 @@ class MenuItemController(private val menuItemService: MenuItemService) {
      * Updated item of provided ID based on the Menu Item Update DTO Body
      * If a value in the DTO is null, it is skipped and not updated
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/admin/menu-items/{id}")
     fun updateMenuItem(
         @PathVariable id: Long,
@@ -153,6 +159,7 @@ class MenuItemController(private val menuItemService: MenuItemService) {
      * ADMIN
      * Deletes a menu item if it is not referenced, otherwise mark as inactive
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/admin/menu-items/{id}")
     fun deleteMenuItem(@PathVariable id: Long): ResponseEntity<Void> {
         menuItemService.deleteMenuItem(id)
@@ -163,6 +170,7 @@ class MenuItemController(private val menuItemService: MenuItemService) {
      * ADMIN
      * Add customization type to a menu item
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/admin/menu-items/{id}/customization/add/{customizationType}")
     fun addCustomizationItem(
         @PathVariable id: Long,
@@ -179,6 +187,7 @@ class MenuItemController(private val menuItemService: MenuItemService) {
      * ADMIN
      * Remove customization type from a menu item
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/admin/menu-items/{id}/customization/remove/{customizationType}")
     fun removeCustomizationItem(
         @PathVariable id: Long,
@@ -194,6 +203,7 @@ class MenuItemController(private val menuItemService: MenuItemService) {
      * ADMIN
      * Changes the active status of an item from active to inactive or vice versa
      */
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/admin/menu-items/{id}/active")
     fun toggleActiveStatus(@PathVariable id: Long): ResponseEntity<MenuItemDTO> {
         val updatedItem = menuItemService.changeActiveStatus(id)
@@ -231,8 +241,6 @@ class MenuItemExceptionHandler {
             .body(ex.message ?: "Inactive Item")
     }
 }
-
-
 
 
 

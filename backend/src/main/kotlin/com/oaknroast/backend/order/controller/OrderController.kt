@@ -4,16 +4,11 @@ import OrderDTO
 import com.oaknroast.backend.order.DTO.OrderCreateDTO
 import com.oaknroast.backend.order.DTO.OrderItemCreateDTO
 import com.oaknroast.backend.order.DTO.OrderItemDTO
-import com.oaknroast.backend.order.exception.InvalidOrderDataException
-import com.oaknroast.backend.order.exception.InvalidOrderItemDataException
-import com.oaknroast.backend.order.exception.InvalidPickupTimeException
-import com.oaknroast.backend.order.exception.InvalidStatusException
-import com.oaknroast.backend.order.exception.OrderItemNotFoundException
-import com.oaknroast.backend.order.exception.OrderNotFoundException
-import com.oaknroast.backend.order.mapper.OrderMapper
+import com.oaknroast.backend.order.exception.*
 import com.oaknroast.backend.order.service.OrderService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder
 
@@ -68,12 +63,12 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder
  * - Optional query parameters allow flexible filtering of results.
  *
  */
-
 @RestController
 class OrderController(
     private val service: OrderService,
 ) {
 
+    @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER', 'ADMIN')")
     @GetMapping("/orders/{id}")
     fun getOrder(@PathVariable id: Long): ResponseEntity<OrderDTO> {
 
@@ -81,6 +76,7 @@ class OrderController(
         return ResponseEntity.ok(orderDto)
     }
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'CASHIER', 'ADMIN')")
     @GetMapping("/orders")
     fun getOrders(
         @RequestParam(required = false) userId: Long?
@@ -94,6 +90,7 @@ class OrderController(
     }
 
 
+    @PreAuthorize("hasRole('CUSTOMER')")
     @PostMapping("/orders")
     fun createOrder(@RequestBody orderDTO: OrderCreateDTO): ResponseEntity<OrderDTO> {
         val savedOrder: OrderDTO = service.createOrder(orderDTO)
@@ -107,6 +104,7 @@ class OrderController(
         return ResponseEntity.created(uri).body(savedOrder)
     }
 
+    @PreAuthorize("hasAnyRole('CASHIER', 'ADMIN')")
     @PutMapping("/orders/{id}/{orderStatus}")
     fun updateOrderStatus(@PathVariable id:Long, @PathVariable orderStatus: String): ResponseEntity<OrderDTO?> {
         val updatedOrder = service.changeOrderStatus(id, orderStatus)
@@ -116,11 +114,13 @@ class OrderController(
 
 //ORDER ITEM CONTROLLER FUNCTIONS
 
+    @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER', 'ADMIN')")
     @GetMapping("/orders/items/{id}")
     fun getOrderItem(@PathVariable id: Long): ResponseEntity<OrderItemDTO> {
         return ResponseEntity.ok(service.getOrderItemById(id))
     }
 
+    @PreAuthorize("hasAnyRole('CASHIER', 'ADMIN')")
     @GetMapping("/orders/items")
     fun getAllOrderItems(
         @RequestParam(required = false) orderID: Long?
@@ -133,6 +133,7 @@ class OrderController(
         }
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/admin/orders/items")
     fun createOrderItem(
         @RequestBody orderItemCreateDTO: OrderItemCreateDTO
@@ -148,7 +149,6 @@ class OrderController(
         return ResponseEntity.created(uri).body(savedItem)
     }
 
-    //EXCEPTIONS
     @ControllerAdvice
     class TaskExceptionHandler {
 

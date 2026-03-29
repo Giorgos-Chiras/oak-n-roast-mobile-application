@@ -10,6 +10,7 @@ import com.oaknroast.backend.customization.exception.InvalidCustomizationTypeExc
 import com.oaknroast.backend.customization.service.CustomizationService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 import java.net.URI
 
@@ -60,11 +61,13 @@ class CustomizationController(
     private val service: CustomizationService
 ) {
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/customizations/{id}")
     fun getCustomizationById(@PathVariable id: Long): ResponseEntity<CustomizationDTO> {
         return ResponseEntity.ok(service.getCustomizationById(id))
     }
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/customizations")
     fun getActiveCustomizations(
         @RequestParam(required = false) type: String?
@@ -77,6 +80,7 @@ class CustomizationController(
         }
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("admin/customizations")
     fun getCustomizations(
         @RequestParam(required = false) type: String?
@@ -89,7 +93,7 @@ class CustomizationController(
         }
     }
 
-
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/admin/customizations")
     fun createCustomization(@RequestBody dto: CustomizationCreateDTO):
             ResponseEntity<CustomizationDTO> {
@@ -98,12 +102,12 @@ class CustomizationController(
 
         val uri = URI.create("/customizations/${createdCustomization.id}")
 
-
         return ResponseEntity
             .created(uri)
             .body(createdCustomization)
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/admin/customizations/{id}")
     fun updateCustomization(
         @PathVariable id: Long,
@@ -115,6 +119,7 @@ class CustomizationController(
 
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/admin/customizations/{id}/active")
     fun updateCustomizationActiveStatus(
         @PathVariable id: Long,
@@ -124,36 +129,38 @@ class CustomizationController(
         return ResponseEntity.ok(updatedItem)
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/admin/customizations/{id}")
     fun deleteMenuItem(@PathVariable id: Long): ResponseEntity<Void> {
         service.deleteCustomization(id)
         return ResponseEntity.noContent().build()
     }
-    @ControllerAdvice
-    class TaskExceptionHandler {
+}
 
-        @ExceptionHandler(CustomizationNotFoundException::class)
-        fun handleCustomizationNotFound(ex: CustomizationNotFoundException): ResponseEntity<String> {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ex.message ?: "Customization not found")
-        }
+@RestControllerAdvice
+class CustomizationExceptionHandler {
 
-        @ExceptionHandler(InvalidCustomizationDataException::class)
-        fun handleInvalidCustomization(ex: InvalidCustomizationDataException): ResponseEntity<String> {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ex.message ?: "Invalid customization data")
-        }
+    @ExceptionHandler(CustomizationNotFoundException::class)
+    fun handleCustomizationNotFound(ex: CustomizationNotFoundException): ResponseEntity<String> {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(ex.message ?: "Customization not found")
+    }
 
-        @ExceptionHandler(InvalidCustomizationTypeException::class)
-        fun handleInvalidCustomizationType(ex: InvalidCustomizationTypeException): ResponseEntity<String> {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ex.message ?: "Invalid customization type")
-        }
+    @ExceptionHandler(InvalidCustomizationDataException::class)
+    fun handleInvalidCustomization(ex: InvalidCustomizationDataException): ResponseEntity<String> {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(ex.message ?: "Invalid customization data")
+    }
 
-        @ExceptionHandler(InactiveCustomizationException::class)
-        fun handleInactiveCustomziationException(ex: InactiveCustomizationException): ResponseEntity<String> {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ex.message ?: "Invalid customization type")
-        }
+    @ExceptionHandler(InvalidCustomizationTypeException::class)
+    fun handleInvalidCustomizationType(ex: InvalidCustomizationTypeException): ResponseEntity<String> {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(ex.message ?: "Invalid customization type")
+    }
+
+    @ExceptionHandler(InactiveCustomizationException::class)
+    fun handleInactiveCustomizationException(ex: InactiveCustomizationException): ResponseEntity<String> {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(ex.message ?: "Inactive customization")
     }
 }

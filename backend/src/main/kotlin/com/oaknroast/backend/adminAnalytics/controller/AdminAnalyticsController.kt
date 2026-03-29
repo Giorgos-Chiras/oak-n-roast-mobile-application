@@ -10,9 +10,9 @@ import com.oaknroast.backend.order.exception.OrderNotFoundException
 import com.oaknroast.backend.order.mapper.OrderMapper
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 import java.math.BigDecimal
-
 
 @RestController
 class AdminAnalyticsController(
@@ -20,32 +20,16 @@ class AdminAnalyticsController(
     private val mapper: OrderMapper,
 ) {
 
-
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/adminAnalytics/all")
     fun generateAnalytics(): ResponseEntity<AllAnalyticsDTO> {
-        /* Function for all analytics:
-            (1): totalSpending
-            (2): totalCashbackRedeem
-            (3): mostOrderedItem
-            (4): itemOrderPopularity
-            (5): eachCouponUsages
-            (6): mostCommonOrder
-        */
-
-        // Get stats for (1)
         val totSpending = service.getTotalSpending()
-        // Get stats for (2)
         val totCashbackRedeem: BigDecimal = service.getAllSpentCashback()
-        // Get stats for (3)
         val moi = service.getOverallMostOrderedItem()
-        // Get stats for (4)
         val itemOrderPop = service.getOrderItemCountInAllOrders()
-        // Get stats for (5)
         val couponUsageStats = service.getOverallCouponUsage()
-        // Get stats for (6)
         val mco = service.getOverallMostCommonOrder()
 
-        // Make into DTO
         val AllAnalDTO = AllAnalyticsDTO(
             totSpending,
             totCashbackRedeem,
@@ -55,30 +39,17 @@ class AdminAnalyticsController(
             mco
         )
 
-
         return ResponseEntity.ok(AllAnalDTO)
     }
 
-
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/adminAnalytics/{userID}")
     fun generateUserAnalytics(@PathVariable("userID") userID: String): ResponseEntity<UserAnalyticsDTO> {
-        /* Function for user-specific analytics
-            (1): totalSpending
-            (2): RedeemedCashbackTotal
-            (3): mostOrderedItem
-            (4): individualCouponSavings
-        */
-        // Check if user exists
-        // Get stats for (1)
         val totSpending = service.getUserSpending(userID.toLong())
-        // Get stats for (2)
         val cashbackRedeemed = service.getUserRedeemTotal(userID.toLong())
-        // Get stats for (3)
         val moi = service.getUserMostOrderedItem(userID.toLong())
-        // Get stats for (4)
         val individualCouponSavings = service.getUserCouponUsage(userID.toLong())
 
-        // Make into DTO
         val userAnalDTO = UserAnalyticsDTO(
             totSpending,
             cashbackRedeemed,
@@ -88,7 +59,6 @@ class AdminAnalyticsController(
         return ResponseEntity.ok(userAnalDTO)
     }
 
-    //EXCEPTIONS
     @ControllerAdvice
     class TaskExceptionHandler {
 
