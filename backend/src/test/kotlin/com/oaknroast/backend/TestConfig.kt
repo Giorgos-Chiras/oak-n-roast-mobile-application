@@ -4,8 +4,10 @@ import com.oaknroast.backend.user.repository.UserRepository
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import org.junit.jupiter.api.Order
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Primary
 import org.springframework.context.annotation.Profile
 import org.springframework.http.HttpHeaders
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
@@ -15,9 +17,9 @@ import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.web.SecurityFilterChain
+import org.springframework.security.web.access.intercept.AuthorizationFilter
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 import org.springframework.web.filter.OncePerRequestFilter
-
 @TestConfiguration
 @Profile("test")
 @EnableMethodSecurity
@@ -70,11 +72,14 @@ class TestSecurityConfig(
     }
 
     @Bean
+    @Primary
+    @Order(0)
     fun testSecurityFilterChain(
         http: HttpSecurity,
         testFilter: OncePerRequestFilter
     ): SecurityFilterChain {
         http
+            .securityMatcher("/**")
             .csrf { it.disable() }
             .formLogin { it.disable() }
             .httpBasic { it.disable() }
@@ -83,7 +88,7 @@ class TestSecurityConfig(
             .authorizeHttpRequests { auth ->
                 auth.anyRequest().authenticated()
             }
-            .addFilterBefore(testFilter, UsernamePasswordAuthenticationFilter::class.java)
+            .addFilterBefore(testFilter, AuthorizationFilter::class.java)
 
         return http.build()
     }

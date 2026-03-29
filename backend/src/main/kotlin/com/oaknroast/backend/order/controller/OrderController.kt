@@ -1,16 +1,10 @@
 package com.oaknroast.backend.order.controller
 
-import OrderDTO
-import com.oaknroast.backend.order.DTO.OrderCreateDTO
-import com.oaknroast.backend.order.DTO.OrderItemCreateDTO
-import com.oaknroast.backend.order.DTO.OrderItemDTO
 import com.oaknroast.backend.order.exception.*
-import com.oaknroast.backend.order.service.OrderService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.security.access.prepost.PreAuthorize
-import org.springframework.web.bind.annotation.*
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder
+import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.RestControllerAdvice
 
 
 /**
@@ -63,129 +57,43 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder
  * - Optional query parameters allow flexible filtering of results.
  *
  */
-@RestController
-class OrderController(
-    private val service: OrderService,
-) {
 
-    @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER', 'ADMIN')")
-    @GetMapping("/orders/{id}")
-    fun getOrder(@PathVariable id: Long): ResponseEntity<OrderDTO> {
+@RestControllerAdvice
+class OrderExceptionHandler {
 
-        val orderDto = service.getOrderById(id)
-        return ResponseEntity.ok(orderDto)
+    @ExceptionHandler(OrderNotFoundException::class)
+    fun handleOrderNotFound(ex: OrderNotFoundException): ResponseEntity<String> {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(ex.message ?: "Order not found")
     }
 
-    @PreAuthorize("hasAnyRole('CUSTOMER', 'CASHIER', 'ADMIN')")
-    @GetMapping("/orders")
-    fun getOrders(
-        @RequestParam(required = false) userId: Long?
-    ): ResponseEntity<List<OrderDTO>> {
-        val orders = if (userId != null) {
-            service.getOrdersByUserId(userId)
-        } else {
-            service.getAllOrders()
-        }
-        return ResponseEntity.ok(orders)
+    @ExceptionHandler(InvalidOrderDataException::class)
+    fun handleInvalidOrderDataException(ex: InvalidOrderDataException): ResponseEntity<String> {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(ex.message ?: "Invalid order data")
     }
 
-
-    @PreAuthorize("hasRole('CUSTOMER')")
-    @PostMapping("/orders")
-    fun createOrder(@RequestBody orderDTO: OrderCreateDTO): ResponseEntity<OrderDTO> {
-        val savedOrder: OrderDTO = service.createOrder(orderDTO)
-
-        val uri = ServletUriComponentsBuilder
-            .fromCurrentRequest()
-            .path("/{id}")
-            .buildAndExpand(savedOrder.id)
-            .toUri()
-
-        return ResponseEntity.created(uri).body(savedOrder)
+    @ExceptionHandler(OrderItemNotFoundException::class)
+    fun handleOrderItemNotFound(ex: OrderItemNotFoundException): ResponseEntity<String> {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(ex.message ?: "Order item not found")
     }
 
-    @PreAuthorize("hasAnyRole('CASHIER', 'ADMIN')")
-    @PutMapping("/orders/{id}/{orderStatus}")
-    fun updateOrderStatus(@PathVariable id:Long, @PathVariable orderStatus: String): ResponseEntity<OrderDTO?> {
-        val updatedOrder = service.changeOrderStatus(id, orderStatus)
-        return  ResponseEntity.ok(updatedOrder)
+    @ExceptionHandler(InvalidOrderItemDataException::class)
+    fun handleInvalidOrderItemDataException(ex: InvalidOrderItemDataException): ResponseEntity<String> {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(ex.message ?: "Invalid order item data")
     }
 
-
-//ORDER ITEM CONTROLLER FUNCTIONS
-
-    @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER', 'ADMIN')")
-    @GetMapping("/orders/items/{id}")
-    fun getOrderItem(@PathVariable id: Long): ResponseEntity<OrderItemDTO> {
-        return ResponseEntity.ok(service.getOrderItemById(id))
+    @ExceptionHandler(InvalidStatusException::class)
+    fun handleInvalidStatusException(ex: InvalidStatusException): ResponseEntity<String> {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(ex.message ?: "Invalid Status")
     }
 
-    @PreAuthorize("hasAnyRole('CASHIER', 'ADMIN')")
-    @GetMapping("/orders/items")
-    fun getAllOrderItems(
-        @RequestParam(required = false) orderID: Long?
-    ): ResponseEntity<List<OrderItemDTO>> {
-
-        return if (orderID != null) {
-            ResponseEntity.ok(service.getOrderItemsByOrderId(orderID))
-        } else {
-            ResponseEntity.ok(service.getAllOrderItems())
-        }
-    }
-
-    @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/admin/orders/items")
-    fun createOrderItem(
-        @RequestBody orderItemCreateDTO: OrderItemCreateDTO
-    ): ResponseEntity<OrderItemDTO> {
-        val savedItem: OrderItemDTO = service.createOrderItem(orderItemCreateDTO)
-
-        val uri = ServletUriComponentsBuilder
-            .fromCurrentRequest()
-            .path("/{id}")
-            .buildAndExpand(savedItem.id)
-            .toUri()
-
-        return ResponseEntity.created(uri).body(savedItem)
-    }
-
-    @ControllerAdvice
-    class TaskExceptionHandler {
-
-        @ExceptionHandler(OrderNotFoundException::class)
-        fun handleOrderNotFound(ex: OrderNotFoundException): ResponseEntity<String> {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ex.message ?: "Order not found")
-        }
-
-        @ExceptionHandler(InvalidOrderDataException::class)
-        fun handleInvalidOrderDataException(ex: InvalidOrderDataException): ResponseEntity<String> {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ex.message ?: "Invalid order data")
-        }
-
-        @ExceptionHandler(OrderItemNotFoundException::class)
-        fun handleOrderItemNotFound(ex: OrderItemNotFoundException): ResponseEntity<String> {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ex.message ?: "Order item not found")
-        }
-
-        @ExceptionHandler(InvalidOrderItemDataException::class)
-        fun handleInvalidOrderItemDataException(ex: InvalidOrderItemDataException): ResponseEntity<String> {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ex.message ?: "Invalid order item data")
-        }
-
-        @ExceptionHandler(InvalidStatusException::class)
-        fun handleInvalidStatusException(ex: InvalidStatusException): ResponseEntity<String> {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ex.message ?: "Invalid Status")
-        }
-
-        @ExceptionHandler(InvalidPickupTimeException::class)
-        fun handleInvalidPickupTimeException(ex: InvalidPickupTimeException): ResponseEntity<String> {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ex.message)
-        }
+    @ExceptionHandler(InvalidPickupTimeException::class)
+    fun handleInvalidPickupTimeException(ex: InvalidPickupTimeException): ResponseEntity<String> {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(ex.message)
     }
 }
