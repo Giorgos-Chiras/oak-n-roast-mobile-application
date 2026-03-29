@@ -5,6 +5,8 @@ import com.oaknroast.backend.adminAnalytics.DTO.OrderItemCount
 import com.oaknroast.backend.adminAnalytics.DTO.OrderedItemSanitized
 import com.oaknroast.backend.adminAnalytics.mapper.AllAnalyticsMapper
 import com.oaknroast.backend.adminAnalytics.mapper.UserAnalyticsMapper
+import com.oaknroast.backend.cashback.enums.CashbackTransactionType
+import com.oaknroast.backend.cashback.repository.CashbackTransactionRepository
 import com.oaknroast.backend.coupons.model.Coupon
 import com.oaknroast.backend.coupons.model.CouponTransaction
 import com.oaknroast.backend.coupons.repository.CouponRepository

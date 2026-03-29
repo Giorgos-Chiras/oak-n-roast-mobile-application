@@ -17,7 +17,7 @@ import java.math.BigDecimal
 @RestController
 class AdminAnalyticsController(
     private val service: AdminAnalyticsService,
-    private val mapper: OrderMapper
+    private val mapper: OrderMapper,
 ) {
 
 
@@ -69,7 +69,6 @@ class AdminAnalyticsController(
             (4): individualCouponSavings
         */
         // Check if user exists
-        // TODO: Add the user check (when it gets committed)
         // Get stats for (1)
         val totSpending = service.getUserSpending(userID.toLong())
         // Get stats for (2)
