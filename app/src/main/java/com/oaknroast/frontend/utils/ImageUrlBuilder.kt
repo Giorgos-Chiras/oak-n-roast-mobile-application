@@ -1,8 +1,7 @@
 package com.oaknroast.frontend.utils
 
 
-private const val IMAGE_BASE_URL = "http://192.168.10.44:8080"
-//private const val IMAGE_BASE_URL = "https://oak-n-roast-mobile-application-production.up.railway.app/"
+private const val IMAGE_BASE_URL = "https://oak-n-roast-mobile-application-production.up.railway.app/"
 
 fun buildImageUrl(path: String?): String? {
     if (path.isNullOrBlank()) return null
