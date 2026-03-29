@@ -51,7 +51,10 @@ fun CheckoutScreen(
     val pickupOptions = remember {
         listOf("ASAP", "In 15 min", "In 30 min", "In 45 min", "In 1 hour")
     }
-    val subtotal = cartItems.sumOf { it.basePrice * it.quantity }
+    val subtotal = cartItems.sumOf { item ->
+        val customizationTotal = item.selectedCustomizations.sumOf { it.price }
+        (item.basePrice + customizationTotal) * item.quantity
+    }
     val itemCount = cartItems.sumOf { it.quantity }
 
     Box(modifier = Modifier.fillMaxSize().background(Background)) {

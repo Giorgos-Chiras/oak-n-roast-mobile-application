@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.model.CashbackDTOs.response.CashbackTransactionResponse
 import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.utils.formatDateTime
 
 @Composable
 fun CashbackTransactionItem(
@@ -70,12 +71,9 @@ fun CashbackTransactionItem(
             Spacer(modifier = Modifier.height(10.dp))
 
             BodyText(
-                text = "Date: ${formatTransactionDate(transaction.createdAt)}",
+                text = "Date: ${formatDateTime(transaction.createdAt)}",
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
-}
-fun formatTransactionDate(raw: String): String {
-    return raw.replace("T", " ").substringBefore(".")
 }

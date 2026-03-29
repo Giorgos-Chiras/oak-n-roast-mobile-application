@@ -30,7 +30,7 @@ fun formatPickupTime(raw: String?): String {
 }
 
 
-fun formatCouponDateTime(dateTimeString: String): String {
+fun formatDateTime(dateTimeString: String): String {
     return try {
         val parsed = LocalDateTime.parse(dateTimeString)
 

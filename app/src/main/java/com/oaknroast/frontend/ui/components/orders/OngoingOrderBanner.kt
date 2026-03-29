@@ -106,9 +106,8 @@ fun OngoingOrderBanner(
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                Text(
+                TitleText(
                     text = formattedPickupTime,
-                    style = MaterialTheme.typography.headlineSmall,
                     color = OakOrange
                 )
             }

@@ -22,6 +22,14 @@ fun InlineErrorBanner(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+
+    val cleaned = message
+        .replace("\"message\"", "")
+        .replace("{", "")
+        .replace("}", "")
+        .replace(":", "")
+        .trim()
+
     Surface(
         color = MaterialTheme.colorScheme.error.copy(alpha = 0.1f),
         shape = RoundedCornerShape(14.dp),
@@ -47,7 +55,7 @@ fun InlineErrorBanner(
                     modifier = Modifier.size(16.dp)
                 )
                 SubtitleText(
-                    text = message,
+                    text = cleaned,
                     color = MaterialTheme.colorScheme.error
                 )
             }

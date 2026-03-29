@@ -81,7 +81,7 @@ fun CheckoutCartItemCard(
 
                 if (item.note.isNotBlank()) {
                     Spacer(modifier = Modifier.height(4.dp))
-                    BodyText(text = "📝 ${item.note}", color = TextSecondary)
+                    BodyText(text = "Note: ${item.note}", color = TextSecondary)
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))

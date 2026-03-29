@@ -21,7 +21,7 @@ import com.oaknroast.frontend.model.CouponDTOs.DTO.UserCouponDTO
 import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.WhitePrimary
-import com.oaknroast.frontend.utils.formatCouponDateTime
+import com.oaknroast.frontend.utils.formatDateTime
 import com.oaknroast.frontend.utils.formatCouponExpiryDate
 
 @Composable
@@ -141,7 +141,7 @@ fun CouponListItem(
                 Spacer(modifier = Modifier.height(8.dp))
                 DetailRow(
                     label = "Redeemed",
-                    value = formatCouponDateTime(coupon.redeemedAt),
+                    value = formatDateTime(coupon.redeemedAt),
                     valueColor = textColor,
                     labelColor = secondaryTextColor
                 )
