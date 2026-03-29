@@ -1,5 +1,6 @@
 package com.oaknroast.frontend.ui.screens.couponScreens
 
+import OakHeader
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -38,6 +39,8 @@ fun CouponsScreen(
                 .fillMaxSize()
                 .padding(16.dp)
         ) {
+            OakHeader()
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically

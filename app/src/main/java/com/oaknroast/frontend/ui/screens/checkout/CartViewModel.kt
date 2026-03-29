@@ -38,10 +38,19 @@ class CartViewModel : ViewModel() {
         _cartItems.value = emptyList()
     }
 
-    fun getSubtotal(): Double {
-        return _cartItems.value.sumOf { item ->
-            val customizationTotal = item.selectedCustomizations.sumOf { it.price }
-            (item.basePrice + customizationTotal) * item.quantity
+
+    fun updateQuantity(item: CartItem, newQuantity: Int) {
+        if (newQuantity <= 0) {
+            removeCartItem(item)
+            return
+        }
+        _cartItems.update { current ->
+            current.map {
+                if (it.menuItemId == item.menuItemId &&
+                    it.selectedCustomizations == item.selectedCustomizations
+                ) it.copy(quantity = newQuantity)
+                else it
+            }
         }
     }
 }

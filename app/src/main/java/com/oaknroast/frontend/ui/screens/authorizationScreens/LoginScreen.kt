@@ -1,34 +1,20 @@
 package com.oaknroast.frontend.ui.screens.authorizationScreens
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.padding
-
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-
+import OakHeader
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.oaknroast.frontend.ui.components.dropdown.CountryCodeDropdown
+import com.oaknroast.frontend.ui.components.error.AuthErrorMessage
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
+import com.oaknroast.frontend.ui.components.dropdown.CountryCode
+import com.oaknroast.frontend.ui.components.dropdown.CountryCodeDropdown
+import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
-import com.oaknroast.frontend.ui.components.text.SubtitleText
-import com.oaknroast.frontend.ui.components.dropdown.CountryCode
-
-import com.oaknroast.frontend.ui.components.AuthErrorMessage
 
 
 @Composable
@@ -56,6 +42,7 @@ fun LoginScreen(
             .padding(horizontal = 24.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.Start
     ) {
+        OakHeader()
         Spacer(modifier = Modifier.height(24.dp))
 
         TitleText(text = "Welcome Back")

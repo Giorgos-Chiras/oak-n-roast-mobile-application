@@ -1,17 +1,17 @@
-package com.oaknroast.frontend.ui.components
+package com.oaknroast.frontend.ui.components.orders
 
 import OrderDTO
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Coffee
-import androidx.compose.material3.*
+import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,18 +21,13 @@ import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
-import com.oaknroast.frontend.utils.formatPickupTime
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun OngoingOrderBanner(
+fun OrderStatusCard(
     order: OrderDTO,
-    onViewOrderClick: () -> Unit,
-    onCancelOrderClick: () -> Unit,
-    isCancelling: Boolean = false,
+    formattedPickupTime: String,
     modifier: Modifier = Modifier
 ) {
-    val formattedPickupTime = formatPickupTime(order.pickupTime)
     val status = order.orderStatus.orEmpty()
 
     val statusColor = when (status.uppercase()) {
@@ -53,39 +48,46 @@ fun OngoingOrderBanner(
         else -> MaterialTheme.colorScheme.surfaceVariant
     }
 
-    val canCancel = status.uppercase() in setOf("PENDING", "PREPARING")
+    val accentBackground = when (status.uppercase()) {
+        "PENDING" -> Color(0xFFFFFAF3)
+        "PREPARING" -> MaterialTheme.colorScheme.primary.copy(alpha = 0.04f)
+        "READY" -> Color(0xFFF4FBF4)
+        "CANCELLED" -> Color(0xFFFFF7F7)
+        "COMPLETED" -> Color(0xFFF8F8F8)
+        else -> MaterialTheme.colorScheme.surface
+    }
 
     Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable { onViewOrderClick() },
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
+        color = accentBackground,
         tonalElevation = 0.dp,
         shadowElevation = 6.dp,
         border = BorderStroke(
             width = 1.dp,
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
         )
     ) {
         Column(
-            modifier = Modifier.padding(20.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp)
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+                    color = statusBackground
                 ) {
                     Box(
                         modifier = Modifier.padding(10.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Coffee,
+                            imageVector = Icons.Default.ReceiptLong,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = statusColor,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -97,12 +99,12 @@ fun OngoingOrderBanner(
                     modifier = Modifier.weight(1f)
                 ) {
                     TitleText(
-                        text = "Ongoing Order",
+                        text = "Current Order",
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
                     BodyText(
-                        text = "Tap to view full order details",
+                        text = "Live order progress",
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -125,12 +127,12 @@ fun OngoingOrderBanner(
                 }
             }
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
+                color = MaterialTheme.colorScheme.surface
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp)
@@ -146,43 +148,48 @@ fun OngoingOrderBanner(
                         text = formattedPickupTime,
                         color = MaterialTheme.colorScheme.primary
                     )
-                }
-            }
 
-            if (canCancel) {
-                Spacer(modifier = Modifier.height(16.dp))
+                    order.finalAmount?.let {
+                        Spacer(modifier = Modifier.height(14.dp))
 
-                Button(
-                    onClick = onCancelOrderClick,
-                    enabled = !isCancelling,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF8E2C1C),
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        disabledContainerColor = Color(0xFF8E2C1C).copy(alpha = 0.45f),
-                        disabledContentColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(
-                        defaultElevation = 0.dp,
-                        pressedElevation = 0.dp,
-                        disabledElevation = 0.dp
-                    )
-                ) {
-                    if (isCancelling) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.onPrimary
+                        HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
                         )
-                    } else {
-                        SubtitleText(
-                            text = "Cancel Order",
-                            color = MaterialTheme.colorScheme.onPrimary
-                        )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            BodyText(
+                                text = "Total",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+
+                            Spacer(modifier = Modifier.weight(1f))
+
+                            SubtitleText(
+                                text = "€${"%.2f".format(it)}",
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            BodyText(
+                text = when (status.uppercase()) {
+                    "PENDING" -> "Your order has been received and is waiting to be started."
+                    "PREPARING" -> "Your order is currently being prepared."
+                    "READY" -> "Your order is ready for pickup."
+                    "COMPLETED" -> "Order completed. Enjoy!"
+                    "CANCELLED" -> "This order was cancelled."
+                    else -> "Order status updated."
+                },
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
