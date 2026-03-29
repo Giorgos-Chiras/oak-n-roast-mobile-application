@@ -54,6 +54,7 @@ fun MainScreen(
     onCouponsClick: () -> Unit
 ){
     AppBackground {
+
         var selectedTab by remember { mutableStateOf(MainTab.HOME) }
         var ordersFlowScreen by remember { mutableStateOf(OrdersFlowScreen.Menu) }
 
@@ -64,7 +65,7 @@ fun MainScreen(
         var showCancelDialog by remember { mutableStateOf(false) }
 
         LaunchedEffect(userId) {
-            cashbackViewModel.loadCashbackData(userId)
+            cashbackViewModel.loadCashback(userId)
         }
 
         Scaffold(
@@ -228,6 +229,8 @@ fun MainScreen(
                                     CheckoutScreen(
                                         checkoutViewModel = checkoutViewModel,
                                         cartViewModel = cartViewModel,
+                                        hasActiveOrder = activeOrderViewModel.activeOrder.collectAsState().value
+                                            ?.orderStatus?.uppercase() !in setOf("COMPLETED", "CANCELLED", null),
                                         onBackClick = {
                                             ordersFlowScreen = OrdersFlowScreen.Menu
                                         },
@@ -324,21 +327,36 @@ fun ModernNavIcon(
 ) {
     IconButton(
         onClick = onClick,
-        modifier = Modifier.size(48.dp)
+        modifier = Modifier.size(64.dp)
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
                 tint = if (selected) Color.White else tint.copy(alpha = 0.7f),
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(22.dp)
             )
+
+            Spacer(modifier = Modifier.height(2.dp))
+
+            Text(
+                text = contentDescription,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (selected) Color.White else tint.copy(alpha = 0.7f),
+                maxLines = 1
+            )
+
             if (selected) {
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(3.dp))
+
                 Box(
                     modifier = Modifier
-                        .width(20.dp)
-                        .height(3.dp)
+                        .width(18.dp)
+                        .height(2.dp)
                         .clip(RoundedCornerShape(2.dp))
                         .background(Color.White)
                 )
@@ -346,6 +364,4 @@ fun ModernNavIcon(
         }
     }
 }
-
-
 

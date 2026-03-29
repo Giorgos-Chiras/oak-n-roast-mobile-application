@@ -1,18 +1,20 @@
 package com.oaknroast.frontend.ui.screens.checkout
 
 import OrderDTO
+import android.os.Build
 import android.util.Log
-import com.oaknroast.frontend.model.toOrderItemCreateDTO
-
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.oaknroast.frontend.model.CartItem
 import com.oaknroast.frontend.model.OrderDTOs.OrderCreateDTO
+import com.oaknroast.frontend.model.toOrderItemCreateDTO
 import com.oaknroast.frontend.repository.OrderRepository
 import com.oaknroast.frontend.utils.mapPickupOptionToDateTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
@@ -39,10 +41,16 @@ class CheckoutViewModel(
         )
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     fun placeOrder(
         cartItems: List<CartItem>,
+        hasActiveOrder: Boolean,
         onSuccess: (OrderDTO) -> Unit
     ) {
+        if (hasActiveOrder) {
+            _uiState.update { it.copy(error = "You already have an active order. Cancel it before placing a new one.") }
+            return
+        }
         val pickupTime = _uiState.value.selectedPickupTime
         Log.d("Pickup Time", pickupTime.toString())
         Log.d("Current Pickup Time", LocalDateTime.now().toString())

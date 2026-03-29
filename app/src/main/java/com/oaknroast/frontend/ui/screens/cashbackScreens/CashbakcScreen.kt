@@ -1,5 +1,6 @@
 package com.oaknroast.frontend.ui.screens.cashbackScreens
 
+import OakHeader
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -50,10 +51,12 @@ fun CashbackScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
+            OakHeader()
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+
                 TitleText("Cashback")
 
                 Spacer(modifier = Modifier.weight(1f))

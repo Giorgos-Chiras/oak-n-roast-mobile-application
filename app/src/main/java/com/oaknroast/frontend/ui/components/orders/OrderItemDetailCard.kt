@@ -1,4 +1,4 @@
-package com.oaknroast.frontend.ui.components
+package com.oaknroast.frontend.ui.components.orders
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*

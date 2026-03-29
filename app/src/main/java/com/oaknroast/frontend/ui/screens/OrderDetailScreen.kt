@@ -1,5 +1,6 @@
 package com.oaknroast.frontend.ui.screens
 
+import OakHeader
 import OrderDTO
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -17,8 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.oaknroast.frontend.ui.components.OrderDetailsItemCard
-import com.oaknroast.frontend.ui.components.OrderStatusCard
+import com.oaknroast.frontend.ui.components.orders.OrderDetailsItemCard
+import com.oaknroast.frontend.ui.components.orders.OrderStatusCard
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.Background
@@ -41,6 +42,7 @@ fun OrderDetailsScreen(
             .background(Background)
             .padding(16.dp)
     ) {
+        OakHeader()
         Row(
             modifier = Modifier
                 .fillMaxWidth()
