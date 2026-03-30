@@ -96,7 +96,7 @@ class CouponController(
         return ResponseEntity.ok(coupons)
     }
 
-    @PreAuthorize("hasRole('CUSTOMER')")
+    @PreAuthorize("hasAnyRole('CASHIER','ADMIN')")
     @PostMapping("/users/{userId}/coupons/{userCouponId}/redeem")
     fun redeemUserCoupon(
         @PathVariable userId: Long,

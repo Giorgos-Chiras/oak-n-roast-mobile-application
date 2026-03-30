@@ -631,10 +631,10 @@ class MenuItemControllerTests {
         )
 
         assertThat(response).isNotNull
-        assertThat(response.statusCode).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR)
+        assertThat(response.statusCode).isEqualTo(HttpStatus.NO_CONTENT)
 
         val getResponse = restTemplate.exchange(
-            "/admin/menu-items/1",
+            "/menu-items/1",
             HttpMethod.GET,
             adminEntity(),
             String::class.java

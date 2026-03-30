@@ -9,6 +9,6 @@ VALUES
     (7, 'Hazelnut Syrup', 0.40, 'SYRUP', TRUE),
     (8, 'Brown Sugar', 0.20, 'SUGAR_TYPE', FALSE),
     (9, 'Honey', 0.30, 'OTHER', TRUE),
-    (10, 'Stevia', 0.25, 'SUGAR_TYPE', TRUE),
+    (10, 'Stevia', 0.25, 'SUGAR', TRUE),
     (11, 'Cinnamon Powder', 0.15, 'OTHER', TRUE),
     (12, 'Whipped Cream', 0.30, 'MILK', TRUE);

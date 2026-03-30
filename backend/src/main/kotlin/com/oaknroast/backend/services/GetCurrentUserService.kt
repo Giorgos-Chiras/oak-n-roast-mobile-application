@@ -1,11 +1,16 @@
 package com.oaknroast.backend.services
 
+import com.oaknroast.backend.user.repository.UserRepository
+import org.springframework.http.HttpStatus
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Service
+import org.springframework.web.server.ResponseStatusException
 
 @Service
-class CurrentUserService {
+class CurrentUserService(
+    private val userRepository: UserRepository
+) {
 
     fun getCurrentUserId(): Long {
         val authentication = SecurityContextHolder.getContext().authentication
@@ -15,9 +20,15 @@ class CurrentUserService {
             throw IllegalStateException("User is not authenticated")
         }
 
-        return authentication.name.toLong()
-    }
+        val phoneNumber = authentication.name
 
+        val user = userRepository.findByPhoneNumber(phoneNumber)
+            .orElseThrow {
+                IllegalStateException("Authenticated user not found for phone number: $phoneNumber")
+            }
+
+        return user.id ?: throw IllegalStateException("Authenticated user has no id")
+    }
 
     fun hasRole(role: String): Boolean {
         val authentication: Authentication = SecurityContextHolder.getContext().authentication
@@ -25,4 +36,19 @@ class CurrentUserService {
 
         return authentication.authorities.any { it.authority == "ROLE_$role" }
     }
+
+    fun verifyCustomerOwnershipOrThrow(resourceUserId: Long) {
+        if (hasRole("CUSTOMER")) {
+            val currentUserId = getCurrentUserId()
+
+            if (currentUserId != resourceUserId) {
+                throw ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You can only access your own resources"
+                )
+            }
+        }
+    }
+
 }
+

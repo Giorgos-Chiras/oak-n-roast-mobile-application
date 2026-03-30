@@ -2,25 +2,27 @@ package com.oaknroast.backend.SavedOrderTests
 
 
 import OrderDTO
+import com.oaknroast.backend.TestSecurityConfig
 import com.oaknroast.backend.savedOrder.DTO.CreateSavedOrderRequest
 import com.oaknroast.backend.savedOrder.DTO.SavedOrderDto
-import com.oaknroast.backend.services.JwtService
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.mockito.Mockito
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.boot.test.mock.mockito.MockBean
 import org.springframework.boot.test.web.client.TestRestTemplate
+import org.springframework.context.annotation.Import
 import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.annotation.DirtiesContext
+import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.jdbc.Sql
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
+@Import(TestSecurityConfig::class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @Sql(
     scripts = [
@@ -38,34 +40,27 @@ import org.springframework.test.context.jdbc.Sql
 )
 class SavedOrderControllerTest {
 
-    @MockBean
-    private lateinit var jwtService: JwtService
+    @Autowired
+    lateinit var restTemplate: TestRestTemplate
 
     @Autowired
-    private lateinit var restTemplate: TestRestTemplate
+    lateinit var jdbcTemplate: JdbcTemplate
 
-    @BeforeEach
-    fun setUpAuth() {
-        Mockito.`when`(jwtService.isValid("customer-token")).thenReturn(true)
-        Mockito.`when`(jwtService.extractUserId("customer-token")).thenReturn(1L)
-        Mockito.`when`(jwtService.extractRole("customer-token")).thenReturn("CUSTOMER")
-
-        Mockito.`when`(jwtService.isValid("cashier-token")).thenReturn(true)
-        Mockito.`when`(jwtService.extractUserId("cashier-token")).thenReturn(5L)
-        Mockito.`when`(jwtService.extractRole("cashier-token")).thenReturn("CASHIER")
-
-        Mockito.`when`(jwtService.isValid("admin-token")).thenReturn(true)
-        Mockito.`when`(jwtService.extractUserId("admin-token")).thenReturn(4L)
-        Mockito.`when`(jwtService.extractRole("admin-token")).thenReturn("ADMIN")
+    private fun authHeaders(token: String): HttpHeaders {
+        return HttpHeaders().apply {
+            setBearerAuth(token)
+        }
     }
 
-    private fun authHeaders(token: String): HttpHeaders =
-        HttpHeaders().apply { setBearerAuth(token) }
-
     private fun customerEntity(): HttpEntity<Void> = HttpEntity(authHeaders("customer-token"))
+    private fun cashierEntity(): HttpEntity<Void> = HttpEntity(authHeaders("cashier-token"))
+    private fun adminEntity(): HttpEntity<Void> = HttpEntity(authHeaders("admin-token"))
 
-    private fun <T> customerEntity(body: T): HttpEntity<T> =
-        HttpEntity(body, authHeaders("customer-token"))
+    private fun <T> customerEntity(body: T): HttpEntity<T> = HttpEntity(body, authHeaders("customer-token"))
+    private fun <T> cashierEntity(body: T): HttpEntity<T> = HttpEntity(body, authHeaders("cashier-token"))
+    private fun <T> adminEntity(body: T): HttpEntity<T> = HttpEntity(body, authHeaders("admin-token"))
+
+
 
     @Test
     fun getSavedOrderByIdTest_shouldReturnSavedOrder() {
@@ -287,6 +282,7 @@ class SavedOrderControllerTest {
         assertThat(response.body).isNotNull
         assertThat(response.body!!.id).isNotNull
     }
+
 
     @Test
     @Sql(

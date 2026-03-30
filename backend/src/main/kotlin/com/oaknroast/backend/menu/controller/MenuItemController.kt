@@ -78,7 +78,7 @@ class MenuItemController(private val menuItemService: MenuItemService) {
      * or 404 not found if item doesn't exist
      */
 
-    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'CASHIER','ADMIN')")
     @GetMapping("/menu-items/{id}")
     fun getMenuItem(@PathVariable id: Long): ResponseEntity<MenuItemDTO> {
         return ResponseEntity.ok(menuItemService.getMenuItemById(id))
@@ -107,7 +107,7 @@ class MenuItemController(private val menuItemService: MenuItemService) {
     /**
      * Returns a list of all active menu items, filtered by category
      */
-    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER', 'ADMIN')")
     @GetMapping("/menu-items/active")
     fun getAllActiveMenuItems(
         @RequestParam(required = false) category: String?

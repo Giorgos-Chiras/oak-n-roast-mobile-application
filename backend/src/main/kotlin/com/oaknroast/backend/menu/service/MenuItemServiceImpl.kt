@@ -13,6 +13,8 @@ import com.oaknroast.backend.menu.model.DrinkItem
 import com.oaknroast.backend.menu.model.MenuItem
 import com.oaknroast.backend.menu.repository.MenuItemRepository
 import com.oaknroast.backend.menu.validator.MenuItemValidator
+import com.oaknroast.backend.order.repository.OrderItemRepository
+import jakarta.transaction.Transactional
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
 
@@ -22,6 +24,7 @@ class MenuItemServiceImpl(
     private val menuItemMapper: MenuItemMapper,
     private val menuItemValidator: MenuItemValidator,
     private val fileStorageService: FileStorageService,
+    private val orderItemRepository: OrderItemRepository
 ) : MenuItemService {
 
     override fun getEntityById(id: Long?): MenuItem {
@@ -114,15 +117,17 @@ class MenuItemServiceImpl(
         return menuItemMapper.toDTO(updatedExistingItem)
     }
 
+
+    @Transactional
     override fun deleteMenuItem(id: Long) {
         val item = menuItemRepository.findById(id)
             .orElseThrow { MenuItemNotFoundException(id) }
 
-
-        try {
-            menuItemRepository.deleteById(id)
-        } catch (ex: IllegalArgumentException) {
+        if (orderItemRepository.existsOrderItemByMenuItem(item)) {
             item.activeStatus = false
+            menuItemRepository.save(item)
+        } else {
+            menuItemRepository.delete(item)
         }
     }
 

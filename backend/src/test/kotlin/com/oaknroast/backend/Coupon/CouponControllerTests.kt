@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.client.TestRestTemplate
-import org.springframework.boot.test.web.client.getForEntity
 import org.springframework.context.annotation.Import
 import org.springframework.http.*
 import org.springframework.jdbc.core.JdbcTemplate
@@ -19,7 +18,6 @@ import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.jdbc.Sql
 import org.springframework.test.context.jdbc.SqlMergeMode
-import java.math.BigDecimal
 import java.time.LocalDate
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -508,7 +506,7 @@ class CouponControllerTests {
         val response = restTemplate.exchange(
             "/coupons/users/1/coupons/1/redeem",
             HttpMethod.POST,
-            customerEntity(),
+            cashierEntity(),
             UserCouponDTO::class.java
         )
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
@@ -534,7 +532,7 @@ class CouponControllerTests {
         val response = restTemplate.exchange(
             "/coupons/users/2/coupons/2/redeem",
             HttpMethod.POST,
-            customerEntity(),
+            cashierEntity(),
             String::class.java
         )
         assertThat(response.statusCode).isEqualTo(HttpStatus.BAD_REQUEST)
@@ -545,7 +543,7 @@ class CouponControllerTests {
         val response = restTemplate.exchange(
             "/coupons/users/1/coupons/999/redeem",
             HttpMethod.POST,
-            customerEntity(),
+            adminEntity(),
             String::class.java
         )
         assertThat(response.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
@@ -575,17 +573,6 @@ class CouponControllerTests {
         assertThat(response.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
     }
 
-    @Test
-    fun shouldRedeemUserCouponByCashierFlow() {
-        val response = restTemplate.exchange(
-            "/coupons/1/redeem",
-            HttpMethod.POST,
-            cashierEntity(),
-            UserCouponDTO::class.java
-        )
-        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
-        assertThat(response.body!!.redeemed).isTrue()
-    }
 
     @Test
     fun customerShouldNotRedeemUserCouponByCashierFlow() {

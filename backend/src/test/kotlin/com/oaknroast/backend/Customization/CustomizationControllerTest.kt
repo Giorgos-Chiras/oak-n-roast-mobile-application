@@ -84,7 +84,7 @@ class CustomizationControllerTest {
 
         assertThat(response).isNotNull
         assertEquals(HttpStatus.OK, response.statusCode)
-        assertThat(response.body!!.size).isEqualTo(2)
+        assertThat(response.body!!.size).isEqualTo(1)
     }
 
     @Test
@@ -112,7 +112,7 @@ class CustomizationControllerTest {
 
         assertThat(response).isNotNull
         assertEquals(HttpStatus.OK, response.statusCode)
-        assertThat(response.body!!.size).isEqualTo(1)
+        assertThat(response.body!!.size).isEqualTo(0)
     }
 
     @Test
