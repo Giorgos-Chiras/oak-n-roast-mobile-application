@@ -1,10 +1,11 @@
 package com.oaknroast.frontend.repository
 
+import com.oaknroast.frontend.model.CouponDTOs.CouponLookupByQrRequest
+import com.oaknroast.frontend.model.CouponDTOs.CouponLookupResponse
 import com.oaknroast.frontend.model.CouponDTOs.DTO.CouponDTO
 import com.oaknroast.frontend.model.CouponDTOs.DTO.UserCouponDTO
 import com.oaknroast.frontend.remote.apiservices.CouponApiService
 import com.oaknroast.frontend.remote.safeApiCall
-
 
 class CouponRepository(
     private val api: CouponApiService
@@ -24,6 +25,11 @@ class CouponRepository(
 
     suspend fun getAllCoupons(): Result<List<CouponDTO>> =
         safeApiCall { api.getAllCoupons() }
+
+    suspend fun lookupCouponByQr(
+        request: CouponLookupByQrRequest
+    ): Result<CouponLookupResponse> =
+        safeApiCall { api.lookupCouponByQr(request) }
 
     suspend fun getCouponQr(userCouponId: Long): Result<ByteArray> {
         return try {

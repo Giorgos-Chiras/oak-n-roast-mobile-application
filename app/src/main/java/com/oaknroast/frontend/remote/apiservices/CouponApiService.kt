@@ -1,14 +1,13 @@
 package com.oaknroast.frontend.remote.apiservices
 
 
+import com.oaknroast.frontend.model.CouponDTOs.CouponLookupByQrRequest
+import com.oaknroast.frontend.model.CouponDTOs.CouponLookupResponse
 import com.oaknroast.frontend.model.CouponDTOs.DTO.CouponDTO
 import com.oaknroast.frontend.model.CouponDTOs.DTO.UserCouponDTO
 import okhttp3.ResponseBody
 import retrofit2.Response
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Path
-import retrofit2.http.Query
+import retrofit2.http.*
 
 interface CouponApiService {
 
@@ -36,4 +35,9 @@ interface CouponApiService {
     suspend fun redeemUserCoupon(
         @Path("userCouponId") userCouponId: Long
     ): Response<UserCouponDTO>
+
+    @POST("/coupons/lookup/qr")
+    suspend fun lookupCouponByQr(
+        @Body request: CouponLookupByQrRequest
+    ): Response<CouponLookupResponse>
 }

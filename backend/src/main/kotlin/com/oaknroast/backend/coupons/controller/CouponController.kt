@@ -2,6 +2,8 @@ package com.oaknroast.backend.coupons.controller
 
 import com.oaknroast.backend.coupons.DTO.CouponCreateDTO
 import com.oaknroast.backend.coupons.DTO.CouponDTO
+import com.oaknroast.backend.coupons.DTO.CouponLookupByQrRequest
+import com.oaknroast.backend.coupons.DTO.CouponLookupResponse
 import com.oaknroast.backend.coupons.DTO.CouponUpdateDTO
 import com.oaknroast.backend.coupons.DTO.UserCouponDTO
 import com.oaknroast.backend.coupons.exception.CouponNotFoundException
@@ -15,7 +17,6 @@ import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder
 
 @RestController
 @RequestMapping("/coupons")
@@ -105,22 +106,19 @@ class CouponController(
         val redeemed = couponService.redeemUserCoupon(userId, userCouponId)
         return ResponseEntity.ok(redeemed)
     }
-
     @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/{userCouponId}/qr", produces = [MediaType.IMAGE_PNG_VALUE])
     fun generateQrCode(@PathVariable userCouponId: Long): ResponseEntity<ByteArray> {
         couponService.getUserCouponById(userCouponId)
 
-        val viewUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
-            .path("/coupons/user/{userCouponId}")
-            .buildAndExpand(userCouponId)
-            .toUriString()
+        val qrContent = """{"type":"coupon","userCouponId":$userCouponId}"""
+        val qrImage = qrCodeService.generateQrCode(qrContent)
 
-        val qrImage = qrCodeService.generateQrCode(viewUrl)
         val headers = HttpHeaders().apply {
             contentType = MediaType.IMAGE_PNG
             contentLength = qrImage.size.toLong()
         }
+
         return ResponseEntity.ok().headers(headers).body(qrImage)
     }
 
@@ -137,6 +135,15 @@ class CouponController(
         val userCoupon = couponService.getUserCouponById(userCouponId)
         val redeemed = couponService.redeemUserCoupon(userCoupon.userId, userCouponId)
         return ResponseEntity.ok(redeemed)
+    }
+
+    @PreAuthorize("hasAnyRole('CASHIER', 'ADMIN')")
+    @PostMapping("/lookup/qr")
+    fun lookupCouponByQr(
+        @RequestBody request: CouponLookupByQrRequest
+    ): ResponseEntity<CouponLookupResponse> {
+        val response = couponService.lookupCouponByQr(request)
+        return ResponseEntity.ok(response)
     }
 
 }

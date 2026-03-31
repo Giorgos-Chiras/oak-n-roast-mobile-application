@@ -1,9 +1,7 @@
 package com.oaknroast.backend.cashback.service
 
-import com.oaknroast.backend.cashback.dto.request.CashbackLookupByPhoneRequest
-import com.oaknroast.backend.cashback.dto.request.CashbackLookupByQrRequest
-import com.oaknroast.backend.cashback.dto.request.EarnCashbackRequest
-import com.oaknroast.backend.cashback.dto.request.RedeemCashbackRequest
+import com.fasterxml.jackson.databind.ObjectMapper
+import com.oaknroast.backend.cashback.dto.request.*
 import com.oaknroast.backend.cashback.dto.response.*
 import com.oaknroast.backend.cashback.enums.CashbackTransactionType
 import com.oaknroast.backend.cashback.exception.CashbackOperationException
@@ -28,7 +26,8 @@ class CashbackServiceImpl(
     private val userRepository: UserRepository,
     private val storeInfoService: StoreInfoService,
     private val cashbackMapper: CashbackMapper,
-    private val cashbackValidator: CashbackValidator
+    private val cashbackValidator: CashbackValidator,
+    private val objectMapper: ObjectMapper
 ) : CashbackService {
 
     override fun getCashbackAccountByUserId(userId: Long): CashbackAccountResponse {
@@ -257,17 +256,24 @@ class CashbackServiceImpl(
             throw CashbackValidationException("QR code data is required")
         }
 
-        return when {
-            cleanedQr.startsWith("cashbackAccountId:") -> {
-                cleanedQr.removePrefix("cashbackAccountId:")
-                    .toLongOrNull()
-                    ?: throw CashbackValidationException("Invalid cashback QR code")
-            }
-
-            else -> {
-                cleanedQr.toLongOrNull()
-                    ?: throw CashbackValidationException("Invalid QR code data")
-            }
+        val payload = try {
+            objectMapper.readValue(cleanedQr, QrPayload::class.java)
+        } catch (ex: Exception) {
+            throw CashbackValidationException("Invalid QR code format")
         }
+
+        if (payload.type != "cashback") {
+            throw CashbackValidationException("QR code is not a cashback QR")
+        }
+
+        val accountId = payload.accountId
+            ?: throw CashbackValidationException("Cashback QR is missing accountId")
+
+        val account = cashbackAccountRepository.findById(accountId).orElseThrow {
+            CashbackValidationException("No cashback account found for account ID: $accountId")
+        }
+
+        return account.user?.id
+            ?: throw CashbackOperationException("Cashback account user ID is missing")
     }
 }

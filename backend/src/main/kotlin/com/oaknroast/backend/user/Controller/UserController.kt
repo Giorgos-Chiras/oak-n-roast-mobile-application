@@ -77,6 +77,7 @@ class UserController(
         return ResponseEntity.ok(userService.getCurrentUser(userId))
     }
 
+    //TODO: Ensure custome can only
     @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER','ADMIN')")
     @PatchMapping
     fun updateMe(
