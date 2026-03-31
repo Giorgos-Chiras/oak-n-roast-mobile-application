@@ -83,24 +83,23 @@ class OrderServiceImpl
     }
 
     override fun changeOrderStatus(id: Long, status: String): OrderDTO {
-        var order = getEntityById(id)
-        var statusEnum: OrderStatus
-        try {
-             statusEnum= OrderStatus.valueOf(status)
-        }
-        catch (e: Exception) {
-           throw InvalidStatusException(status)
+        val order = getEntityById(id)
+
+        val statusEnum = try {
+            OrderStatus.valueOf(status.uppercase())
+        } catch (e: Exception) {
+            throw InvalidStatusException(status)
         }
 
-        if(status.uppercase() == "CANCELLED") {
+        if (currentUserService.hasRole("CUSTOMER")) {
+            if (statusEnum != OrderStatus.CANCELLED) {
+                throw ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Customers can only cancel their own orders"
+                )
+            }
+
             currentUserService.verifyCustomerOwnershipOrThrow(order.user.id!!)
-        }
-
-        if(status.uppercase() !== "CANCELLED" && currentUserService.hasRole("CUSTOMER")){
-            throw ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "You can only access your own resources"
-            )
         }
 
         order.orderStatus = statusEnum
