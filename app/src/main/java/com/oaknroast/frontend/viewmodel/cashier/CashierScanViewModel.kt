@@ -80,6 +80,17 @@ class CashierScanViewModel(
         }
     }
 
+    fun showCouponRedemptionDescription() {
+        val current = _uiState.value
+        if (current is CashierScanUiState.CouponFound) {
+            _uiState.value = current.copy(showRedemptionDescription = true)
+        }
+    }
+
+    fun dismissCouponFlow() {
+        _uiState.value = CashierScanUiState.Idle
+    }
+
     fun clearState() {
         _uiState.value = CashierScanUiState.Idle
     }

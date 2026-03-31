@@ -1,19 +1,17 @@
 package com.oaknroast.frontend.ui.components.cashier
 
-import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
-import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
-import com.oaknroast.frontend.ui.components.dropdown.CountryCode
-import com.oaknroast.frontend.ui.components.dropdown.CountryCodeDropdown
-import com.oaknroast.frontend.ui.components.text.SubtitleText
-import com.oaknroast.frontend.ui.components.text.TextField
-import com.oaknroast.frontend.ui.components.text.TitleText
-
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
+import com.oaknroast.frontend.ui.components.dropdown.CountryCode
+import com.oaknroast.frontend.ui.components.dropdown.CountryCodeDropdown
+import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.ui.components.text.TextField
+import com.oaknroast.frontend.ui.components.text.TitleText
 
 
 @Composable
@@ -82,9 +80,5 @@ fun CashierPhoneLookupSection(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        SecondaryButton(
-            text = "Back to Scan",
-            onClick = onBackToScan
-        )
     }
 }

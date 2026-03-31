@@ -12,7 +12,8 @@ sealed interface CashierScanUiState {
     ) : CashierScanUiState
 
     data class CouponFound(
-        val data: CouponLookupResponse
+        val data: CouponLookupResponse,
+        val showRedemptionDescription: Boolean = false
     ) : CashierScanUiState
 
     data class Error(

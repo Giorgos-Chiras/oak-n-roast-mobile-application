@@ -266,7 +266,17 @@ fun OakNRoastApp() {
             }
 
             AppScreen.CashierMain -> {
+
+                val cashbackApi = remember { retrofit.create(CashbackApiService::class.java) }
+                val couponApi = remember { retrofit.create(CouponApiService::class.java) }
+
+                val cashbackRepository = remember { CashbackRepository(cashbackApi) }
+                val couponRepository = remember { CouponRepository(couponApi) }
+
                 CashierMainScreen(
+                    cashbackRepository = cashbackRepository,
+                    couponRepository = couponRepository,
+                    cashierUserId = sessionManager.getUserId(),
                     onLogout = {
                         sessionManager.clearSession()
                         authViewModel.clearState()
