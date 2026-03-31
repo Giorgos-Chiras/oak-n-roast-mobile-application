@@ -1,12 +1,12 @@
 package com.oaknroast.backend.services
 
+import com.oaknroast.backend.user.model.User
 import com.oaknroast.backend.user.repository.UserRepository
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Service
 import org.springframework.web.server.ResponseStatusException
-
 @Service
 class CurrentUserService(
     private val userRepository: UserRepository
@@ -20,14 +20,17 @@ class CurrentUserService(
             throw IllegalStateException("User is not authenticated")
         }
 
-        val phoneNumber = authentication.name
+        return authentication.name.toLongOrNull()
+            ?: throw IllegalStateException("Invalid authenticated user id: ${authentication.name}")
+    }
 
-        val user = userRepository.findByPhoneNumber(phoneNumber)
+    fun getCurrentUser(): User {
+        val userId = getCurrentUserId()
+
+        return userRepository.findById(userId)
             .orElseThrow {
-                IllegalStateException("Authenticated user not found for phone number: $phoneNumber")
+                IllegalStateException("Authenticated user not found for id: $userId")
             }
-
-        return user.id ?: throw IllegalStateException("Authenticated user has no id")
     }
 
     fun hasRole(role: String): Boolean {
@@ -38,7 +41,9 @@ class CurrentUserService(
     }
 
     fun verifyCustomerOwnershipOrThrow(resourceUserId: Long) {
+
         if (hasRole("CUSTOMER")) {
+
             val currentUserId = getCurrentUserId()
 
             if (currentUserId != resourceUserId) {
@@ -49,6 +54,4 @@ class CurrentUserService(
             }
         }
     }
-
 }
-

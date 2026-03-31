@@ -69,14 +69,12 @@ class OrderController(
     private val service: OrderService,
 ) {
 
-    //TODO: Verify ownership if customer
     @GetMapping("/orders/{id}")
     @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER', 'ADMIN')")
     fun getOrder(@PathVariable id: Long): ResponseEntity<OrderDTO> {
         return ResponseEntity.ok(service.getOrderById(id))
     }
 
-    //TODO: User can only get own orders
     @GetMapping("/orders")
     @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER', 'ADMIN')")
     fun getOrders(
@@ -102,7 +100,6 @@ class OrderController(
         return ResponseEntity.created(uri).body(savedOrder)
     }
 
-    //TODO: Verification (customer can only cancel own order)
     @PutMapping("/orders/{id}/{orderStatus}")
     @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER', 'ADMIN')")
     fun updateOrderStatus(
@@ -113,7 +110,7 @@ class OrderController(
     }
 
     @GetMapping("/orders/items/{id}")
-    @PreAuthorize("hasAnyRole('CASHIER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER', 'ADMIN')")
     fun getOrderItem(@PathVariable id: Long): ResponseEntity<OrderItemDTO> {
         return ResponseEntity.ok(service.getOrderItemById(id))
     }
@@ -131,7 +128,7 @@ class OrderController(
     }
 
     @PostMapping("/admin/orders/items")
-    @PreAuthorize("hasAnyRole('CUSTOMER','ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN')")
     fun createOrderItem(
         @RequestBody orderItemCreateDTO: OrderItemCreateDTO
     ): ResponseEntity<OrderItemDTO> {

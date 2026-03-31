@@ -609,7 +609,7 @@ class OrderControllerTests() {
     }
 
     @Test
-    fun customerShouldNotGetOrderItemTest() {
+    fun customerShouldGetOrderItemTest() {
         val response = restTemplate.exchange(
             "/orders/items/1",
             HttpMethod.GET,
@@ -617,7 +617,7 @@ class OrderControllerTests() {
             String::class.java
         )
 
-        assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
     }
 
     @Test

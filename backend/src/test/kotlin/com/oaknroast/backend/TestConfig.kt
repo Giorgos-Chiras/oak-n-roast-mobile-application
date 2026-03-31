@@ -55,7 +55,7 @@ class TestSecurityConfig(
                             )
 
                             val authentication = UsernamePasswordAuthenticationToken(
-                                user.phoneNumber,
+                                user.id.toString(),
                                 null,
                                 authorities
                             )
