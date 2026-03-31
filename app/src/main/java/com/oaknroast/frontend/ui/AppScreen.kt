@@ -3,10 +3,12 @@ package com.oaknroast.frontend.ui
 enum class AppScreen {
     Splash,
     Auth,
-    Otp,
-    Register,
     Login,
-    Main,
+    Register,
+    Otp,
+    CustomerMain,
+    CashierMain,
+    AdminMain,
     OrderDetails,
     Cashback,
     Coupons

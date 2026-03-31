@@ -76,8 +76,11 @@ class AuthViewModel(
             val result = repository.register(firebaseIdToken, name, email)
 
             result.onSuccess { authResponse ->
-                sessionManager.saveToken(authResponse.token)
-                sessionManager.saveUserId(authResponse.user.id)
+                sessionManager.saveSession(
+                    token = authResponse.token,
+                    userId = authResponse.user.id,
+                    role = authResponse.user.role
+                )
                 currentUser = authResponse.user
 
                 FirebaseMessaging.getInstance().token
@@ -101,8 +104,11 @@ class AuthViewModel(
             val result = repository.login(firebaseIdToken)
 
             result.onSuccess { authResponse ->
-                sessionManager.saveToken(authResponse.token)
-                sessionManager.saveUserId(authResponse.user.id)
+                sessionManager.saveSession(
+                    token = authResponse.token,
+                    userId = authResponse.user.id,
+                    role = authResponse.user.role
+                )
                 currentUser = authResponse.user
 
                 FirebaseMessaging.getInstance().token
@@ -135,7 +141,12 @@ class AuthViewModel(
 
             result.onSuccess { user ->
                 currentUser = user
-                sessionManager.saveUserId(user.id)
+
+                sessionManager.saveSession(
+                    token = token,
+                    userId = user.id,
+                    role = user.role
+                )
 
                 FirebaseMessaging.getInstance().token
                     .addOnSuccessListener { fcmToken ->
@@ -146,7 +157,7 @@ class AuthViewModel(
 
                 onValid()
             }.onFailure {
-                sessionManager.clearToken()
+                sessionManager.clearSession()
                 currentUser = null
                 onInvalid()
             }

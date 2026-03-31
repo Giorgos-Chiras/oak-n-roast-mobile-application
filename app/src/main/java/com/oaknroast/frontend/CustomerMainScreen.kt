@@ -43,7 +43,7 @@ import com.oaknroast.frontend.ui.screens.menu.MenuViewModel
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
 @Composable
-fun MainScreen(
+fun CustomerMainScreen(
     activeOrderViewModel: ActiveOrderViewModel,
     menuViewModel: MenuViewModel,
     checkoutViewModel: CheckoutViewModel,
@@ -51,7 +51,8 @@ fun MainScreen(
     userId: Long,
     onViewOrderDetails: (OrderDTO) -> Unit,
     onCashbackClick: () -> Unit,
-    onCouponsClick: () -> Unit
+    onCouponsClick: () -> Unit,
+    onLogout: () -> Unit
 ){
     AppBackground {
 
@@ -245,7 +246,7 @@ fun MainScreen(
                             }
                         }
 
-                        MainTab.ACCOUNT -> AccountSettingsScreen()
+                        MainTab.ACCOUNT -> AccountSettingsScreen(onLogout = onLogout)
                     }
                 }
             }

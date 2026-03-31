@@ -54,7 +54,7 @@ class UserController(
         return ResponseEntity.ok(userService.getUserByPhoneNumber(phoneNumber))
     }
 
-    @PreAuthorize("hasAnyRole('CASHIER','ADMIN')")
+    @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER','ADMIN')")
     @GetMapping("/exists/phone")
     fun existsByPhoneNumber(
         @RequestParam phoneNumber: String
@@ -62,7 +62,7 @@ class UserController(
         return ResponseEntity.ok(userService.userExistsByPhoneNumber(phoneNumber))
     }
 
-    @PreAuthorize("hasAnyRole('CASHIER','ADMIN')")
+    @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER','ADMIN')")
     @GetMapping("/exists/email")
     fun existsByEmail(
         @RequestParam email: String
@@ -70,14 +70,14 @@ class UserController(
         return ResponseEntity.ok(userService.userExistsByEmail(email))
     }
 
-    @PreAuthorize("hasAnyRole('CUSTOMER','ADMIN')")
+    @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER','ADMIN')")
     @GetMapping("/me")
     fun getMe(): ResponseEntity<UserResponse> {
         val userId = currentUserService.getCurrentUserId()
         return ResponseEntity.ok(userService.getCurrentUser(userId))
     }
 
-    @PreAuthorize("hasRole('CUSTOMER')")
+    @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER','ADMIN')")
     @PatchMapping
     fun updateMe(
         @RequestBody request: UpdateCurrentUserRequest
