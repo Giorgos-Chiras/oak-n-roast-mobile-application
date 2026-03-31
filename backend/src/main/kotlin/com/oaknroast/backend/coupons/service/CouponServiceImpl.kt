@@ -1,9 +1,8 @@
 package com.oaknroast.backend.coupons.service
 
-import com.oaknroast.backend.coupons.DTO.CouponCreateDTO
-import com.oaknroast.backend.coupons.DTO.CouponDTO
-import com.oaknroast.backend.coupons.DTO.CouponUpdateDTO
-import com.oaknroast.backend.coupons.DTO.UserCouponDTO
+import com.fasterxml.jackson.databind.ObjectMapper
+import com.oaknroast.backend.cashback.dto.request.QrPayload
+import com.oaknroast.backend.coupons.DTO.*
 import com.oaknroast.backend.coupons.enums.CouponType
 import com.oaknroast.backend.coupons.exception.CouponNotFoundException
 import com.oaknroast.backend.coupons.exception.InvalidCouponException
@@ -35,7 +34,8 @@ class CouponServiceImpl(
     private val userCouponRepository: UserCouponRepository,
     private val couponTransactionRepository: CouponTransactionRepository,
     private val userCouponMapper: UserCouponMapper,
-    private val currentUserService: CurrentUserService
+    private val currentUserService: CurrentUserService,
+    private val objectMapper: ObjectMapper
 ) : CouponService {
 
     private fun getEntityById(id: Long): Coupon {
@@ -150,6 +150,29 @@ class CouponServiceImpl(
         return userCouponMapper.toDTO(saved)
     }
 
+    override fun lookupCouponByQr(request: CouponLookupByQrRequest): CouponLookupResponse {
+        val userCouponId = resolveUserCouponIdFromQr(request.qrCodeData)
+
+        val userCoupon = userCouponRepository.findById(userCouponId)
+            .orElseThrow { UserCouponNotFound(userCouponId) }
+
+        val coupon = userCoupon.coupon
+
+        return CouponLookupResponse(
+            userCouponId = userCoupon.id ?: throw IllegalStateException("UserCoupon ID is missing"),
+            couponId = coupon.id ?: throw IllegalStateException("Coupon ID is missing"),
+            couponName = coupon.name,
+            customerName = userCoupon.user.fullName,
+            userId = userCoupon.user.id ?: throw IllegalStateException("User ID is missing"),
+            redeemed = userCoupon.redeemed,
+            redeemedAt = userCoupon.redeemedAt?.toString(),
+            valid = coupon.valid,
+            expiryDate = coupon.expiryDate?.toString(),
+            description = coupon.description,
+            redemptionDescription = coupon.redemptionDescription
+        )
+    }
+
     @Transactional
     override fun redeemUserCoupon(userId: Long, userCouponId: Long): UserCouponDTO {
         val userCoupon = userCouponRepository.findById(userCouponId)
@@ -195,6 +218,27 @@ class CouponServiceImpl(
             timestamp = LocalDateTime.now(),
         )
         couponTransactionRepository.save(transaction)
+    }
+
+    private fun resolveUserCouponIdFromQr(qrCodeData: String): Long {
+        val cleanedQr = qrCodeData.trim()
+
+        if (cleanedQr.isBlank()) {
+            throw InvalidCouponException("QR code data is required")
+        }
+
+        val payload = try {
+            objectMapper.readValue(cleanedQr, QrPayload::class.java)
+        } catch (ex: Exception) {
+            throw InvalidCouponException("Invalid QR code format")
+        }
+
+        if (payload.type != "coupon") {
+            throw InvalidCouponException("QR code is not a coupon QR")
+        }
+
+        return payload.userCouponId
+            ?: throw InvalidCouponException("Coupon QR is missing userCouponId")
     }
 
 

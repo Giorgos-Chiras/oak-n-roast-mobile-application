@@ -54,7 +54,9 @@ fun CustomerMainScreen(
     onCouponsClick: () -> Unit,
     onLogout: () -> Unit
 ){
-    AppBackground {
+    AppBackground(
+        bottomInsetColor = MaterialTheme.colorScheme.primary
+    ) {
 
         var selectedTab by remember { mutableStateOf(MainTab.HOME) }
         var ordersFlowScreen by remember { mutableStateOf(OrdersFlowScreen.Menu) }

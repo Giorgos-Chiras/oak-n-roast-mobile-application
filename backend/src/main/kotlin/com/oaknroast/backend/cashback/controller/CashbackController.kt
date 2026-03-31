@@ -82,9 +82,9 @@ class CashbackController(
     fun generateCashbackQr(
         @PathVariable userId: Long
     ): ResponseEntity<ByteArray> {
-        val id = cashbackService.getCashbackAccountByUserId(userId)
+        val account = cashbackService.getCashbackAccountByUserId(userId)
 
-        val qrContent = "cashbackAccountId:$id"
+        val qrContent = """{"type":"cashback","accountId":${account.accountId}}"""
         val qrBytes = qrCodeService.generateQrCode(qrContent)
 
         return ResponseEntity
