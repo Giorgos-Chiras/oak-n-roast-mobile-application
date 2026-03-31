@@ -10,6 +10,8 @@ import androidx.annotation.RequiresApi
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.oaknroast.frontend.model.AuthDTOs.UserRole
+import com.oaknroast.frontend.model.AuthDTOs.toUserRole
 import com.oaknroast.frontend.remote.RetrofitClient
 import com.oaknroast.frontend.remote.SessionManager
 import com.oaknroast.frontend.remote.apiservices.*
@@ -116,11 +118,15 @@ fun OakNRoastApp() {
         var pendingPhoneNumber by remember { mutableStateOf("") }
         var selectedOrder by remember { mutableStateOf<OrderDTO?>(null) }
 
-        // Trigger load + navigate on successful auth
         LaunchedEffect(authState) {
             if (authState is AuthUiState.Success) {
                 activeOrderViewModel.loadActiveOrder()
-                currentScreen = AppScreen.Main
+
+                currentScreen = when (sessionManager.getUserRole().toUserRole()) {
+                    UserRole.ADMIN -> AppScreen.AdminMain
+                    UserRole.CASHIER -> AppScreen.CashierMain
+                    UserRole.CUSTOMER -> AppScreen.CustomerMain
+                }
             }
         }
 
@@ -131,7 +137,12 @@ fun OakNRoastApp() {
                         authViewModel.validateSavedSession(
                             onValid = {
                                 activeOrderViewModel.loadActiveOrder()
-                                currentScreen = AppScreen.Main
+
+                                currentScreen = when (sessionManager.getUserRole().toUserRole()) {
+                                    UserRole.ADMIN -> AppScreen.AdminMain
+                                    UserRole.CASHIER -> AppScreen.CashierMain
+                                    UserRole.CUSTOMER -> AppScreen.CustomerMain
+                                }
                             },
                             onInvalid = {
                                 currentScreen = AppScreen.Auth
@@ -221,11 +232,11 @@ fun OakNRoastApp() {
                 )
             }
 
-            AppScreen.Main -> {
+            AppScreen.CustomerMain -> {
                 val userId = sessionManager.getUserId()
 
                 if (userId != null) {
-                    MainScreen(
+                    CustomerMainScreen(
                         activeOrderViewModel = activeOrderViewModel,
                         menuViewModel = menuViewModel,
                         checkoutViewModel = checkoutViewModel,
@@ -242,9 +253,36 @@ fun OakNRoastApp() {
                         onCouponsClick = {
                             couponViewModel.loadCoupons(userId)
                             currentScreen = AppScreen.Coupons
+                        },
+                        onLogout = {
+                            sessionManager.clearSession()
+                            authViewModel.clearState()
+                            currentScreen = AppScreen.Auth
                         }
                     )
+                } else {
+                    currentScreen = AppScreen.Auth
                 }
+            }
+
+            AppScreen.CashierMain -> {
+                CashierMainScreen(
+                    onLogout = {
+                        sessionManager.clearSession()
+                        authViewModel.clearState()
+                        currentScreen = AppScreen.Auth
+                    }
+                )
+            }
+
+            AppScreen.AdminMain -> {
+                AdminMainScreen(
+                    onLogout = {
+                        sessionManager.clearSession()
+                        authViewModel.clearState()
+                        currentScreen = AppScreen.Auth
+                    }
+                )
             }
 
             AppScreen.OrderDetails -> {
@@ -252,11 +290,11 @@ fun OakNRoastApp() {
                     OrderDetailsScreen(
                         order = order,
                         onBackClick = {
-                            currentScreen = AppScreen.Main
+                            currentScreen = AppScreen.CustomerMain
                         }
                     )
                 } ?: run {
-                    currentScreen = AppScreen.Main
+                    currentScreen = AppScreen.CustomerMain
                 }
             }
 
@@ -267,7 +305,7 @@ fun OakNRoastApp() {
                     CashbackScreen(
                         cashbackUiState = cashbackViewModel.uiState.collectAsState().value,
                         onBackClick = {
-                            currentScreen = AppScreen.Main
+                            currentScreen = AppScreen.CustomerMain
                         },
                         onRetry = {
                             cashbackViewModel.refresh(userId)
@@ -288,7 +326,7 @@ fun OakNRoastApp() {
                         couponUiState = couponUiState,
                         selectedCouponQr = selectedCouponQr,
                         onBackClick = {
-                            currentScreen = AppScreen.Main
+                            currentScreen = AppScreen.CustomerMain
                         },
                         onRetry = {
                             couponViewModel.refresh(userId)
