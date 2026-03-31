@@ -2,15 +2,15 @@ package com.oaknroast.backend.savedOrder.controller
 
 
 import OrderDTO
-import com.oaknroast.backend.savedOrder.DTO.SavedOrderDto
 import com.oaknroast.backend.savedOrder.DTO.CreateSavedOrderRequest
+import com.oaknroast.backend.savedOrder.DTO.SavedOrderDto
 import com.oaknroast.backend.savedOrder.exception.InvalidSavedOrderNameException
 import com.oaknroast.backend.savedOrder.exception.SavedOrderNotFoundException
 import com.oaknroast.backend.savedOrder.service.SavedOrderService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder.fromCurrentRequest
 import java.time.LocalDateTime
 
@@ -53,12 +53,14 @@ class SavedOrderController(
     private val service: SavedOrderService
 ) {
 
+    @PreAuthorize("hasRole('CUSTOMER')")
     @GetMapping("/{id}")
     fun getSavedOrder(@PathVariable id: Long): ResponseEntity<SavedOrderDto> {
         val dto = service.getSavedOrderById(id)
         return ResponseEntity.ok(dto)
     }
 
+    @PreAuthorize("hasRole('CUSTOMER')")
     @GetMapping
     fun getSavedOrders(
         @RequestParam(required = false) userId: Long?
@@ -67,7 +69,7 @@ class SavedOrderController(
         return ResponseEntity.ok(dtos)
     }
 
-    //TODO: Change user id to current user
+    @PreAuthorize("hasRole('CUSTOMER')")
     @PostMapping
     fun createSavedOrder(
         @RequestBody request: CreateSavedOrderRequest
@@ -80,6 +82,7 @@ class SavedOrderController(
         return ResponseEntity.created(uri).body(saved)
     }
 
+    @PreAuthorize("hasRole('CUSTOMER')")
     @PostMapping("/{id}/reorder")
     fun reorderSavedOrder(
         @PathVariable id: Long,
@@ -89,6 +92,7 @@ class SavedOrderController(
         return ResponseEntity.ok(newOrder)
     }
 
+    @PreAuthorize("hasRole('CUSTOMER')")
     @DeleteMapping("/{id}")
     fun deleteSavedOrder(@PathVariable id: Long): ResponseEntity<Void> {
         service.deleteSavedOrder(id)

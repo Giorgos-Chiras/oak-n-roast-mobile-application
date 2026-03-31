@@ -60,6 +60,18 @@ VALUES
 
     (
         5,
+        'Cashier User',
+        'cashier@email.com',
+        '+35799123461',
+        'CASHIER',
+        'ACTIVE',
+        '2025-02-25 09:45:00',
+        '2025-02-25 09:45:00',
+        NULL
+    ),
+
+    (
+        6,
         'Disabled User',
         'disabled@email.com',
         '+35799123460',

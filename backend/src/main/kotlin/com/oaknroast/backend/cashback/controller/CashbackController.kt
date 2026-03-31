@@ -11,6 +11,7 @@ import com.oaknroast.backend.services.QrCodeService
 import jakarta.validation.Valid
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 
 @RestController
@@ -20,6 +21,7 @@ class CashbackController(
     private val qrCodeService: QrCodeService,
 ) {
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/account/{userId}")
     fun getCashbackAccount(
         @PathVariable userId: Long
@@ -27,6 +29,7 @@ class CashbackController(
         return cashbackService.getCashbackAccountByUserId(userId)
     }
 
+    @PreAuthorize("hasAnyRole('CASHIER', 'ADMIN')")
     @PostMapping("/lookup/phone")
     fun lookupByPhone(
         @Valid @RequestBody request: CashbackLookupByPhoneRequest
@@ -34,6 +37,7 @@ class CashbackController(
         return cashbackService.lookupCustomerByPhone(request)
     }
 
+    @PreAuthorize("hasAnyRole('CASHIER', 'ADMIN')")
     @PostMapping("/lookup/qr")
     fun lookupByQr(
         @Valid @RequestBody request: CashbackLookupByQrRequest
@@ -41,6 +45,7 @@ class CashbackController(
         return cashbackService.lookupCustomerByQr(request)
     }
 
+    @PreAuthorize("hasAnyRole('CASHIER', 'ADMIN')")
     @PostMapping("/preview")
     fun previewRedeem(
         @Valid @RequestBody request: RedeemCashbackRequest
@@ -48,6 +53,7 @@ class CashbackController(
         return cashbackService.previewRedeem(request)
     }
 
+    @PreAuthorize("hasAnyRole('CASHIER', 'ADMIN')")
     @PostMapping("/earn")
     fun earnCashback(
         @Valid @RequestBody request: EarnCashbackRequest
@@ -55,6 +61,7 @@ class CashbackController(
         return cashbackService.earnCashback(request)
     }
 
+    @PreAuthorize("hasAnyRole('CASHIER', 'ADMIN')")
     @PostMapping("/redeem")
     fun redeemCashback(
         @Valid @RequestBody request: RedeemCashbackRequest
@@ -62,6 +69,7 @@ class CashbackController(
         return cashbackService.redeemCashback(request)
     }
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/transactions/{userId}")
     fun getTransactions(
         @PathVariable userId: Long
@@ -69,6 +77,7 @@ class CashbackController(
         return cashbackService.getTransactionHistory(userId)
     }
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/{userId}/qr", produces = [MediaType.IMAGE_PNG_VALUE])
     fun generateCashbackQr(
         @PathVariable userId: Long

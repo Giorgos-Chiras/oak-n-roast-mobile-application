@@ -1,7 +1,6 @@
 package com.oaknroast.backend.cashback.exception
 
 
-import com.oaknroast.backend.cashback.exception.CashbackException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -22,13 +21,4 @@ class GlobalCashbackExceptionHandler {
         )
     }
 
-    @ExceptionHandler(Exception::class)
-    fun handleGenericException(ex: Exception): ResponseEntity<ErrorResponse> {
-        ex.printStackTrace()
-
-        return ResponseEntity(
-            ErrorResponse(ex.message ?: "Internal server error"),
-            HttpStatus.INTERNAL_SERVER_ERROR
-        )
-    }
 }

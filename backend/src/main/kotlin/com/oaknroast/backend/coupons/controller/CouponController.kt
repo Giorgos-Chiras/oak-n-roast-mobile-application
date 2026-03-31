@@ -1,6 +1,5 @@
 package com.oaknroast.backend.coupons.controller
 
-import com.oaknroast.backend.user.exception.UserNotFoundException
 import com.oaknroast.backend.coupons.DTO.CouponCreateDTO
 import com.oaknroast.backend.coupons.DTO.CouponDTO
 import com.oaknroast.backend.coupons.DTO.CouponUpdateDTO
@@ -14,6 +13,7 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder
 
@@ -24,30 +24,35 @@ class CouponController(
     private val qrCodeService: QrCodeService
 ) {
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping
     fun getAllCoupons(): ResponseEntity<List<CouponDTO>> {
         val coupons = couponService.getAllCoupons()
         return ResponseEntity.ok(coupons)
     }
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/valid")
     fun getValidCoupons(): ResponseEntity<List<CouponDTO>> {
         val coupons = couponService.getValidCoupons()
         return ResponseEntity.ok(coupons)
     }
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/{id}")
     fun getCouponById(@PathVariable id: Long): ResponseEntity<CouponDTO> {
         val coupon = couponService.getCouponById(id)
         return ResponseEntity.ok(coupon)
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     fun createCoupon(@RequestBody dto: CouponCreateDTO): ResponseEntity<CouponDTO> {
         val created = couponService.createCoupon(dto)
         return ResponseEntity.status(HttpStatus.CREATED).body(created)
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     fun updateCoupon(
         @PathVariable id: Long,
@@ -57,17 +62,21 @@ class CouponController(
         return ResponseEntity.ok(updated)
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     fun deleteCoupon(@PathVariable id: Long): ResponseEntity<Unit> {
         couponService.deleteCoupon(id)
         return ResponseEntity.noContent().build()
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}/toggle-validity")
     fun toggleCouponValidity(@PathVariable id: Long): ResponseEntity<CouponDTO> {
         val updated = couponService.toggleCouponValidity(id)
         return ResponseEntity.ok(updated)
     }
+
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/users/{userId}/coupons/{couponId}")
     fun assignCouponToUser(
         @PathVariable userId: Long,
@@ -77,6 +86,7 @@ class CouponController(
         return ResponseEntity.status(HttpStatus.CREATED).body(userCoupon)
     }
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/users/{userId}/coupons")
     fun getUserCoupons(
         @PathVariable userId: Long,
@@ -86,6 +96,7 @@ class CouponController(
         return ResponseEntity.ok(coupons)
     }
 
+    @PreAuthorize("hasAnyRole('CASHIER','ADMIN')")
     @PostMapping("/users/{userId}/coupons/{userCouponId}/redeem")
     fun redeemUserCoupon(
         @PathVariable userId: Long,
@@ -95,6 +106,7 @@ class CouponController(
         return ResponseEntity.ok(redeemed)
     }
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/{userCouponId}/qr", produces = [MediaType.IMAGE_PNG_VALUE])
     fun generateQrCode(@PathVariable userCouponId: Long): ResponseEntity<ByteArray> {
         couponService.getUserCouponById(userCouponId)
@@ -112,13 +124,14 @@ class CouponController(
         return ResponseEntity.ok().headers(headers).body(qrImage)
     }
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("user/{userCouponId}")
     fun viewUserCoupon(@PathVariable userCouponId: Long): ResponseEntity<UserCouponDTO> {
         val userCoupon = couponService.getUserCouponById(userCouponId)
         return ResponseEntity.ok(userCoupon)
     }
 
-
+    @PreAuthorize("hasAnyRole('CASHIER', 'ADMIN')")
     @PostMapping("/{userCouponId}/redeem")
     fun redeemUserCoupon(@PathVariable userCouponId: Long): ResponseEntity<UserCouponDTO> {
         val userCoupon = couponService.getUserCouponById(userCouponId)

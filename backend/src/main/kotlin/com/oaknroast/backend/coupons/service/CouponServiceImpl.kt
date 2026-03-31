@@ -1,23 +1,24 @@
 package com.oaknroast.backend.coupons.service
 
-import com.oaknroast.backend.user.exception.UserNotFoundException
-import com.oaknroast.backend.user.model.User
 import com.oaknroast.backend.coupons.DTO.CouponCreateDTO
 import com.oaknroast.backend.coupons.DTO.CouponDTO
 import com.oaknroast.backend.coupons.DTO.CouponUpdateDTO
 import com.oaknroast.backend.coupons.DTO.UserCouponDTO
 import com.oaknroast.backend.coupons.enums.CouponType
-import com.oaknroast.backend.coupons.mapper.CouponMapper
-import com.oaknroast.backend.coupons.model.Coupon
-import com.oaknroast.backend.coupons.repository.CouponRepository
-import com.oaknroast.backend.coupons.validator.CouponValidator
 import com.oaknroast.backend.coupons.exception.CouponNotFoundException
-import com.oaknroast.backend.coupons.exception.UserCouponNotFound
 import com.oaknroast.backend.coupons.exception.InvalidCouponException
+import com.oaknroast.backend.coupons.exception.UserCouponNotFound
+import com.oaknroast.backend.coupons.mapper.CouponMapper
 import com.oaknroast.backend.coupons.mapper.UserCouponMapper
+import com.oaknroast.backend.coupons.model.Coupon
 import com.oaknroast.backend.coupons.model.CouponTransaction
+import com.oaknroast.backend.coupons.repository.CouponRepository
 import com.oaknroast.backend.coupons.repository.CouponTransactionRepository
 import com.oaknroast.backend.coupons.repository.UserCouponRepository
+import com.oaknroast.backend.coupons.validator.CouponValidator
+import com.oaknroast.backend.services.CurrentUserService
+import com.oaknroast.backend.user.exception.UserNotFoundException
+import com.oaknroast.backend.user.model.User
 import com.oaknroast.backend.user.repository.UserRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -34,6 +35,7 @@ class CouponServiceImpl(
     private val userCouponRepository: UserCouponRepository,
     private val couponTransactionRepository: CouponTransactionRepository,
     private val userCouponMapper: UserCouponMapper,
+    private val currentUserService: CurrentUserService
 ) : CouponService {
 
     private fun getEntityById(id: Long): Coupon {
@@ -109,6 +111,8 @@ class CouponServiceImpl(
         if (!userRepository.existsById(userId)) {
             throw UserNotFoundException("User not found")
         }
+
+        currentUserService.verifyCustomerOwnershipOrThrow(userId)
 
         val userCoupons = if (redeemed == null) {
             userCouponRepository.findAllByUserId(userId)

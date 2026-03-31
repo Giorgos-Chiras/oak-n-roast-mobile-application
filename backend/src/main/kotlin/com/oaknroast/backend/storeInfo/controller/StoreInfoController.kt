@@ -9,9 +9,9 @@ import com.oaknroast.backend.storeInfo.repository.StoreInfoRepository
 import com.oaknroast.backend.storeInfo.service.StoreInfoService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 import java.math.BigDecimal
-import java.util.Optional
 
 @RestController
 @RequestMapping("/store-info")
@@ -20,6 +20,7 @@ class StoreInfoController(
     private val storeInfoRepository: StoreInfoRepository
 ) {
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping
     fun getStoreInfo(): ResponseEntity<StoreInfoDTO> {
         return try {
@@ -29,6 +30,7 @@ class StoreInfoController(
         }
     }
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/{id}")
     fun findStoreInfoById(@PathVariable id: Long): ResponseEntity<StoreInfo> {
 
@@ -38,6 +40,7 @@ class StoreInfoController(
         return ResponseEntity.ok(store)
     }
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/opening-hours")
     fun getOpeningHours(): ResponseEntity<String> {
         return try {
@@ -47,6 +50,7 @@ class StoreInfoController(
         }
     }
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/cashback-rate")
     fun getCashbackRate(): ResponseEntity<BigDecimal> {
         return try {
@@ -56,6 +60,7 @@ class StoreInfoController(
         }
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     fun addStoreInfo(@RequestBody dto: StoreInfoDTO): ResponseEntity<StoreInfoDTO> {
         return try {
@@ -66,6 +71,7 @@ class StoreInfoController(
         }
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     fun updateStoreInfo(
         @PathVariable id: Long,
@@ -81,6 +87,7 @@ class StoreInfoController(
         }
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     fun deleteStoreInfo(@PathVariable id: Long): ResponseEntity<Void> {
         return try {

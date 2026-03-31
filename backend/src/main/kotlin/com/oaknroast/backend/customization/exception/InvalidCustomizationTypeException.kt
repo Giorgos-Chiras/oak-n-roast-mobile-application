@@ -1,4 +1,7 @@
 package com.oaknroast.backend.customization.exception
 
-class InvalidCustomizationTypeException(type: String) : RuntimeException("No customization type found $type") {
-}
+import org.springframework.http.HttpStatus
+import org.springframework.web.bind.annotation.ResponseStatus
+
+@ResponseStatus(HttpStatus.BAD_REQUEST)
+class InvalidCustomizationTypeException(message: String) : RuntimeException(message)

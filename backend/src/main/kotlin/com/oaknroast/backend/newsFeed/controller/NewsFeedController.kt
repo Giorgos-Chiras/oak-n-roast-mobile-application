@@ -1,20 +1,20 @@
 package com.oaknroast.backend.newsFeed.controller
 
-import com.oaknroast.backend.menu.DTO.MenuItemDTO
+import com.oaknroast.backend.images.service.FileStorageService
 import com.oaknroast.backend.menu.exception.InvalidCategoryException
 import com.oaknroast.backend.menu.exception.InvalidMenuItemException
 import com.oaknroast.backend.menu.exception.MenuItemNotFoundException
+import com.oaknroast.backend.newsFeed.DTO.EditPostDTO
 import com.oaknroast.backend.newsFeed.DTO.NewPostDTO
-import org.springframework.http.HttpStatus
-import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
-import java.net.URI
 import com.oaknroast.backend.newsFeed.DTO.PostDTO
 import com.oaknroast.backend.newsFeed.service.NewsPostService
+import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
+import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
-import com.oaknroast.backend.images.service.FileStorageService
-import com.oaknroast.backend.newsFeed.DTO.EditPostDTO
+import java.net.URI
 
 @RestController
 class NewsFeedController(
@@ -22,16 +22,19 @@ class NewsFeedController(
     private val fileStorageService: FileStorageService
 ) {
 
+    @PreAuthorize("hasRole('CUSTOMER')")
     @GetMapping("/newsFeed/{id}")
     fun getNewsFeed(@PathVariable id: Long): ResponseEntity<PostDTO> {
         return ResponseEntity.ok(newsPostService.getNewsPost(id))
     }
 
+    @PreAuthorize("hasRole('CUSTOMER')")
     @GetMapping("/newsFeed/all")
     fun getAllNews(): ResponseEntity<List<PostDTO>> {
         return ResponseEntity.ok(newsPostService.getNewsPosts())
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/newsFeed", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun createPost(
         @RequestPart("newsPost") dto: NewPostDTO,
@@ -47,6 +50,7 @@ class NewsFeedController(
         return ResponseEntity.created(uri).body(createdPost)
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/newsFeed/{id}")
     fun updateMenuItem(
         @PathVariable id: Long,
@@ -57,6 +61,7 @@ class NewsFeedController(
         return ResponseEntity.ok(updatedMenuItem)
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/newsFeed/{id}")
     fun deletePost(@PathVariable id: Long): ResponseEntity<Void> {
         newsPostService.deleteNewsPost(id)
@@ -86,6 +91,4 @@ class TaskExceptionHandler {
     }
 
 }
-
-
 

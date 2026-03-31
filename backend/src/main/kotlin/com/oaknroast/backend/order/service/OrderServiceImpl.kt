@@ -17,8 +17,11 @@ import com.oaknroast.backend.order.model.OrderItem
 import com.oaknroast.backend.order.repository.OrderItemRepository
 import com.oaknroast.backend.order.repository.OrderRepository
 import com.oaknroast.backend.order.validator.OrderItemValidator
+import com.oaknroast.backend.services.CurrentUserService
 import org.springframework.context.ApplicationEventPublisher
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import org.springframework.web.server.ResponseStatusException
 
 @Service
 class OrderServiceImpl
@@ -29,7 +32,8 @@ class OrderServiceImpl
     private val mapper: OrderMapper,
     private val itemMapper: OrderItemMapper,
     private val itemValidator: OrderItemValidator,
-    private val eventPublisher: ApplicationEventPublisher
+    private val eventPublisher: ApplicationEventPublisher,
+            private val currentUserService: CurrentUserService
 
 ) : OrderService {
 
@@ -41,10 +45,14 @@ class OrderServiceImpl
     }
 
     override fun getOrderById(id: Long): OrderDTO {
-        return mapper.toDTO((getEntityById(id)))
+
+        val order =  mapper.toDTO((getEntityById(id)))
+        currentUserService.verifyCustomerOwnershipOrThrow(order.userId)
+        return order
     }
 
     override fun getAllOrders(): MutableList<OrderDTO> {
+
         val orders = orderRepository.findAll()
         val orderDTOs = mutableListOf<OrderDTO>()
         for (order in orders) {
@@ -82,6 +90,17 @@ class OrderServiceImpl
         }
         catch (e: Exception) {
            throw InvalidStatusException(status)
+        }
+
+        if(status.uppercase() == "CANCELLED") {
+            currentUserService.verifyCustomerOwnershipOrThrow(order.user.id!!)
+        }
+
+        if(status.uppercase() !== "CANCELLED" && currentUserService.hasRole("CUSTOMER")){
+            throw ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "You can only access your own resources"
+            )
         }
 
         order.orderStatus = statusEnum

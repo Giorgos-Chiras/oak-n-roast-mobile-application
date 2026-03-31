@@ -35,25 +35,5 @@ class UserExceptionHandler {
             )
     }
 
-    @ExceptionHandler(IllegalArgumentException::class)
-    fun handleBadRequest(ex: IllegalArgumentException): ResponseEntity<ErrorResponse> {
-        return ResponseEntity
-            .status(HttpStatus.BAD_REQUEST)
-            .body(
-                ErrorResponse(
-                    message = ex.message ?: "Invalid request"
-                )
-            )
-    }
 
-    @ExceptionHandler(Exception::class)
-    fun handleGeneric(ex: Exception): ResponseEntity<ErrorResponse> {
-        return ResponseEntity
-            .status(HttpStatus.INTERNAL_SERVER_ERROR)
-            .body(
-                ErrorResponse(
-                    message = ex.message ?: "Unexpected error"
-                )
-            )
-    }
 }
