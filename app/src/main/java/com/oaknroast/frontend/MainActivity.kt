@@ -281,7 +281,8 @@ fun OakNRoastApp() {
                         sessionManager.clearSession()
                         authViewModel.clearState()
                         currentScreen = AppScreen.Auth
-                    }
+                    },
+                    orderRepository = orderRepository
                 )
             }
 

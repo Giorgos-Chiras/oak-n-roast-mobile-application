@@ -234,7 +234,7 @@ fun CouponDetailsBottomSheet(
 
                         DetailRow(
                             label = "Expires",
-                            value = formatCouponExpiryDate(coupon?.expiryDate)
+                            value = formatDate(coupon?.expiryDate)
                         )
 
                         if (userCoupon.redeemedAt != null) {

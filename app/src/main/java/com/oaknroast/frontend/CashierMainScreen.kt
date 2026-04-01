@@ -25,21 +25,24 @@ import com.oaknroast.frontend.model.CashbackDTOs.response.CashbackLookupResponse
 import com.oaknroast.frontend.model.CouponDTOs.CouponLookupResponse
 import com.oaknroast.frontend.repository.CashbackRepository
 import com.oaknroast.frontend.repository.CouponRepository
+import com.oaknroast.frontend.repository.OrderRepository
 import com.oaknroast.frontend.ui.CashierScanFlowScreen
 import com.oaknroast.frontend.ui.components.AppBackground
 import com.oaknroast.frontend.ui.navigation.CashierTab
 import com.oaknroast.frontend.ui.screens.AccountSettingsScreen
-import com.oaknroast.frontend.ui.screens.CashierOrdersScreen
 import com.oaknroast.frontend.ui.screens.cashier.CashierActionScreen
+import com.oaknroast.frontend.ui.screens.cashier.CashierOrdersScreen
 import com.oaknroast.frontend.ui.screens.cashier.CashierScanScreen
+import com.oaknroast.frontend.viewmodel.cashier.CashierOrdersViewModel
+import com.oaknroast.frontend.viewmodel.cashier.CashierOrdersViewModelFactory
 import com.oaknroast.frontend.viewmodel.cashier.CashierScanViewModel
 import com.oaknroast.frontend.viewmodel.cashier.CashierScanViewModelFactory
 import kotlinx.coroutines.launch
-
 @Composable
 fun CashierMainScreen(
     cashbackRepository: CashbackRepository,
     couponRepository: CouponRepository,
+    orderRepository: OrderRepository,
     cashierUserId: Long?,
     onLogout: () -> Unit
 ) {
@@ -51,11 +54,16 @@ fun CashierMainScreen(
         var couponResult by remember { mutableStateOf<CouponLookupResponse?>(null) }
         var lookupMethod by remember { mutableStateOf(LookupMethod.QR) }
 
+
         val cashierScanViewModel: CashierScanViewModel = viewModel(
             factory = CashierScanViewModelFactory(
                 cashbackRepository = cashbackRepository,
                 couponRepository = couponRepository
             )
+        )
+
+        val cashierOrdersViewModel: CashierOrdersViewModel = viewModel(
+            factory = CashierOrdersViewModelFactory(orderRepository)
         )
 
         val context = LocalContext.current
@@ -240,7 +248,9 @@ fun CashierMainScreen(
                     }
 
                     CashierTab.ORDERS -> {
-                        CashierOrdersScreen()
+                        CashierOrdersScreen(
+                            viewModel = cashierOrdersViewModel
+                        )
                     }
 
                     CashierTab.ACCOUNT -> {
