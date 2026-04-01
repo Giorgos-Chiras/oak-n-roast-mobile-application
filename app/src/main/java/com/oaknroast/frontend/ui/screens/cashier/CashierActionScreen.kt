@@ -17,8 +17,8 @@ fun CashierActionScreen(
     cashbackResult: CashbackLookupResponse?,
     couponResult: CouponLookupResponse?,
     onBackClick: () -> Unit,
-    onEarnClick: (userId: Long, amount: BigDecimal) -> Unit,
-    onRedeemClick: (userId: Long, amount: BigDecimal) -> Unit,
+    onEarnClick: suspend (userId: Long, amount: BigDecimal) -> Result<String>,
+    onRedeemClick: suspend (userId: Long, amount: BigDecimal) -> Result<String>,
     onUseCouponClick: (userCouponId: Long) -> Unit,
     isSubmitting: Boolean = false
 ) {

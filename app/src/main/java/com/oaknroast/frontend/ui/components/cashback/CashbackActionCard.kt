@@ -4,11 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.model.CashbackDTOs.response.CashbackLookupResponse
@@ -20,20 +17,24 @@ import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
 import com.oaknroast.frontend.ui.theme.TextMuted
+import kotlinx.coroutines.launch
 import java.math.BigDecimal
 
 @Composable
 fun CashbackActionCard(
     data: CashbackLookupResponse,
     modifier: Modifier = Modifier,
-    onEarnClick: (BigDecimal) -> Unit,
-    onRedeemClick: (BigDecimal) -> Unit,
+    onEarnClick: suspend (BigDecimal) -> Result<String>,
+    onRedeemClick: suspend (BigDecimal) -> Result<String>,
     isLoading: Boolean = false
 ) {
     var orderAmount by rememberSaveable { mutableStateOf("") }
+    var successMessage by remember { mutableStateOf<String?>(null) }
 
     val parsedAmount = orderAmount.toBigDecimalOrNull()
     val canSubmit = parsedAmount != null && parsedAmount > BigDecimal.ZERO && !isLoading
+
+    val scope = rememberCoroutineScope()
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -47,12 +48,18 @@ fun CashbackActionCard(
             TitleText(text = data.customerName)
 
             Spacer(modifier = Modifier.height(8.dp))
+
             SubtitleText(text = "Phone: ${data.phoneNumber}")
 
             Spacer(modifier = Modifier.height(8.dp))
-            SubtitleText(text = "Available Balance", color = TextMuted)
+
+            SubtitleText(
+                text = "Available Balance",
+                color = TextMuted
+            )
 
             Spacer(modifier = Modifier.height(4.dp))
+
             TitleText(
                 text = "€${data.availableBalance}",
                 color = OakOrange
@@ -63,18 +70,46 @@ fun CashbackActionCard(
             TextField(
                 value = orderAmount,
                 onValueChange = { input ->
-                    orderAmount = input.filter { it.isDigit() || it == '.' }
+                    val cleaned = input
+                        .filter { it.isDigit() || it == '.' }
+                        .let { value ->
+                            val firstDotIndex = value.indexOf('.')
+                            if (firstDotIndex == -1) value
+                            else {
+                                value.substring(0, firstDotIndex + 1) +
+                                        value.substring(firstDotIndex + 1).replace(".", "")
+                            }
+                        }
+
+                    orderAmount = cleaned
+                    successMessage = null
                 },
                 label = "Purchase amount",
-                placeholder = "Enter purchase amount"
+                placeholder = "0.00"
             )
+
+            successMessage?.let {
+                Spacer(modifier = Modifier.height(12.dp))
+                SubtitleText(
+                    text = it,
+                    color = OakOrange
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
             PrimaryButton(
                 text = if (isLoading) "Please wait..." else "Earn Cashback",
                 onClick = {
-                    parsedAmount?.let(onEarnClick)
+                    parsedAmount?.let { amount ->
+                        scope.launch {
+                            onEarnClick(amount)
+                                .onSuccess { message ->
+                                    successMessage = message
+                                    orderAmount = ""
+                                }
+                        }
+                    }
                 },
                 enabled = canSubmit
             )
@@ -84,7 +119,15 @@ fun CashbackActionCard(
             SecondaryButton(
                 text = "Redeem Cashback",
                 onClick = {
-                    parsedAmount?.let(onRedeemClick)
+                    parsedAmount?.let { amount ->
+                        scope.launch {
+                            onRedeemClick(amount)
+                                .onSuccess { message ->
+                                    successMessage = message
+                                    orderAmount = ""
+                                }
+                        }
+                    }
                 },
                 enabled = canSubmit
             )

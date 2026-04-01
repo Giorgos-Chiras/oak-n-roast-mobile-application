@@ -36,13 +36,14 @@ fun CashierScanScreen(
 
     var showScannerSheet by remember { mutableStateOf(false) }
     var qrErrorMessage by remember { mutableStateOf<String?>(null) }
+    var lastLookupMethod by remember { mutableStateOf(LookupMethod.QR) }
 
     val isLoading = uiState is CashierScanUiState.Loading
 
     LaunchedEffect(uiState) {
         when (val state = uiState) {
             is CashierScanUiState.CashbackFound -> {
-                onCashbackFound(state.data)
+                onCashbackFound(state.data, lastLookupMethod)
             }
 
             is CashierScanUiState.CouponFound -> {
@@ -123,6 +124,7 @@ fun CashierScanScreen(
             isLoading = isLoading,
             onLookup = { fullPhoneNumber ->
                 qrErrorMessage = null
+                lastLookupMethod = LookupMethod.PHONE
                 viewModel.lookupCustomerByPhone(fullPhoneNumber)
             },
             onBackToScan = {
@@ -146,9 +148,16 @@ fun CashierScanScreen(
                 }
 
                 when (payload.type) {
-                    "cashback" -> viewModel.lookupCashbackByQr(rawValue)
-                    "coupon" -> viewModel.lookupCouponByQr(rawValue)
-                    else -> qrErrorMessage = "Unsupported QR code type"
+                    "cashback" -> {
+                        lastLookupMethod = LookupMethod.QR
+                        viewModel.lookupCashbackByQr(rawValue)
+                    }
+                    "coupon" -> {
+                        viewModel.lookupCouponByQr(rawValue)
+                    }
+                    else -> {
+                        qrErrorMessage = "Unsupported QR code type"
+                    }
                 }
             }
         )

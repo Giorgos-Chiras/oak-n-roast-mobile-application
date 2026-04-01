@@ -42,13 +42,14 @@ fun CashierMainScreen(
     couponRepository: CouponRepository,
     cashierUserId: Long?,
     onLogout: () -> Unit
-){
+) {
     AppBackground {
         var selectedTab by remember { mutableStateOf(CashierTab.SCAN) }
         var scanFlowScreen by remember { mutableStateOf(CashierScanFlowScreen.SCAN) }
 
         var cashbackResult by remember { mutableStateOf<CashbackLookupResponse?>(null) }
         var couponResult by remember { mutableStateOf<CouponLookupResponse?>(null) }
+        var lookupMethod by remember { mutableStateOf(LookupMethod.QR) }
 
         val cashierScanViewModel: CashierScanViewModel = viewModel(
             factory = CashierScanViewModelFactory(
@@ -60,7 +61,6 @@ fun CashierMainScreen(
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
         var isSubmitting by remember { mutableStateOf(false) }
-        var lookupMethod by remember { mutableStateOf(LookupMethod.QR) }
 
         Scaffold(
             containerColor = Color.Transparent,
@@ -124,7 +124,8 @@ fun CashierMainScreen(
                             CashierScanFlowScreen.SCAN -> {
                                 CashierScanScreen(
                                     viewModel = cashierScanViewModel,
-                                    onCashbackFound = { response ->
+                                    onCashbackFound = { response, method ->
+                                        lookupMethod = method
                                         cashbackResult = response
                                         couponResult = null
                                         scanFlowScreen = CashierScanFlowScreen.DETAILS
@@ -149,76 +150,58 @@ fun CashierMainScreen(
                                         scanFlowScreen = CashierScanFlowScreen.SCAN
                                     },
                                     onEarnClick = { userId, amount ->
-                                        scope.launch {
+                                        val actualCashierUserId = cashierUserId
+                                        if (actualCashierUserId == null) {
+                                            Result.failure(Exception("Cashier user ID is missing"))
+                                        } else {
                                             isSubmitting = true
 
                                             val result = cashbackRepository.earnCashback(
                                                 EarnCashbackRequest(
                                                     customerUserId = userId,
-                                                    cashierUserId = cashierUserId,
+                                                    cashierUserId = actualCashierUserId,
                                                     orderTotal = amount,
-                                                    lookupMethod = lookupMethod
+                                                    lookupMethod = lookupMethod.name
                                                 )
                                             )
 
                                             isSubmitting = false
 
-                                            result
-                                                .onSuccess { response ->
-                                                    Toast.makeText(
-                                                        context,
-                                                        response.message,
-                                                        Toast.LENGTH_SHORT
-                                                    ).show()
+                                            result.onSuccess { response ->
+                                                cashbackResult = cashbackResult?.copy(
+                                                    availableBalance = response.newBalance
+                                                )
+                                            }
 
-                                                    cashbackResult = cashbackResult?.copy(
-                                                        availableBalance = response.newBalance
-                                                    )
-                                                }
-                                                .onFailure { error ->
-                                                    Toast.makeText(
-                                                        context,
-                                                        error.message ?: "Failed to earn cashback",
-                                                        Toast.LENGTH_SHORT
-                                                    ).show()
-                                                }
+                                            result.map { "Cashback earned" }
                                         }
                                     },
                                     onRedeemClick = { userId, amount ->
-                                        scope.launch {
+                                        val actualCashierUserId = cashierUserId
+                                        if (actualCashierUserId == null) {
+                                            Result.failure(Exception("Cashier user ID is missing"))
+                                        } else {
                                             isSubmitting = true
 
                                             val result = cashbackRepository.redeemCashback(
                                                 RedeemCashbackRequest(
                                                     customerUserId = userId,
-                                                    cashierUserId = cashierUserId,
+                                                    cashierUserId = actualCashierUserId,
                                                     orderTotal = amount,
                                                     requestedAmount = null,
-                                                    lookupMethod = lookupMethod
+                                                    lookupMethod = lookupMethod.name
                                                 )
                                             )
 
                                             isSubmitting = false
 
-                                            result
-                                                .onSuccess { response ->
-                                                    Toast.makeText(
-                                                        context,
-                                                        response.message,
-                                                        Toast.LENGTH_SHORT
-                                                    ).show()
+                                            result.onSuccess { response ->
+                                                cashbackResult = cashbackResult?.copy(
+                                                    availableBalance = response.newBalance
+                                                )
+                                            }
 
-                                                    cashbackResult = cashbackResult?.copy(
-                                                        availableBalance = response.newBalance
-                                                    )
-                                                }
-                                                .onFailure { error ->
-                                                    Toast.makeText(
-                                                        context,
-                                                        error.message ?: "Failed to redeem cashback",
-                                                        Toast.LENGTH_SHORT
-                                                    ).show()
-                                                }
+                                            result.map { "Cashback redeemed" }
                                         }
                                     },
                                     onUseCouponClick = { userCouponId ->
