@@ -4,26 +4,24 @@ import OrderDTO
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.EmptyStateCard
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 import com.oaknroast.frontend.ui.components.orders.OrderDetailsItemCard
-import com.oaknroast.frontend.ui.components.text.BodyText
-import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
-import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
 import com.oaknroast.frontend.ui.theme.TextPrimary
 import com.oaknroast.frontend.ui.theme.TextSecondary
@@ -42,20 +40,74 @@ fun CashierOrderDetailsSheet(
 ) {
     val scrollState = rememberScrollState()
     val status = order.orderStatus.orEmpty()
+    var showCancelConfirmation by remember { mutableStateOf(false) }
+
+    val statusColors = cashierStatusColors(status)
+
+    val displayCustomerName = customerName
+        ?: order.userName
+        ?: "Customer"
+
+    val displayPhoneNumber = order.phoneNumber ?: "No phone number"
+
+    if (showCancelConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showCancelConfirmation = false },
+            shape = RoundedCornerShape(24.dp),
+            containerColor = SurfaceWhite,
+            title = {
+                Text(
+                    text = "Cancel order?",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = TextPrimary
+                )
+            },
+            text = {
+                Text(
+                    text = "Are you sure you want to cancel Order #${order.id ?: "-"}? This action cannot be undone.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showCancelConfirmation = false
+                        onCancelClick()
+                    }
+                ) {
+                    Text(
+                        text = "Yes, cancel",
+                        color = statusDanger()
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showCancelConfirmation = false }
+                ) {
+                    Text(
+                        text = "Keep order",
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        )
+    }
 
     Column(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .navigationBarsPadding()
             .verticalScroll(scrollState)
-            .padding(16.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         TitleText(
             text = "Order #${order.id ?: "-"}",
-            color = OakOrange
+            color = TextPrimary
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         CashierOrderStatusBadge(status = status)
 
@@ -63,63 +115,107 @@ fun CashierOrderDetailsSheet(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
-            border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.14f))
+            border = BorderStroke(1.dp, statusColors.border.copy(alpha = 0.30f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
-            Column(modifier = Modifier.padding(18.dp)) {
-                SubtitleText(
-                    text = customerName ?: "User #${order.userId}",
-                    color = TextPrimary
-                )
+            Column(
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = displayCustomerName,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = TextPrimary
+                    )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = displayPhoneNumber,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary
+                    )
 
-                BodyText(
-                    text = "Created: ${formatOrderDateTime(order.createdAt)}",
-                    color = TextSecondary
-                )
-
-                Spacer(modifier = Modifier.height(14.dp))
+                    Text(
+                        text = "Created ${formatOrderDateTime(order.createdAt)}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary
+                    )
+                }
 
                 Card(
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(22.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = OakOrange.copy(alpha = 0.08f)
+                        containerColor = statusColors.container.copy(alpha = 0.22f)
                     ),
-                    border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.25f))
+                    border = BorderStroke(1.dp, statusColors.border.copy(alpha = 0.32f))
                 ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Text(
-                            text = "Pickup Time",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = OakOrange
-                        )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 15.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Pickup Time",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = statusColors.text
+                            )
 
-                        Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
 
-                        Text(
-                            text = formatPickupTime(order.pickupTime),
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = OakOrange
+                            Text(
+                                text = formatPickupTime(order.pickupTime),
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = TextPrimary
+                            )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .clip(CircleShape)
+                                .background(statusColors.border)
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Total",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = TextSecondary
+                        )
 
-                Text(
-                    text = "€${"%.2f".format(order.finalAmount ?: 0.0)}",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = TextPrimary
-                )
+                        Spacer(modifier = Modifier.height(2.dp))
+
+                        Text(
+                            text = "€${"%.2f".format(order.finalAmount ?: 0.0)}",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = TextPrimary
+                        )
+                    }
+
+                    Text(
+                        text = "${order.items.size} item${if (order.items.size == 1) "" else "s"}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary
+                    )
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
-        SubtitleText(
+        Text(
             text = "Items",
+            style = MaterialTheme.typography.titleMedium,
             color = TextPrimary
         )
 
@@ -137,22 +233,22 @@ fun CashierOrderDetailsSheet(
             }
         }
 
-        Spacer(modifier = Modifier.height(22.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         when (status.uppercase()) {
             "PENDING" -> {
                 PrimaryButton(
                     text = "Accept Order",
                     onClick = onAcceptClick,
-                    containerColor = Color(0xFF1E88E5)
+                    containerColor = MaterialTheme.colorScheme.primary
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
 
                 SecondaryButton(
                     text = "Cancel Order",
-                    onClick = onCancelClick,
-                    containerColor = Color(0xFFC62828),
+                    onClick = { showCancelConfirmation = true },
+                    containerColor = statusDanger(),
                     contentColor = Color.White
                 )
             }
@@ -161,15 +257,15 @@ fun CashierOrderDetailsSheet(
                 PrimaryButton(
                     text = "Mark Ready",
                     onClick = onReadyClick,
-                    containerColor = Color(0xFF2E7D32)
+                    containerColor = statusSuccess()
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
 
                 SecondaryButton(
                     text = "Cancel Order",
-                    onClick = onCancelClick,
-                    containerColor = Color(0xFFC62828),
+                    onClick = { showCancelConfirmation = true },
+                    containerColor = statusDanger(),
                     contentColor = Color.White
                 )
             }
@@ -178,7 +274,7 @@ fun CashierOrderDetailsSheet(
                 PrimaryButton(
                     text = "Complete Order",
                     onClick = onCompleteClick,
-                    containerColor = Color(0xFF2E7D32)
+                    containerColor = statusSuccess()
                 )
             }
 
@@ -202,3 +298,5 @@ fun CashierOrderDetailsSheet(
         Spacer(modifier = Modifier.height(16.dp))
     }
 }
+
+

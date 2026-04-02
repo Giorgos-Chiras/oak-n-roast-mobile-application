@@ -5,10 +5,7 @@ import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -147,9 +144,14 @@ fun CashierOrdersScreen(
                 }
 
                 state.selectedOrder?.let { selectedOrder ->
+                    val sheetState = rememberModalBottomSheetState(
+                        skipPartiallyExpanded = true
+                    )
                     ModalBottomSheet(
                         onDismissRequest = { viewModel.closeSelectedOrder() },
-                        containerColor = Background
+                        containerColor = Background,
+                        sheetState = sheetState,
+                        modifier = Modifier.fillMaxSize(),
                     ) {
                         CashierOrderDetailsSheet(
                             order = selectedOrder,
