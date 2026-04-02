@@ -34,7 +34,7 @@ class CashierScanViewModel(
                 }
                 .onFailure { error ->
                     _uiState.value = CashierScanUiState.Error(
-                        error.message ?: "Failed to lookup customer"
+                        "No user found for phone number $phoneNumber",
                     )
                 }
         }

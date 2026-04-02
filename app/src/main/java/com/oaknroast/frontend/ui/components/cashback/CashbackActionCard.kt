@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -25,11 +26,12 @@ fun CashbackActionCard(
     data: CashbackLookupResponse,
     modifier: Modifier = Modifier,
     onEarnClick: suspend (BigDecimal) -> Result<String>,
-    onRedeemClick: suspend (BigDecimal) -> Result<String>,
+    onRedeemClick: suspend (BigDecimal) -> Result<BigDecimal>,
     isLoading: Boolean = false
 ) {
     var orderAmount by rememberSaveable { mutableStateOf("") }
     var successMessage by remember { mutableStateOf<String?>(null) }
+    var redeemedAmountMessage by remember { mutableStateOf<String?>(null) }
 
     val parsedAmount = orderAmount.toBigDecimalOrNull()
     val canSubmit = parsedAmount != null && parsedAmount > BigDecimal.ZERO && !isLoading
@@ -83,9 +85,13 @@ fun CashbackActionCard(
 
                     orderAmount = cleaned
                     successMessage = null
+                    redeemedAmountMessage = null
                 },
                 label = "Purchase amount",
-                placeholder = "0.00"
+                placeholder = "0.00",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
             )
 
             successMessage?.let {
@@ -93,6 +99,14 @@ fun CashbackActionCard(
                 SubtitleText(
                     text = it,
                     color = OakOrange
+                )
+            }
+
+            redeemedAmountMessage?.let {
+                Spacer(modifier = Modifier.height(8.dp))
+                SubtitleText(
+                    text = it,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
 
@@ -106,6 +120,7 @@ fun CashbackActionCard(
                             onEarnClick(amount)
                                 .onSuccess { message ->
                                     successMessage = message
+                                    redeemedAmountMessage = null
                                     orderAmount = ""
                                 }
                         }
@@ -122,8 +137,10 @@ fun CashbackActionCard(
                     parsedAmount?.let { amount ->
                         scope.launch {
                             onRedeemClick(amount)
-                                .onSuccess { message ->
-                                    successMessage = message
+                                .onSuccess { redeemedAmount ->
+                                    successMessage = "Cashback redeemed successfully"
+                                    redeemedAmountMessage =
+                                        "Redeemed: €${redeemedAmount.setScale(2, java.math.RoundingMode.HALF_UP)}"
                                     orderAmount = ""
                                 }
                         }

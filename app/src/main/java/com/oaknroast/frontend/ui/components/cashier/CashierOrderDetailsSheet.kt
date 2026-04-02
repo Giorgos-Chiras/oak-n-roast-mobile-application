@@ -48,7 +48,11 @@ fun CashierOrderDetailsSheet(
         ?: order.userName
         ?: "Customer"
 
-    val displayPhoneNumber = order.phoneNumber ?: "No phone number"
+    var displayPhoneNumber = "No Phone Number"
+
+    if(order.phoneNumber != null){
+        displayPhoneNumber = formatPhoneNumber(order.phoneNumber)
+    }
 
     if (showCancelConfirmation) {
         AlertDialog(
@@ -166,9 +170,8 @@ fun CashierOrderDetailsSheet(
 
                             Spacer(modifier = Modifier.height(4.dp))
 
-                            Text(
+                            TitleText(
                                 text = formatPickupTime(order.pickupTime),
-                                style = MaterialTheme.typography.headlineSmall,
                                 color = TextPrimary
                             )
                         }
@@ -297,6 +300,22 @@ fun CashierOrderDetailsSheet(
 
         Spacer(modifier = Modifier.height(16.dp))
     }
+}
+
+fun formatPhoneNumber(phoneNumber: String?): String {
+
+    if(phoneNumber == null) return ""
+
+    if(phoneNumber.startsWith("+357")){
+
+            return phoneNumber.replace("+357","")
+        }
+
+    if(phoneNumber.startsWith("+30")){
+        return phoneNumber.replace("+30", "+30 ")
+    }
+
+    return phoneNumber
 }
 
 

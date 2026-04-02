@@ -29,17 +29,19 @@ import com.oaknroast.frontend.utils.formatPickupTime
 @Composable
 fun CashierOrderListCard(
     order: OrderDTO,
-    customerName: String? = null,
     onClick: () -> Unit
 ) {
     val status = order.orderStatus.orEmpty()
     val statusColors = cashierStatusColors(status)
 
-    val displayCustomerName = customerName
-        ?: order.userName
+    val displayCustomerName = order.userName
         ?: "Customer"
 
-    val displayPhoneNumber = order.phoneNumber ?: "No phone number"
+    var displayPhoneNumber = "No Phone Number"
+
+    if(order.phoneNumber != null){
+        displayPhoneNumber = formatPhoneNumber(order.phoneNumber)
+    }
 
     Card(
         modifier = Modifier

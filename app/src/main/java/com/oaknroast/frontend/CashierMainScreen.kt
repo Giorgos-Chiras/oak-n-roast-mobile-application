@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.ReceiptLong
@@ -32,12 +33,14 @@ import com.oaknroast.frontend.ui.navigation.CashierTab
 import com.oaknroast.frontend.ui.screens.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.cashier.CashierActionScreen
 import com.oaknroast.frontend.ui.screens.cashier.CashierOrdersScreen
+import com.oaknroast.frontend.ui.screens.cashier.CashierPreviousOrdersTabScreen
 import com.oaknroast.frontend.ui.screens.cashier.CashierScanScreen
 import com.oaknroast.frontend.viewmodel.cashier.CashierOrdersViewModel
 import com.oaknroast.frontend.viewmodel.cashier.CashierOrdersViewModelFactory
 import com.oaknroast.frontend.viewmodel.cashier.CashierScanViewModel
 import com.oaknroast.frontend.viewmodel.cashier.CashierScanViewModelFactory
 import kotlinx.coroutines.launch
+
 @Composable
 fun CashierMainScreen(
     cashbackRepository: CashbackRepository,
@@ -53,7 +56,6 @@ fun CashierMainScreen(
         var cashbackResult by remember { mutableStateOf<CashbackLookupResponse?>(null) }
         var couponResult by remember { mutableStateOf<CouponLookupResponse?>(null) }
         var lookupMethod by remember { mutableStateOf(LookupMethod.QR) }
-
 
         val cashierScanViewModel: CashierScanViewModel = viewModel(
             factory = CashierScanViewModelFactory(
@@ -74,7 +76,6 @@ fun CashierMainScreen(
             containerColor = Color.Transparent,
             bottomBar = {
                 BottomAppBar(
-                    windowInsets = WindowInsets.navigationBars,
                     containerColor = MaterialTheme.colorScheme.primary,
                     tonalElevation = 0.dp,
                     modifier = Modifier.clip(
@@ -104,6 +105,16 @@ fun CashierMainScreen(
                             selected = selectedTab == CashierTab.ORDERS,
                             onClick = {
                                 selectedTab = CashierTab.ORDERS
+                            },
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+
+                        ModernNavIcon(
+                            icon = Icons.Default.History,
+                            contentDescription = "Previous",
+                            selected = selectedTab == CashierTab.PREVIOUS_ORDERS,
+                            onClick = {
+                                selectedTab = CashierTab.PREVIOUS_ORDERS
                             },
                             tint = MaterialTheme.colorScheme.onPrimary
                         )
@@ -249,6 +260,15 @@ fun CashierMainScreen(
 
                     CashierTab.ORDERS -> {
                         CashierOrdersScreen(
+                            viewModel = cashierOrdersViewModel,
+                            onFindPreviousOrdersClick = {
+                                selectedTab = CashierTab.PREVIOUS_ORDERS
+                            }
+                        )
+                    }
+
+                    CashierTab.PREVIOUS_ORDERS -> {
+                        CashierPreviousOrdersTabScreen(
                             viewModel = cashierOrdersViewModel
                         )
                     }

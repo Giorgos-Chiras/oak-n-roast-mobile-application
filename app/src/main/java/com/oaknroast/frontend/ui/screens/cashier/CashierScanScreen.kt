@@ -21,6 +21,7 @@ import com.oaknroast.frontend.ui.components.cashier.CashierPhoneLookupSection
 import com.oaknroast.frontend.ui.components.cashier.CouponScannerBottomSheet
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.utils.QrParser
 import com.oaknroast.frontend.viewmodel.cashier.CashierScanUiState
 import com.oaknroast.frontend.viewmodel.cashier.CashierScanViewModel
@@ -64,16 +65,19 @@ fun CashierScanScreen(
         }
     }
 
+
+    OakHeader()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 24.dp, vertical = 24.dp)
     ) {
-        OakHeader()
 
-        Spacer(modifier = Modifier.height(24.dp))
 
-        TitleText(text = "Cashier Scanner")
+        TitleText(text = "Coupons & Cashback",
+            color = OakOrange
+        )
 
         Spacer(modifier = Modifier.height(8.dp))
 

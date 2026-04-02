@@ -27,6 +27,7 @@ class CashierOrdersViewModel(
 
     private var pollingJob: Job? = null
     private var allOrdersCache: List<OrderDTO> = emptyList()
+    private var previousOrdersPhoneQuery: String = ""
 
     init {
         loadOrders()
@@ -50,15 +51,22 @@ class CashierOrdersViewModel(
                         .sortForCashier()
 
                     val selectedDate = current?.selectedPreviousDate
-                    val previousOrders = if (selectedDate != null) {
-                        orders
-                            .filter { !it.isTodayOrder() && it.isOnDate(selectedDate) }
-                            .sortedByDescending { it.createdAtMillis() }
-                    } else {
-                        emptyList()
+                    val selectedId = current?.selectedOrder?.id
+
+                    val previousOrders = when {
+                        previousOrdersPhoneQuery.isNotBlank() -> {
+                            filterPreviousOrdersByPhone(previousOrdersPhoneQuery)
+                        }
+
+                        selectedDate != null -> {
+                            orders
+                                .filter { !it.isTodayOrder() && it.isOnDate(selectedDate) }
+                                .sortedByDescending { it.createdAtMillis() }
+                        }
+
+                        else -> emptyList()
                     }
 
-                    val selectedId = current?.selectedOrder?.id
                     val selectedOrder = orders.find { it.id == selectedId }
 
                     _uiState.value = CashierOrdersUiState.Success(
@@ -89,6 +97,8 @@ class CashierOrdersViewModel(
     }
 
     fun setPreviousOrdersDate(date: LocalDate) {
+        previousOrdersPhoneQuery = ""
+
         val current = _uiState.value as? CashierOrdersUiState.Success ?: return
 
         val previousOrders = allOrdersCache
@@ -105,9 +115,52 @@ class CashierOrdersViewModel(
 
     fun clearPreviousOrdersDate() {
         val current = _uiState.value as? CashierOrdersUiState.Success ?: return
+
         _uiState.value = current.copy(
             selectedPreviousDate = null,
-            previousOrders = emptyList(),
+            previousOrders = if (previousOrdersPhoneQuery.isNotBlank()) {
+                filterPreviousOrdersByPhone(previousOrdersPhoneQuery)
+            } else {
+                emptyList()
+            },
+            previousOrdersVisibleCount = 10,
+            isLoadingPreviousOrders = false
+        )
+    }
+
+    fun setPreviousOrdersPhoneQuery(query: String) {
+        previousOrdersPhoneQuery = query.filter(Char::isDigit)
+    }
+
+    fun searchPreviousOrdersByPhone() {
+        val current = _uiState.value as? CashierOrdersUiState.Success ?: return
+
+        val previousOrders = if (previousOrdersPhoneQuery.isBlank()) {
+            emptyList()
+        } else {
+            filterPreviousOrdersByPhone(previousOrdersPhoneQuery)
+        }
+
+        _uiState.value = current.copy(
+            selectedPreviousDate = null,
+            previousOrders = previousOrders,
+            previousOrdersVisibleCount = 10,
+            isLoadingPreviousOrders = false
+        )
+    }
+
+    fun clearPreviousOrdersPhoneSearch() {
+        previousOrdersPhoneQuery = ""
+        val current = _uiState.value as? CashierOrdersUiState.Success ?: return
+
+        _uiState.value = current.copy(
+            previousOrders = if (current.selectedPreviousDate != null) {
+                allOrdersCache
+                    .filter { !it.isTodayOrder() && it.isOnDate(current.selectedPreviousDate) }
+                    .sortedByDescending { it.createdAtMillis() }
+            } else {
+                emptyList()
+            },
             previousOrdersVisibleCount = 10,
             isLoadingPreviousOrders = false
         )
@@ -135,6 +188,19 @@ class CashierOrdersViewModel(
                     )
                 }
         }
+    }
+
+    private fun filterPreviousOrdersByPhone(query: String): List<OrderDTO> {
+        return allOrdersCache
+            .filter { !it.isTodayOrder() }
+            .filter { order ->
+                val digitsOnlyPhone = order.phoneNumber
+                    ?.filter(Char::isDigit)
+                    .orEmpty()
+
+                digitsOnlyPhone.contains(query)
+            }
+            .sortedByDescending { it.createdAtMillis() }
     }
 
     private fun startPolling() {

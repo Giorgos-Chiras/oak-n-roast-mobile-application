@@ -12,6 +12,7 @@ import com.oaknroast.frontend.ui.components.dropdown.CountryCodeDropdown
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.theme.OakOrange
 
 
 @Composable
@@ -35,7 +36,9 @@ fun CashierPhoneLookupSection(
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
-        TitleText(text = "Find Customer")
+        TitleText(text = "Find Customer",
+            color = OakOrange
+        )
 
         Spacer(modifier = Modifier.height(8.dp))
 
