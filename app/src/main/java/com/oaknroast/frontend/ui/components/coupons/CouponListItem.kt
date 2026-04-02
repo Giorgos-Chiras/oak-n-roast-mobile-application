@@ -22,7 +22,7 @@ import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.WhitePrimary
 import com.oaknroast.frontend.utils.formatDateTime
-import com.oaknroast.frontend.utils.formatCouponExpiryDate
+import com.oaknroast.frontend.utils.formatDate
 
 @Composable
 fun CouponListItem(
@@ -132,7 +132,7 @@ fun CouponListItem(
 
             DetailRow(
                 label = "Expires",
-                value = formatCouponExpiryDate(couponDetails?.expiryDate),
+                value = formatDate(couponDetails?.expiryDate),
                 valueColor = textColor,
                 labelColor = secondaryTextColor
             )

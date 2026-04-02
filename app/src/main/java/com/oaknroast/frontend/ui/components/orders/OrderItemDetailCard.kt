@@ -112,7 +112,6 @@ fun OrderDetailsItemCard(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // 🔹 Price
             Column(
                 horizontalAlignment = Alignment.End
             ) {

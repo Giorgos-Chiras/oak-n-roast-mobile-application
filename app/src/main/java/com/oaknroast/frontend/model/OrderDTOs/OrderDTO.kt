@@ -7,5 +7,7 @@ data class OrderDTO(
     val createdAt: String?,
     val pickupTime: String?,
     val items: List<OrderItemDTO> = emptyList(),
-    val userId: Long
+    val userId: Long,
+    val userName: String? = null,
+    val phoneNumber: String? = null,
 )

@@ -53,16 +53,3 @@ fun AccountSettingsScreen(
 }
 
 
-@Composable
-fun CashierOrdersScreen() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "Cashier Orders Screen",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-    }
-}

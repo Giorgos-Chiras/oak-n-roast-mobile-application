@@ -30,6 +30,8 @@ fun formatPickupTime(raw: String?): String {
 }
 
 
+
+
 fun formatDateTime(dateTimeString: String): String {
     return try {
         val parsed = LocalDateTime.parse(dateTimeString)
@@ -42,5 +44,15 @@ fun formatDateTime(dateTimeString: String): String {
         parsed.format(formatter)
     } catch (e: Exception) {
         dateTimeString // fallback if parsing fails
+    }
+}
+
+fun formatDate(date: String?): String {
+    return try {
+        if (date == null) return "No expiration"
+        val parsed = LocalDate.parse(date)
+        parsed.format(DateTimeFormatter.ofPattern("dd MMM yyyy"))
+    } catch (e: Exception) {
+        date ?: "No expiration"
     }
 }

@@ -9,7 +9,6 @@ import com.oaknroast.backend.order.model.Order
 import com.oaknroast.backend.order.validator.OrderItemValidator
 import com.oaknroast.backend.order.validator.OrderValidator
 import com.oaknroast.backend.services.CurrentUserService
-import com.oaknroast.backend.user.model.User
 import com.oaknroast.backend.user.repository.UserRepository
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
@@ -36,12 +35,17 @@ class OrderMapper(
         val items: MutableList<OrderItemDTO> = mutableListOf<OrderItemDTO>()
         val userID: Long? = order.user.id
 
+
         val orderItems = order.items
             for (item in orderItems) {
                 items.add(orderItemMapper.toDTO(item))
             }
 
-        return OrderDTO(id, finalAmount, status, createdAt, pickupTime, items, userID!!)
+        val user = userRepository.findById(userID!!)
+        val userName = user.get().fullName
+        val phoneNumber = user.get().phoneNumber
+
+        return OrderDTO(id, finalAmount, status, createdAt, pickupTime, items, userID,userName,phoneNumber,)
     }
 
     fun toEntity(dto: OrderCreateDTO): Order {

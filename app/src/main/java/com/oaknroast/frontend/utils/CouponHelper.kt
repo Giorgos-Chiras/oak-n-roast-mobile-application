@@ -41,12 +41,4 @@ fun getCouponPriority(
     }
 }
 
-fun formatCouponExpiryDate(date: String?): String {
-    return try {
-        if (date == null) return "No expiration"
-        val parsed = LocalDate.parse(date)
-        parsed.format(DateTimeFormatter.ofPattern("dd MMM yyyy"))
-    } catch (e: Exception) {
-        date ?: "No expiration"
-    }
-}
+
