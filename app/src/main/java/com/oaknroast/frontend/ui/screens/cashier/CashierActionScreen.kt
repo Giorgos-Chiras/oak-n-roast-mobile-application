@@ -24,12 +24,13 @@ fun CashierActionScreen(
 ) {
     var showCouponDescription by remember { mutableStateOf(false) }
 
+    OakHeader(onBackClick = onBackClick)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 24.dp, vertical = 24.dp)
     ) {
-        OakHeader(onBackClick = onBackClick)
 
         Spacer(modifier = Modifier.height(24.dp))
 
@@ -46,7 +47,11 @@ fun CashierActionScreen(
                         onEarnClick(cashbackResult.userId, amount)
                     },
                     onRedeemClick = { amount ->
-                        onRedeemClick(cashbackResult.userId, amount)
+                        val result = onRedeemClick(cashbackResult.userId, amount)
+
+                        result.map {
+                            BigDecimal(cashbackResult.availableBalance.toString()).min(amount)
+                        }
                     }
                 )
             }

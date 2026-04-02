@@ -1,5 +1,6 @@
 package com.oaknroast.frontend.ui.screens.cashier
 
+import OakHeader
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
@@ -13,10 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.EmptyStateCard
-import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.cashier.CashierOrderDetailsSheet
 import com.oaknroast.frontend.ui.components.cashier.CashierOrderListCard
-import com.oaknroast.frontend.ui.components.cashier.PreviousOrdersDatePickerField
 import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
@@ -30,145 +29,108 @@ import com.oaknroast.frontend.viewmodel.cashier.CashierOrdersViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CashierOrdersScreen(
-    viewModel: CashierOrdersViewModel
+    viewModel: CashierOrdersViewModel,
+    onFindPreviousOrdersClick: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    when (val state = uiState) {
-        is CashierOrdersUiState.Loading -> {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
-        }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .navigationBarsPadding()
+    ) {
+        OakHeader()
 
-        is CashierOrdersUiState.Error -> {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                BodyText(
-                    text = state.message,
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
-        }
-
-        is CashierOrdersUiState.Success -> {
-            val visiblePreviousOrders =
-                state.previousOrders.take(state.previousOrdersVisibleCount)
-
-            Box(modifier = Modifier.fillMaxSize()) {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+        when (val state = uiState) {
+            is CashierOrdersUiState.Loading -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
                 ) {
-                    item {
-                        TitleText(
-                            text = "Orders",
-                            color = OakOrange
-                        )
-                    }
+                    CircularProgressIndicator()
+                }
+            }
 
-                    item {
-                        SubtitleText(
-                            text = "Today's active orders first. Previous orders by date."
-                        )
-                    }
+            is CashierOrdersUiState.Error -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    BodyText(
+                        text = state.message,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
 
-                    item {
-                        PreviousOrdersDatePickerField(
-                            selectedDate = state.selectedPreviousDate,
-                            onDateSelected = viewModel::setPreviousOrdersDate,
-                            onClear = viewModel::clearPreviousOrdersDate
-                        )
-                    }
-
-                    item {
-                        SubtitleText(
-                            text = "Today's Orders",
-                            color = TextPrimary
-                        )
-                    }
-
-                    if (state.todayOrders.isEmpty()) {
+            is CashierOrdersUiState.Success -> {
+                Box(
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        contentPadding = PaddingValues(bottom = 28.dp)
+                    ) {
                         item {
-                            EmptyStateCard("No orders for today yet.")
-                        }
-                    } else {
-                        items(state.todayOrders) { order ->
-                            CashierOrderListCard(
-                                order = order,
-                                customerName = null,
-                                onClick = { viewModel.selectOrder(order) }
+                            TitleText(
+                                text = "Orders",
+                                color = OakOrange
                             )
                         }
-                    }
 
-                    if (state.selectedPreviousDate != null) {
+
                         item {
-                            Spacer(modifier = Modifier.height(6.dp))
                             SubtitleText(
-                                text = "Previous Orders",
+                                text = "Today's Orders",
                                 color = TextPrimary
                             )
                         }
 
-                        if (visiblePreviousOrders.isEmpty()) {
+                        if (state.todayOrders.isEmpty()) {
                             item {
-                                EmptyStateCard("No orders found for that date.")
+                                EmptyStateCard("No orders for today yet.")
                             }
                         } else {
-                            items(visiblePreviousOrders) { order ->
+                            items(state.todayOrders) { order ->
                                 CashierOrderListCard(
                                     order = order,
-                                    customerName = null,
                                     onClick = { viewModel.selectOrder(order) }
                                 )
                             }
                         }
-
-                        if (state.previousOrders.size > state.previousOrdersVisibleCount) {
-                            item {
-                                PrimaryButton(
-                                    text = "Load More",
-                                    onClick = viewModel::loadMorePreviousOrders
-                                )
-                            }
-                        }
                     }
-                }
 
-                state.selectedOrder?.let { selectedOrder ->
-                    val sheetState = rememberModalBottomSheetState(
-                        skipPartiallyExpanded = true
-                    )
-                    ModalBottomSheet(
-                        onDismissRequest = { viewModel.closeSelectedOrder() },
-                        containerColor = Background,
-                        sheetState = sheetState,
-                        modifier = Modifier.fillMaxSize(),
-                    ) {
-                        CashierOrderDetailsSheet(
-                            order = selectedOrder,
-                            customerName = null,
-                            onAcceptClick = {
-                                selectedOrder.id?.let(viewModel::acceptOrder)
-                            },
-                            onReadyClick = {
-                                selectedOrder.id?.let(viewModel::markReady)
-                            },
-                            onCompleteClick = {
-                                selectedOrder.id?.let(viewModel::markCompleted)
-                            },
-                            onCancelClick = {
-                                selectedOrder.id?.let(viewModel::cancelOrder)
-                            }
+                    state.selectedOrder?.let { selectedOrder ->
+                        val sheetState = rememberModalBottomSheetState(
+                            skipPartiallyExpanded = true
                         )
+
+                        ModalBottomSheet(
+                            onDismissRequest = { viewModel.closeSelectedOrder() },
+                            containerColor = Background,
+                            sheetState = sheetState,
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            CashierOrderDetailsSheet(
+                                order = selectedOrder,
+                                customerName = null,
+                                onAcceptClick = {
+                                    selectedOrder.id?.let(viewModel::acceptOrder)
+                                },
+                                onReadyClick = {
+                                    selectedOrder.id?.let(viewModel::markReady)
+                                },
+                                onCompleteClick = {
+                                    selectedOrder.id?.let(viewModel::markCompleted)
+                                },
+                                onCancelClick = {
+                                    selectedOrder.id?.let(viewModel::cancelOrder)
+                                }
+                            )
+                        }
                     }
                 }
             }

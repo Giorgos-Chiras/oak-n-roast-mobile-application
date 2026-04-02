@@ -13,6 +13,8 @@ import com.oaknroast.backend.user.repository.UserRepository
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 @Service
 class OrderMapper(
@@ -28,7 +30,7 @@ class OrderMapper(
 
         val id: Long? = order.id
         val finalAmount: BigDecimal? = order.finalAmount
-            val status: String? = order.orderStatus.toString()
+        val status: String? = order.orderStatus.toString()
 
         val createdAt: LocalDateTime? = order.createdAt
         val pickupTime: LocalDateTime? = order.pickupTime
@@ -37,15 +39,15 @@ class OrderMapper(
 
 
         val orderItems = order.items
-            for (item in orderItems) {
-                items.add(orderItemMapper.toDTO(item))
-            }
+        for (item in orderItems) {
+            items.add(orderItemMapper.toDTO(item))
+        }
 
         val user = userRepository.findById(userID!!)
         val userName = user.get().fullName
         val phoneNumber = user.get().phoneNumber
 
-        return OrderDTO(id, finalAmount, status, createdAt, pickupTime, items, userID,userName,phoneNumber,)
+        return OrderDTO(id, finalAmount, status, createdAt, pickupTime, items, userID, userName, phoneNumber)
     }
 
     fun toEntity(dto: OrderCreateDTO): Order {
@@ -56,11 +58,11 @@ class OrderMapper(
 
         val order = Order(
             id = null,
-            pickupTime = dto.pickupTime ?: LocalDateTime.now().plusMinutes(10),
+            pickupTime = dto.pickupTime ?: ZonedDateTime.now(ZoneId.of("Europe/Nicosia")).toLocalDateTime().plusMinutes(10),
             finalAmount = BigDecimal.ZERO,
             orderStatus = OrderStatus.PENDING,
             items = mutableListOf(),
-            createdAt = LocalDateTime.now(),
+            createdAt = ZonedDateTime.now(ZoneId.of("Europe/Nicosia")).toLocalDateTime(),
             user = user
         )
 
