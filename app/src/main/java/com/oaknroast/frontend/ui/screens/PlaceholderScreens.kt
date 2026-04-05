@@ -52,4 +52,45 @@ fun AccountSettingsScreen(
     }
 }
 
+@Composable
+fun AdminNewsFeedScreen() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "News Post",
+            style = MaterialTheme.typography.headlineMedium
+        )
+    }
+}
+
+
+
+@Composable
+fun AnalyticsScreen() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "Analytics",
+            style = MaterialTheme.typography.headlineMedium
+        )
+    }
+}
+
+@Composable
+fun DataManagementScreen() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "Data Management",
+            style = MaterialTheme.typography.headlineMedium
+        )
+    }
+}
+
 
