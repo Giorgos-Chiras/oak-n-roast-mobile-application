@@ -1,11 +1,11 @@
 package com.oaknroast.frontend.remote.apiservices
 
 import com.oaknroast.frontend.model.MenuItemDTOs.MenuItemDTO
-import com.oaknroast.frontend.model.MenuItemDTOs.MenuItemUpdateDTO
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.*
+
 interface MenuItemApiService {
 
     @GET("menu-items/{id}")
@@ -36,10 +36,12 @@ interface MenuItemApiService {
         @Part file: MultipartBody.Part? = null
     ): Response<MenuItemDTO>
 
+    @Multipart
     @PUT("admin/menu-items/{id}")
     suspend fun updateMenuItem(
         @Path("id") id: Long?,
-        @Body dto: MenuItemUpdateDTO
+        @Part("menuItem") menuItem: RequestBody,
+        @Part file: MultipartBody.Part? = null
     ): Response<MenuItemDTO>
 
     @DELETE("admin/menu-items/{id}")

@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.oaknroast.frontend.repository.MenuItemRepository
 
-
 class MenuItemsManagementViewModelFactory(
     private val repository: MenuItemRepository
 ) : ViewModelProvider.Factory {

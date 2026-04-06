@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.viewmodel.menuItems
 
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.oaknroast.backend.menu.DTO.MenuItemCreateDTO
@@ -11,8 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-
-
+import java.io.File
 
 class MenuItemsManagementViewModel(
     private val repository: MenuItemRepository
@@ -29,8 +27,7 @@ class MenuItemsManagementViewModel(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
                 isLoading = true,
-                errorMessage = null,
-                successMessage = null
+                errorMessage = null
             )
 
             repository.getAllMenuItems()
@@ -67,7 +64,8 @@ class MenuItemsManagementViewModel(
         basePrice: String,
         category: String,
         type: String,
-        customizations: List<String>
+        customizations: List<String>,
+        imageFile: File?
     ) {
         val price = basePrice.toDoubleOrNull()
         if (name.isBlank() || price == null || category.isBlank() || type.isBlank()) {
@@ -94,7 +92,7 @@ class MenuItemsManagementViewModel(
                 imagePath = null
             )
 
-            repository.createMenuItem(dto)
+            repository.createMenuItem(dto, imageFile)
                 .onSuccess {
                     _uiState.value = _uiState.value.copy(
                         isSaving = false,
@@ -116,30 +114,25 @@ class MenuItemsManagementViewModel(
         name: String,
         description: String,
         basePrice: String,
-        category: String
+        category: String,
+        selectedCustomizations: List<String>,
+        imageFile: File?
     ) {
         val parsedPrice = basePrice.toDoubleOrNull()
 
         val dto = MenuItemUpdateDTO(
-            name = name.trim().takeIf { it.isNotBlank() && it != original.name },
-            description = description.takeIf { it != (original.description ?: "") }?.trim(),
-            basePrice = parsedPrice?.takeIf { it != original.basePrice },
-            category = category.trim().takeIf { it.isNotBlank() && it != original.category },
-            imagePath = null
+            name = name.trim().ifBlank { original.name },
+            description = description.trim().ifBlank { original.description ?: "" },
+            basePrice = parsedPrice ?: original.basePrice,
+            category = category.trim().ifBlank { original.category },
+            imagePath = original.imagePath
         )
 
-        if (
-            dto.name == null &&
-            dto.description == null &&
-            dto.basePrice == null &&
-            dto.category == null &&
-            dto.imagePath == null
-        ) {
-            _uiState.value = _uiState.value.copy(
-                errorMessage = "No changes detected"
-            )
-            return
-        }
+        val originalCustomizations = original.customization.toSet()
+        val newCustomizations = selectedCustomizations.toSet()
+
+        val customizationsToAdd = newCustomizations - originalCustomizations
+        val customizationsToRemove = originalCustomizations - newCustomizations
 
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
@@ -148,13 +141,40 @@ class MenuItemsManagementViewModel(
                 successMessage = null
             )
 
-            repository.updateMenuItem(original.id, dto)
+            repository.updateMenuItem(original.id!!, dto, imageFile)
                 .onSuccess {
-                    _uiState.value = _uiState.value.copy(
-                        isSaving = false,
-                        successMessage = "Menu item updated successfully"
-                    )
-                    loadMenuItems()
+                    var failedMessage: String? = null
+
+                    for (customization in customizationsToAdd) {
+                        repository.addCustomization(original.id!!, customization)
+                            .onFailure { error ->
+                                failedMessage = error.message ?: "Failed to add customization"
+                            }
+                        if (failedMessage != null) break
+                    }
+
+                    if (failedMessage == null) {
+                        for (customization in customizationsToRemove) {
+                            repository.removeCustomization(original.id!!, customization)
+                                .onFailure { error ->
+                                    failedMessage = error.message ?: "Failed to remove customization"
+                                }
+                            if (failedMessage != null) break
+                        }
+                    }
+
+                    if (failedMessage != null) {
+                        _uiState.value = _uiState.value.copy(
+                            isSaving = false,
+                            errorMessage = failedMessage
+                        )
+                    } else {
+                        _uiState.value = _uiState.value.copy(
+                            isSaving = false,
+                            successMessage = "Menu item updated successfully"
+                        )
+                        loadMenuItems()
+                    }
                 }
                 .onFailure { error ->
                     _uiState.value = _uiState.value.copy(
@@ -166,6 +186,13 @@ class MenuItemsManagementViewModel(
     }
 
     fun deleteMenuItem(itemId: Long?) {
+        if (itemId == null) {
+            _uiState.value = _uiState.value.copy(
+                errorMessage = "Invalid menu item ID"
+            )
+            return
+        }
+
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
                 isSaving = true,
@@ -177,39 +204,53 @@ class MenuItemsManagementViewModel(
                 .onSuccess {
                     _uiState.value = _uiState.value.copy(
                         isSaving = false,
-                        successMessage = "Menu item deleted successfully"
+                        successMessage = "Menu item removal processed"
                     )
                     loadMenuItems()
                 }
                 .onFailure { error ->
                     _uiState.value = _uiState.value.copy(
                         isSaving = false,
-                        errorMessage = error.message ?: "Failed to delete menu item"
+                        errorMessage = error.message ?: "Failed to remove menu item"
                     )
                 }
         }
     }
 
-    fun toggleActiveStatus(itemId: Long?) {
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
-                isSaving = true,
-                errorMessage = null,
-                successMessage = null
-            )
+    fun toggleActiveStatus(id: Long?) {
+        if (id == null) return
 
-            repository.toggleActiveStatus(itemId)
-                .onSuccess {
-                    _uiState.value = _uiState.value.copy(
-                        isSaving = false,
-                        successMessage = "Menu item status updated"
-                    )
-                    loadMenuItems()
-                }
+        val currentItems = _uiState.value.items
+        val targetItem = currentItems.find { it.id == id } ?: return
+        val newStatus = !targetItem.activeStatus
+
+        val optimisticallyUpdatedItems = currentItems.map { item ->
+            if (item.id == id) {
+                item.copy(activeStatus = newStatus)
+            } else {
+                item
+            }
+        }
+
+        _uiState.value = _uiState.value.copy(
+            items = optimisticallyUpdatedItems,
+            errorMessage = null
+        )
+
+        viewModelScope.launch {
+            repository.toggleActiveStatus(id)
                 .onFailure { error ->
+                    val revertedItems = _uiState.value.items.map { item ->
+                        if (item.id == id) {
+                            item.copy(activeStatus = targetItem.activeStatus)
+                        } else {
+                            item
+                        }
+                    }
+
                     _uiState.value = _uiState.value.copy(
-                        isSaving = false,
-                        errorMessage = error.message ?: "Failed to update menu item status"
+                        items = revertedItems,
+                        errorMessage = error.message ?: "Failed to update status"
                     )
                 }
         }

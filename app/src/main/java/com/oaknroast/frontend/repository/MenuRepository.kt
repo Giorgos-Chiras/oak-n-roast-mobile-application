@@ -55,8 +55,28 @@ class MenuItemRepository(
         }
     }
 
-    suspend fun updateMenuItem(id: Long?, dto: MenuItemUpdateDTO): Result<MenuItemDTO> =
-        safeApiCall { api.updateMenuItem(id, dto) }
+    suspend fun updateMenuItem(
+        id: Long,
+        dto: MenuItemUpdateDTO,
+        file: File? = null
+    ): Result<MenuItemDTO> {
+        return try {
+            val menuItemJson = Gson().toJson(dto)
+            val menuItemRequestBody =
+                menuItemJson.toRequestBody("application/json".toMediaType())
+
+            val filePart = file?.let {
+                val requestFile = it.asRequestBody("image/*".toMediaType())
+                MultipartBody.Part.createFormData("file", it.name, requestFile)
+            }
+
+            safeApiCall {
+                api.updateMenuItem(id, menuItemRequestBody, filePart)
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 
     suspend fun deleteMenuItem(id: Long?): Result<Unit> =
         safeApiCallUnit { api.deleteMenuItem(id) }

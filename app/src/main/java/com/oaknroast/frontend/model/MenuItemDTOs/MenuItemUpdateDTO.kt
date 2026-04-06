@@ -6,5 +6,5 @@ data class MenuItemUpdateDTO (
     var description: String?,
     var basePrice: Double?,
     var category: String?,
-    var imagePath: String?
+    var imagePath: String?,
 )

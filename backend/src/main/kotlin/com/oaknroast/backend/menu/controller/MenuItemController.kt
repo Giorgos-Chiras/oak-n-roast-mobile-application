@@ -146,12 +146,13 @@ class MenuItemController(private val menuItemService: MenuItemService) {
      * If a value in the DTO is null, it is skipped and not updated
      */
     @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping("/admin/menu-items/{id}")
+    @PutMapping("/admin/menu-items/{id}", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun updateMenuItem(
         @PathVariable id: Long,
-        @RequestBody dto: MenuItemUpdateDTO
+        @RequestPart("menuItem") dto: MenuItemUpdateDTO,
+        @RequestPart("file", required = false) file: MultipartFile?
     ): ResponseEntity<MenuItemDTO> {
-        val updatedMenuItem = menuItemService.updateMenuItem(id, dto)
+        val updatedMenuItem = menuItemService.updateMenuItem(id, dto, file)
         return ResponseEntity.ok(updatedMenuItem)
     }
 

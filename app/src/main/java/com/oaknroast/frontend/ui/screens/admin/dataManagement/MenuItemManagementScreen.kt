@@ -1,9 +1,11 @@
 package com.oaknroast.frontend.ui.screens.admin.dataManagement
 
 import OakHeader
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -11,6 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -21,13 +25,17 @@ import com.oaknroast.frontend.model.MenuItemTypes
 import com.oaknroast.frontend.repository.MenuItemRepository
 import com.oaknroast.frontend.ui.components.admin.MenuItemEditorDialog
 import com.oaknroast.frontend.ui.components.admin.MenuItemManagementCard
+import com.oaknroast.frontend.ui.components.admin.MenuItemSuccessDialog
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.utils.uriToFile
 import com.oaknroast.frontend.viewmodel.menuItems.MenuItemsManagementViewModel
 import com.oaknroast.frontend.viewmodel.menuItems.MenuItemsManagementViewModelFactory
+
+
 @Composable
 fun MenuItemsManagementScreen(
     repository: MenuItemRepository,
@@ -38,10 +46,15 @@ fun MenuItemsManagementScreen(
     )
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     var showCreateDialog by remember { mutableStateOf(false) }
     var editingItem by remember { mutableStateOf<MenuItemDTO?>(null) }
     var deletingItem by remember { mutableStateOf<MenuItemDTO?>(null) }
+
+    var showSuccessDialog by remember { mutableStateOf(false) }
+    var successDialogTitle by remember { mutableStateOf("") }
+    var successDialogMessage by remember { mutableStateOf("") }
 
     val filteredItems = uiState.items.filter { item ->
         val query = uiState.searchQuery.trim().lowercase()
@@ -66,7 +79,7 @@ fun MenuItemsManagementScreen(
         ) {
             TitleText(text = "Menu Management")
             Spacer(modifier = Modifier.height(8.dp))
-            SubtitleText(text = "Create, edit, delete, and manage menu items")
+            SubtitleText(text = "Create, edit, and remove menu items")
 
             Spacer(modifier = Modifier.height(20.dp))
 
@@ -104,20 +117,16 @@ fun MenuItemsManagementScreen(
             uiState.errorMessage?.let {
                 Text(
                     text = it,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
+                    color = Color(0xFFC62828),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFFFFEBEE), RoundedCornerShape(12.dp))
+                        .padding(12.dp)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
             }
 
-            uiState.successMessage?.let {
-                Text(
-                    text = it,
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-            }
 
             when {
                 uiState.isLoading -> {
@@ -157,6 +166,9 @@ fun MenuItemsManagementScreen(
                                 onDeleteClick = {
                                     viewModel.clearMessages()
                                     deletingItem = item
+                                },
+                                onToggleActiveClick = {
+                                    viewModel.toggleActiveStatus(item.id)
                                 }
                             )
                         }
@@ -181,15 +193,19 @@ fun MenuItemsManagementScreen(
             availableTypes = MenuItemTypes.entries.map { it.name },
             availableCustomizations = CustomizationType.entries.map { it.name },
             isSaving = uiState.isSaving,
+            errorMessage = uiState.errorMessage,
             onDismiss = { showCreateDialog = false },
-            onConfirm = { name, description, price, category, type, customizations, _ ->
+            onConfirm = { name, description, price, category, type, customizations, imageUri ->
+                val imageFile = imageUri?.let { uriToFile(context, it) }
+
                 viewModel.createMenuItem(
                     name = name,
                     description = description,
                     basePrice = price,
                     category = category,
                     type = type,
-                    customizations = customizations
+                    customizations = customizations,
+                    imageFile = imageFile
                 )
             }
         )
@@ -210,24 +226,45 @@ fun MenuItemsManagementScreen(
             availableTypes = MenuItemTypes.entries.map { it.name },
             availableCustomizations = CustomizationType.entries.map { it.name },
             isSaving = uiState.isSaving,
+            errorMessage = uiState.errorMessage,
             onDismiss = { editingItem = null },
-            onConfirm = { name, description, price, category, _, _, _ ->
+            onConfirm = { name, description, price, category, _, customizations, _ ->
                 viewModel.updateMenuItem(
                     original = item,
                     name = name,
                     description = description,
                     basePrice = price,
-                    category = category
+                    category = category,
+                    selectedCustomizations = customizations
                 )
             }
         )
     }
 
     LaunchedEffect(uiState.successMessage) {
-        if (uiState.successMessage != null) {
+        uiState.successMessage?.let { message ->
             showCreateDialog = false
             editingItem = null
+
+            successDialogTitle = if (message.contains("created", ignoreCase = true)) {
+                "Item Created"
+            } else {
+                "Item Updated"
+            }
+            successDialogMessage = message
+            showSuccessDialog = true
         }
+    }
+
+    if (showSuccessDialog) {
+        MenuItemSuccessDialog(
+            title = successDialogTitle,
+            message = successDialogMessage,
+            onDismiss = {
+                showSuccessDialog = false
+                viewModel.clearMessages()
+            }
+        )
     }
 
     deletingItem?.let { item ->
@@ -235,7 +272,7 @@ fun MenuItemsManagementScreen(
             onDismissRequest = { deletingItem = null },
             title = { Text("Delete Menu Item") },
             text = {
-                Text("Are you sure you want to delete ${item.name}?")
+                Text("Are you sure you want to delete ${item.name}? If this item already exists in orders, it may be marked inactive instead.")
             },
             confirmButton = {
                 PrimaryButton(
@@ -255,3 +292,4 @@ fun MenuItemsManagementScreen(
         )
     }
 }
+

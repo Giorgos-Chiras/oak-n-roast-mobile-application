@@ -93,7 +93,11 @@ class MenuItemServiceImpl(
 
     }
 
-    override fun updateMenuItem(id: Long, menuItem: MenuItemUpdateDTO): MenuItemDTO {
+    override fun updateMenuItem(
+        id: Long,
+        menuItem: MenuItemUpdateDTO,
+        file: MultipartFile?
+    ): MenuItemDTO {
 
         menuItemValidator.validateMenuUpdateItem(menuItem)
 
@@ -108,13 +112,16 @@ class MenuItemServiceImpl(
 
         existingItem.basePrice = menuItem.basePrice ?: existingItem.basePrice
 
+        if (file != null && !file.isEmpty) {
+            val savedPath = fileStorageService.storeFile(file, "menu")
+            existingItem.imagePath = savedPath
+        } else if (menuItem.imagePath != null) {
+            existingItem.imagePath = menuItem.imagePath
+        }
 
-        menuItemRepository.save(existingItem)
+        val savedItem = menuItemRepository.save(existingItem)
 
-        val updatedExistingItem = menuItemRepository.findById(id)
-            .orElseThrow { MenuItemNotFoundException(id) }
-
-        return menuItemMapper.toDTO(updatedExistingItem)
+        return menuItemMapper.toDTO(savedItem)
     }
 
 

@@ -4,26 +4,32 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
+import com.oaknroast.frontend.ui.components.EnumSelectionField
+import com.oaknroast.frontend.ui.components.ModernSectionCard
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TextField
+import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.theme.OakOrange
+import com.oaknroast.frontend.utils.buildImageUrl
 
 @Composable
 fun MenuItemEditorDialog(
@@ -40,7 +46,7 @@ fun MenuItemEditorDialog(
     availableTypes: List<String>,
     availableCustomizations: List<String>,
     isSaving: Boolean,
-    showTypeAndCustomizations: Boolean = true,
+    errorMessage: String? = null,
     onDismiss: () -> Unit,
     onConfirm: (
         name: String,
@@ -56,11 +62,20 @@ fun MenuItemEditorDialog(
     var description by remember { mutableStateOf(initialDescription) }
     var price by remember { mutableStateOf(initialPrice) }
     var category by remember { mutableStateOf(initialCategory) }
-    var type by remember { mutableStateOf(initialType) }
     val selectedCustomizations = remember {
         mutableStateListOf<String>().apply { addAll(initialCustomizations) }
     }
+    var type by remember {
+        mutableStateOf(
+            if (initialType.isNotBlank()) {
+                initialType
+            } else {
+                inferMenuItemTypeFromCustomizations(initialCustomizations, availableTypes)
+            }
+        )
+    }
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
+    var localValidationMessage by remember { mutableStateOf<String?>(null) }
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -68,237 +83,313 @@ fun MenuItemEditorDialog(
         selectedImageUri = uri
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge
-            )
-        },
-        text = {
+    LaunchedEffect(selectedCustomizations.toList()) {
+        type = inferMenuItemTypeFromCustomizations(
+            selectedCustomizations = selectedCustomizations,
+            availableTypes = availableTypes
+        )
+    }
+
+    val isDrinkType = type.contains("DRINK", ignoreCase = true)
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 560.dp),
+            shape = RoundedCornerShape(28.dp),
+            color = Color.White,
+            tonalElevation = 0.dp,
+            shadowElevation = 12.dp
+        ) {
             Column(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .widthIn(max = 500.dp)
+                    .padding(20.dp)
                     .verticalScroll(rememberScrollState())
             ) {
-                TextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = "Name",
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                TextField(
-                    value = description,
-                    onValueChange = { description = it },
-                    label = "Description",
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                TextField(
-                    value = price,
-                    onValueChange = { price = it },
-                    label = "Base Price",
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                EnumSelectionField(
-                    label = "Category",
-                    selectedValue = category,
-                    options = availableCategories,
-                    onValueSelected = { category = it }
-                )
-
-                if (showTypeAndCustomizations) {
-                    EnumSelectionField(
-                        label = "Type",
-                        selectedValue = type,
-                        options = availableTypes,
-                        onValueSelected = { type = it }
-                    )
-
-                    CustomizationsSelectionSection(
-                        availableCustomizations = availableCustomizations,
-                        selectedCustomizations = selectedCustomizations,
-                        onToggle = { customization ->
-                            if (selectedCustomizations.contains(customization)) {
-                                selectedCustomizations.remove(customization)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        TitleText(text = title)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        SubtitleText(
+                            text = if (title.contains("Edit", ignoreCase = true)) {
+                                "Update menu item details"
                             } else {
-                                selectedCustomizations.add(customization)
+                                "Add a new menu item"
+                            }
+                        )
+                    }
+
+                    IconButton(onClick = onDismiss) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Close",
+                            tint = OakOrange
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                ModernSectionCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        TextField(
+                            value = name,
+                            onValueChange = {
+                                name = it
+                                localValidationMessage = null
+                            },
+                            label = "Item Name",
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        TextField(
+                            value = description,
+                            onValueChange = {
+                                description = it
+                                localValidationMessage = null
+                            },
+                            label = "Description",
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        TextField(
+                            value = price,
+                            onValueChange = {
+                                price = it
+                                localValidationMessage = null
+                            },
+                            label = "Base Price",
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                ModernSectionCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        EnumSelectionField(
+                            label = "Category",
+                            selectedValue = category,
+                            options = availableCategories,
+                            onValueSelected = {
+                                category = it
+                                localValidationMessage = null
+                            }
+                        )
+
+                        Text(
+                            text = "Type: ${formatEnumLabel(type)}",
+                            color = OakOrange,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+
+                        Text(
+                            text = if (isDrinkType) {
+                                "This item is treated as a drink because it has customizations."
+                            } else {
+                                "This item is treated as a menu item because it has no customizations."
+                            },
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                ModernSectionCard {
+                    Column {
+                        SubtitleText(text = "Customizations")
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        CustomizationsSelectionSection(
+                            availableCustomizations = availableCustomizations,
+                            selectedCustomizations = selectedCustomizations,
+                            onToggle = { customization ->
+                                if (selectedCustomizations.contains(customization)) {
+                                    selectedCustomizations.remove(customization)
+                                } else {
+                                    selectedCustomizations.add(customization)
+                                }
+                            }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                ModernSectionCard {
+                    Column {
+                        SubtitleText(text = "Image")
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(100.dp)
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .background(OakOrange.copy(alpha = 0.12f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                when {
+                                    selectedImageUri != null -> {
+                                        AsyncImage(
+                                            model = selectedImageUri,
+                                            contentDescription = "Selected image",
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .clip(RoundedCornerShape(18.dp)),
+                                            contentScale = ContentScale.Fit
+                                        )
+                                    }
+
+                                    !initialImagePath.isNullOrBlank() -> {
+                                        AsyncImage(
+                                            model = buildImageUrl(initialImagePath),
+                                            contentDescription = "Current image",
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .clip(RoundedCornerShape(18.dp)),
+                                            contentScale = ContentScale.Fit
+                                        )
+                                    }
+
+                                    else -> {
+                                        Icon(
+                                            imageVector = Icons.Default.Image,
+                                            contentDescription = null,
+                                            tint = OakOrange
+                                        )
+                                    }
+                                }
+                            }
+
+                            Column(
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                SecondaryButton(
+                                    text = if (selectedImageUri == null && initialImagePath.isNullOrBlank()) {
+                                        "Choose Image"
+                                    } else {
+                                        "Change Image"
+                                    },
+                                    onClick = { imagePickerLauncher.launch("image/*") },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                Text(
+                                    text = if (selectedImageUri != null) {
+                                        "New image selected"
+                                    } else if (!initialImagePath.isNullOrBlank()) {
+                                        "Using current image"
+                                    } else {
+                                        "No image selected"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
+                    }
+                }
+
+                val combinedError = localValidationMessage ?: errorMessage
+                if (!combinedError.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Text(
+                        text = combinedError,
+                        color = Color(0xFFC62828),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color(0xFFFFEBEE), RoundedCornerShape(12.dp))
+                            .padding(12.dp)
                     )
                 }
 
-                SubtitleText(text = "Image")
+                Spacer(modifier = Modifier.height(20.dp))
 
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     SecondaryButton(
-                        text = "Choose Image",
-                        onClick = { imagePickerLauncher.launch("image/*") }
+                        text = "Cancel",
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f)
                     )
 
-                    if (selectedImageUri != null || !initialImagePath.isNullOrBlank()) {
-                        val previewModel: Any = selectedImageUri ?: initialImagePath.orEmpty()
-
-                        AsyncImage(
-                            model = previewModel,
-                            contentDescription = "Selected image",
-                            modifier = Modifier
-                                .size(72.dp)
-                                .clip(RoundedCornerShape(12.dp)),
-                            contentScale = ContentScale.Crop
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            PrimaryButton(
-                text = if (isSaving) "Saving..." else confirmText,
-                onClick = {
-                    onConfirm(
-                        name,
-                        description,
-                        price,
-                        category,
-                        type,
-                        selectedCustomizations.toList(),
-                        selectedImageUri
-
-                    )
-                }
-            )
-        },
-        dismissButton = {
-            SecondaryButton(
-                text = "Cancel",
-                onClick = onDismiss
-            )
-        }
-    )
-}
-
-@Composable
-private fun EnumSelectionField(
-    label: String,
-    selectedValue: String,
-    options: List<String>,
-    onValueSelected: (String) -> Unit
-) {
-    var expanded by remember { mutableStateOf(false) }
-
-    Column {
-        SubtitleText(text = label)
-        Spacer(modifier = Modifier.height(6.dp))
-
-        Box {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .clickable { expanded = true }
-                    .padding(horizontal = 14.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = if (selectedValue.isBlank()) {
-                        "Select $label"
-                    } else {
-                        formatEnumLabel(selectedValue)
-                    },
-                    modifier = Modifier.weight(1f),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                Icon(
-                    imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = null
-                )
-            }
-
-            DropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false }
-            ) {
-                options.forEach { option ->
-                    DropdownMenuItem(
-                        text = { Text(formatEnumLabel(option)) },
+                    PrimaryButton(
+                        text = if (isSaving) "Saving..." else confirmText,
                         onClick = {
-                            onValueSelected(option)
-                            expanded = false
-                        }
-                    )
-                }
-            }
-        }
-    }
-}
+                            val parsedPrice = price.toDoubleOrNull()
 
-@Composable
-private fun CustomizationsSelectionSection(
-    availableCustomizations: List<String>,
-    selectedCustomizations: List<String>,
-    onToggle: (String) -> Unit
-) {
-    Column {
-        SubtitleText(text = "Customizations")
-        Spacer(modifier = Modifier.height(6.dp))
-
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            availableCustomizations.forEach { customization ->
-                val isSelected = selectedCustomizations.contains(customization)
-
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(
-                            if (isSelected) {
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                            } else {
-                                MaterialTheme.colorScheme.surfaceVariant
+                            localValidationMessage = when {
+                                name.isBlank() -> "Name is required"
+                                parsedPrice == null -> "Please enter a valid price"
+                                category.isBlank() -> "Please select a category"
+                                else -> null
                             }
-                        )
-                        .clickable { onToggle(customization) }
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Checkbox(
-                        checked = isSelected,
-                        onCheckedChange = { onToggle(customization) }
+
+                            if (localValidationMessage == null) {
+                                onConfirm(
+                                    name.trim(),
+                                    description.trim(),
+                                    price.trim(),
+                                    category,
+                                    type,
+                                    selectedCustomizations.toList(),
+                                    selectedImageUri
+                                )
+                            }
+                        },
+                        modifier = Modifier.weight(1f)
                     )
-
-                    Text(text = formatEnumLabel(customization))
-
-                    if (isSelected) {
-                        Spacer(modifier = Modifier.height(0.dp))
-                        Icon(
-                            imageVector = Icons.Default.Check,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
                 }
             }
         }
     }
 }
 
-private fun formatEnumLabel(value: String): String {
+
+
+
+internal fun formatEnumLabel(value: String): String {
     return value
         .lowercase()
         .split("_")
         .joinToString(" ") { part ->
             part.replaceFirstChar { first -> first.uppercase() }
         }
+}
+private fun inferMenuItemTypeFromCustomizations(
+    selectedCustomizations: List<String>,
+    availableTypes: List<String>
+): String {
+    val hasCustomizations = selectedCustomizations.isNotEmpty()
+
+    return if (hasCustomizations) {
+        availableTypes.firstOrNull { it.contains("DRINK", ignoreCase = true) }
+            ?: availableTypes.firstOrNull()
+            ?: ""
+    } else {
+        availableTypes.firstOrNull { it.contains("MENU", ignoreCase = true) }
+            ?: availableTypes.firstOrNull { it.contains("ITEM", ignoreCase = true) }
+            ?: availableTypes.firstOrNull()
+            ?: ""
+    }
 }
