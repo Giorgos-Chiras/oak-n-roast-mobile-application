@@ -15,7 +15,7 @@ interface MenuItemService {
     fun getAllActiveMenuItems(): List<MenuItemDTO>
     fun getActiveMenuItemByCategory(category: String): List<MenuItemDTO>
     fun createMenuItem(menuItem: MenuItemCreateDTO, file: MultipartFile?): MenuItemDTO
-    fun updateMenuItem(id: Long, menuItem: MenuItemUpdateDTO): MenuItemDTO
+    fun updateMenuItem(id: Long, menuItem: MenuItemUpdateDTO, file: MultipartFile?): MenuItemDTO
     fun deleteMenuItem(id: Long)
     fun addCustomization(id: Long, category: String): MenuItemDTO
     fun removeCustomization(id: Long, customization: String): MenuItemDTO

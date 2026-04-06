@@ -402,24 +402,44 @@ class MenuItemControllerTests {
 
     @Test
     fun shouldUpdateMenuItem() {
-        val updateDTO = MenuItemUpdateDTO(
-            name = "Updated Orange Juice",
-            description = "Updated Freshly squeezed Cypriot oranges",
-            category = "COLD_BEVERAGES",
-            basePrice = BigDecimal("4.00"),
-            imagePath = null
-        )
+        val updateJson = """
+        {
+          "name": "Updated Orange Juice",
+          "description": "Updated Freshly squeezed Cypriot oranges",
+          "category": "COLD_BEVERAGES",
+          "basePrice": 4.00,
+          "imagePath": null
+        }
+    """.trimIndent()
+
+        val partHeaders = HttpHeaders().apply {
+            contentType = MediaType.APPLICATION_JSON
+        }
+
+        val menuItemPart = HttpEntity(updateJson, partHeaders)
+
+        val body = LinkedMultiValueMap<String, Any>().apply {
+            add("menuItem", menuItemPart)
+        }
+
+        val headers = HttpHeaders().apply {
+            contentType = MediaType.MULTIPART_FORM_DATA
+            setBasicAuth("admin", "admin")
+        }
+
+        val requestEntity = HttpEntity(body, headers)
 
         val response = restTemplate.exchange(
             "/admin/menu-items/1",
             HttpMethod.PUT,
-            adminEntity(updateDTO),
+            requestEntity,
             MenuItemDTO::class.java
         )
 
         assertEquals(HttpStatus.OK, response.statusCode)
         val updatedItem = response.body
 
+        assertThat(updatedItem).isNotNull
         assertThat(updatedItem!!.id).isEqualTo(1L)
         assertThat(updatedItem.name).isEqualTo("Updated Orange Juice")
         assertThat(updatedItem.description).isEqualTo("Updated Freshly squeezed Cypriot oranges")
@@ -848,4 +868,7 @@ class MenuItemControllerTests {
         headers.setBearerAuth("customer-token")
         return HttpEntity(request.body, headers)
     }
+
+
 }
+
