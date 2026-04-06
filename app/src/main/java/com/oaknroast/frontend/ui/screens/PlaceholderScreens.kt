@@ -80,17 +80,6 @@ fun AnalyticsScreen() {
     }
 }
 
-@Composable
-fun DataManagementScreen() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "Data Management",
-            style = MaterialTheme.typography.headlineMedium
-        )
-    }
-}
+
 
 

@@ -16,15 +16,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.oaknroast.frontend.repository.MenuItemRepository
 import com.oaknroast.frontend.ui.AdminTab
 import com.oaknroast.frontend.ui.components.AppBackground
 import com.oaknroast.frontend.ui.screens.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.AdminNewsFeedScreen
 import com.oaknroast.frontend.ui.screens.AnalyticsScreen
-import com.oaknroast.frontend.ui.screens.DataManagementScreen
+import com.oaknroast.frontend.ui.screens.admin.dataManagement.DataManagementScreen
 
 @Composable
 fun AdminMainScreen(
+    menuItemRepository: MenuItemRepository,
     onLogout: () -> Unit
 ) {
     AppBackground {
@@ -88,10 +90,23 @@ fun AdminMainScreen(
                     .padding(paddingValues)
             ) {
                 when (selectedTab) {
-                    AdminTab.NEWS_POST -> AdminNewsFeedScreen()
-                    AdminTab.ANALYTICS -> AnalyticsScreen()
-                    AdminTab.DATA_MANAGEMENT -> DataManagementScreen()
-                    AdminTab.ACCOUNT -> AccountSettingsScreen(onLogout = onLogout)
+                    AdminTab.NEWS_POST -> {
+                        AdminNewsFeedScreen()
+                    }
+
+                    AdminTab.ANALYTICS -> {
+                        AnalyticsScreen()
+                    }
+
+                    AdminTab.DATA_MANAGEMENT -> {
+                        DataManagementScreen(
+                            menuItemRepository = menuItemRepository
+                        )
+                    }
+
+                    AdminTab.ACCOUNT -> {
+                        AccountSettingsScreen(onLogout = onLogout)
+                    }
                 }
             }
         }
