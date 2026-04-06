@@ -228,14 +228,17 @@ fun MenuItemsManagementScreen(
             isSaving = uiState.isSaving,
             errorMessage = uiState.errorMessage,
             onDismiss = { editingItem = null },
-            onConfirm = { name, description, price, category, _, customizations, _ ->
+            onConfirm = { name, description, price, category, _, customizations, imageUri ->
+                val imageFile = imageUri?.let { uriToFile(context, it) }
+
                 viewModel.updateMenuItem(
                     original = item,
                     name = name,
                     description = description,
                     basePrice = price,
                     category = category,
-                    selectedCustomizations = customizations
+                    selectedCustomizations = customizations,
+                    imageFile = imageFile
                 )
             }
         )
