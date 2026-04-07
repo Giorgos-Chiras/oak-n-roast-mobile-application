@@ -25,7 +25,7 @@ import com.oaknroast.frontend.model.MenuItemTypes
 import com.oaknroast.frontend.repository.MenuItemRepository
 import com.oaknroast.frontend.ui.components.admin.MenuItemEditorDialog
 import com.oaknroast.frontend.ui.components.admin.MenuItemManagementCard
-import com.oaknroast.frontend.ui.components.admin.MenuItemSuccessDialog
+import com.oaknroast.frontend.ui.components.admin.SuccessDialog
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 import com.oaknroast.frontend.ui.components.text.SubtitleText
@@ -66,11 +66,10 @@ fun MenuItemsManagementScreen(
                     (item.description?.lowercase()?.contains(query) == true)
         }
     }
-
+    OakHeader(onBackClick = onBackClick)
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
-        OakHeader(onBackClick = onBackClick)
 
         Column(
             modifier = Modifier
@@ -260,7 +259,7 @@ fun MenuItemsManagementScreen(
     }
 
     if (showSuccessDialog) {
-        MenuItemSuccessDialog(
+        SuccessDialog(
             title = successDialogTitle,
             message = successDialogMessage,
             onDismiss = {

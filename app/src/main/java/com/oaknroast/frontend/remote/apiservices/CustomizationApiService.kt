@@ -4,13 +4,7 @@ import com.oaknroast.frontend.model.CustomizationDTOs.CustomizationCreateDTO
 import com.oaknroast.frontend.model.CustomizationDTOs.CustomizationDTO
 import com.oaknroast.frontend.model.CustomizationDTOs.CustomizationUpdateDTO
 import retrofit2.Response
-import retrofit2.http.Body
-import retrofit2.http.DELETE
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.PUT
-import retrofit2.http.Path
-import retrofit2.http.Query
+import retrofit2.http.*
 
 interface CustomizationApiService {
 
@@ -19,10 +13,10 @@ interface CustomizationApiService {
         @Path("id") id: Long
     ): Response<CustomizationDTO>
 
-    @GET("customizations")
+    @GET("admin/customizations")
     suspend fun getAllCustomizations(): Response<List<CustomizationDTO>>
 
-    @GET("customizations")
+    @GET("admin/customizations")
     suspend fun getCustomizationsByType(
         @Query("type") type: String
     ): Response<List<CustomizationDTO>>
@@ -35,23 +29,23 @@ interface CustomizationApiService {
         @Query("type") type: String
     ): Response<List<CustomizationDTO>>
 
-    @POST("customizations")
+    @POST("admin/customizations")
     suspend fun addCustomization(
         @Body dto: CustomizationCreateDTO
     ): Response<CustomizationDTO>
 
-    @PUT("customizations/{id}")
+    @PUT("admin/customizations/{id}")
     suspend fun updateCustomizationById(
         @Path("id") id: Long,
         @Body dto: CustomizationUpdateDTO
     ): Response<CustomizationDTO>
 
-    @PUT("customizations/{id}/active")
+    @PUT("admin/customizations/{id}/active")
     suspend fun updateCustomizationActiveStatus(
         @Path("id") id: Long
     ): Response<CustomizationDTO>
 
-    @DELETE("customizations/{id}")
+    @DELETE("admin/customizations/{id}")
     suspend fun deleteCustomization(
         @Path("id") id: Long
     ): Response<Unit>

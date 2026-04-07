@@ -293,7 +293,8 @@ fun OakNRoastApp() {
                         authViewModel.clearState()
                         currentScreen = AppScreen.Auth
                     },
-                    menuItemRepository = menuRepository
+                    menuItemRepository = menuRepository,
+                    customizationRepository = customizationRepository
                 )
             }
 

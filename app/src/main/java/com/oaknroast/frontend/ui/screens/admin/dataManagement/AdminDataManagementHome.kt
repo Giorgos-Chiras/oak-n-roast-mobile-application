@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens.admin.dataManagement
 
-import OakHeader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,17 +9,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.oaknroast.frontend.repository.MenuItemRepository
 import com.oaknroast.frontend.ui.components.admin.AdminManagementCard
 import com.oaknroast.frontend.ui.components.admin.AdminManagementCardItem
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
+import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.ui.components.text.TitleText
 
 
 @Composable
@@ -69,14 +64,12 @@ internal fun AdminDataManagementHome(
             .fillMaxSize()
             .padding(24.dp)
     ) {
-        Text(
+        TitleText(
             text = "Data Management",
-            style = MaterialTheme.typography.headlineMedium
         )
 
-        Text(
+        SubtitleText(
             text = "Choose what you want to manage",
-            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp, bottom = 20.dp)
         )
