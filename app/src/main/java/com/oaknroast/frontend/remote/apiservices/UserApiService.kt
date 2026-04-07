@@ -31,7 +31,7 @@ interface UserApiService {
 
     @GET("users/by-phone")
     suspend fun getUserByPhoneNumber(
-        @Query("phoneNumber") phoneNumber: String
+        @Query(value = "phoneNumber", encoded = true) phoneNumber: String
     ): Response<UserResponse>
 
     @GET("users/exists/phone")
@@ -50,5 +50,11 @@ interface UserApiService {
     @PATCH("users")
     suspend fun updateMe(
         @Body request: UpdateCurrentUserRequest
+    ): Response<UserResponse>
+
+    @PUT("users/{userId}/change-role/{role}")
+    suspend fun updateRole(
+        @Path("userId") userId: Long,
+        @Path("role") role: String
     ): Response<UserResponse>
 }

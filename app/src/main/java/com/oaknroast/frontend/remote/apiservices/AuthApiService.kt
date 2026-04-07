@@ -1,11 +1,6 @@
 package com.oaknroast.frontend.remote.apiservices
 
-import com.oaknroast.frontend.model.AuthDTOs.AuthResponseDto
-import com.oaknroast.frontend.model.AuthDTOs.CheckLoginRequestDto
-import com.oaknroast.frontend.model.AuthDTOs.CheckRegisterRequestDto
-import com.oaknroast.frontend.model.AuthDTOs.LoginRequestDto
-import com.oaknroast.frontend.model.AuthDTOs.RegisterRequestDto
-import com.oaknroast.frontend.model.AuthDTOs.UserDto
+import com.oaknroast.frontend.model.AuthDTOs.*
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
