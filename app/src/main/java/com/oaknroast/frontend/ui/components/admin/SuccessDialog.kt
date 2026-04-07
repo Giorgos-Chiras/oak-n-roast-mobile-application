@@ -23,7 +23,7 @@ import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.OakOrange
 
 @Composable
-fun MenuItemSuccessDialog(
+fun SuccessDialog(
     title: String,
     message: String,
     onDismiss: () -> Unit

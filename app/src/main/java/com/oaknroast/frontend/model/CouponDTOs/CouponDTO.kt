@@ -1,6 +1,6 @@
 package com.oaknroast.frontend.model.CouponDTOs.DTO
 
-class CouponDTO(
+data class CouponDTO(
     val id: Long,
     val name: String,
     val description: String?,

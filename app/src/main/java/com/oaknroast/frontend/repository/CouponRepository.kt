@@ -2,10 +2,14 @@ package com.oaknroast.frontend.repository
 
 import com.oaknroast.frontend.model.CouponDTOs.CouponLookupByQrRequest
 import com.oaknroast.frontend.model.CouponDTOs.CouponLookupResponse
+import com.oaknroast.frontend.model.CouponDTOs.DTO.CouponCreateDTO
 import com.oaknroast.frontend.model.CouponDTOs.DTO.CouponDTO
+import com.oaknroast.frontend.model.CouponDTOs.DTO.CouponUpdateDTO
 import com.oaknroast.frontend.model.CouponDTOs.DTO.UserCouponDTO
 import com.oaknroast.frontend.remote.apiservices.CouponApiService
 import com.oaknroast.frontend.remote.safeApiCall
+import com.oaknroast.frontend.remote.safeApiCallUnit
+
 
 class CouponRepository(
     private val api: CouponApiService
@@ -48,4 +52,25 @@ class CouponRepository(
             Result.failure(e)
         }
     }
+
+    suspend fun createCoupon(dto: CouponCreateDTO): Result<CouponDTO> =
+        safeApiCall { api.createCoupon(dto) }
+
+    suspend fun updateCoupon(id: Long, dto: CouponUpdateDTO): Result<CouponDTO> =
+        safeApiCall { api.updateCoupon(id, dto) }
+
+    suspend fun deleteCoupon(id: Long): Result<Unit> =
+        safeApiCallUnit { api.deleteCoupon(id) }
+
+    suspend fun toggleCouponValidity(id: Long): Result<CouponDTO> =
+        safeApiCall { api.toggleCouponValidity(id) }
+
+    suspend fun assignCouponToUser(userId: Long, couponId: Long): Result<UserCouponDTO> =
+        safeApiCall { api.assignCouponToUser(userId, couponId) }
+
+    suspend fun getValidCoupons(): Result<List<CouponDTO>> =
+        safeApiCall { api.getValidCoupons() }
+
+    suspend fun getCouponById(id: Long): Result<CouponDTO> =
+        safeApiCall { api.getCouponById(id) }
 }

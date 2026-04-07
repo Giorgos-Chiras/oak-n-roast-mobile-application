@@ -16,7 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.oaknroast.frontend.repository.CouponRepository
+import com.oaknroast.frontend.repository.CustomizationRepository
 import com.oaknroast.frontend.repository.MenuItemRepository
+import com.oaknroast.frontend.repository.UserRepository
 import com.oaknroast.frontend.ui.AdminTab
 import com.oaknroast.frontend.ui.components.AppBackground
 import com.oaknroast.frontend.ui.screens.AccountSettingsScreen
@@ -27,6 +30,9 @@ import com.oaknroast.frontend.ui.screens.admin.dataManagement.DataManagementScre
 @Composable
 fun AdminMainScreen(
     menuItemRepository: MenuItemRepository,
+    customizationRepository: CustomizationRepository,
+    couponRepository: CouponRepository,
+    userRepository: UserRepository,
     onLogout: () -> Unit
 ) {
     AppBackground {
@@ -100,7 +106,10 @@ fun AdminMainScreen(
 
                     AdminTab.DATA_MANAGEMENT -> {
                         DataManagementScreen(
-                            menuItemRepository = menuItemRepository
+                            menuItemRepository = menuItemRepository,
+                            customizationRepository = customizationRepository,
+                            couponRepository = couponRepository,
+                            userRepository = userRepository
                         )
                     }
 
