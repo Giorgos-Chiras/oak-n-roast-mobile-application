@@ -5,21 +5,23 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import com.oaknroast.frontend.repository.CouponRepository
 import com.oaknroast.frontend.repository.CustomizationRepository
 import com.oaknroast.frontend.repository.MenuItemRepository
+import com.oaknroast.frontend.repository.UserRepository
 import com.oaknroast.frontend.ui.screens.admin.dataManagement.customization.CustomizationsManagementScreen
-
 @Composable
 fun DataManagementScreen(
     menuItemRepository: MenuItemRepository,
-    customizationRepository: CustomizationRepository
+    customizationRepository: CustomizationRepository,
+    couponRepository: CouponRepository,
+    userRepository: UserRepository
 ) {
     var currentSection by remember { mutableStateOf(AdminDataManagementSection.HOME) }
 
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
-
         when (currentSection) {
 
             AdminDataManagementSection.HOME -> {
@@ -56,6 +58,8 @@ fun DataManagementScreen(
 
             AdminDataManagementSection.COUPONS -> {
                 CouponsManagementScreen(
+                    couponRepository = couponRepository,
+                    userRepository = userRepository,
                     onBackClick = { currentSection = AdminDataManagementSection.HOME }
                 )
             }

@@ -27,16 +27,6 @@ fun UsersManagementScreen(
 }
 
 
-@Composable
-fun CouponsManagementScreen(
-    onBackClick: () -> Unit
-) {
-    ManagementScreenTemplate(
-        title = "Coupons Management",
-        description = "Manage coupons here.",
-        onBackClick = onBackClick
-    )
-}
 
 @Composable
 fun StoreInfoManagementScreen(
