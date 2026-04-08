@@ -14,8 +14,8 @@ import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 import com.oaknroast.frontend.ui.components.text.BodyText
+import com.oaknroast.frontend.ui.components.text.NumberTextField
 import com.oaknroast.frontend.ui.components.text.SubtitleText
-import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.utils.PhoneAuthManager
 import kotlinx.coroutines.delay
@@ -108,7 +108,7 @@ fun OtpScreen(
 
             Spacer(modifier = Modifier.height(28.dp))
 
-            TextField(
+            NumberTextField(
                 value = otpCode,
                 onValueChange = {
                     otpCode = it.filter(Char::isDigit)

@@ -7,9 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
-import com.oaknroast.frontend.ui.components.images.AppLogo
-import com.oaknroast.frontend.ui.components.text.SubtitleText
-import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.components.images.OakDrinkLogo
+import com.oaknroast.frontend.ui.components.images.OakOrangeText
 
 @Composable
 fun AuthEntryScreen(
@@ -28,20 +27,17 @@ fun AuthEntryScreen(
         ) {
             Spacer(modifier = Modifier.height(48.dp))
 
-            AppLogo(
+            OakDrinkLogo(
+                modifier = Modifier.size(180.dp),
+                rounded = true
+            )
+
+            OakOrangeText(
                 modifier = Modifier.size(180.dp),
                 rounded = true
             )
 
             Spacer(modifier = Modifier.height(24.dp))
-
-            TitleText(text = "Oak n' Roast")
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            SubtitleText(text = "Your Daily Fuel.")
-
-            Spacer(modifier = Modifier.height(8.dp))
 
             Spacer(modifier = Modifier.weight(1f))
 

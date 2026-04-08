@@ -12,9 +12,8 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,14 +23,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.model.CartItem
+import com.oaknroast.frontend.model.MenuItemCategory
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.menu.CategoryFilterBar
 import com.oaknroast.frontend.ui.components.menu.MenuGridItemCard
 import com.oaknroast.frontend.ui.components.menu.MenuItemBottomSheetContent
 import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.screens.checkout.CartViewModel
 import com.oaknroast.frontend.ui.theme.*
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,21 +45,48 @@ fun MenuScreen(
     val uiState by viewModel.uiState.collectAsState()
     val cartItems by cartViewModel.cartItems.collectAsState()
 
-    val filteredItems = viewModel.getFilteredItems()
-    val categories = viewModel.getAvailableCategories()
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+
+    val enumCategoryOrder = remember {
+        MenuItemCategory.entries.map { it.name }
+    }
+
+    val categories = remember(viewModel.getAvailableCategories()) {
+        val allCategories = viewModel.getAvailableCategories()
+
+        val withoutAll = allCategories.filterNot {
+            it.equals("All", ignoreCase = true)
+        }
+
+        val sorted = withoutAll.sortedBy { category ->
+            enumCategoryOrder.indexOf(category).takeIf { it >= 0 } ?: Int.MAX_VALUE
+        }
+
+        listOf("All") + sorted
+    }
+
+    val baseFilteredItems = viewModel.getFilteredItems()
+
+    val filteredItems = remember(baseFilteredItems, searchQuery) {
+        if (searchQuery.isBlank()) {
+            baseFilteredItems
+        } else {
+            val query = searchQuery.trim().lowercase()
+            baseFilteredItems.filter { item ->
+                val nameMatches = item.name?.lowercase()?.contains(query) == true
+                val descriptionMatches = item.description?.lowercase()?.contains(query) == true
+                nameMatches || descriptionMatches
+            }
+        }
+    }
+
     val cartCount = cartItems.sumOf { it.quantity }
     val cartTotal = cartItems.sumOf { item ->
         val customizationTotal = item.selectedCustomizations.sumOf { it.price }
         (item.basePrice + customizationTotal) * item.quantity
     }
 
-    // Animate cart button appearance
     val cartVisible = cartCount > 0
-    val cartScale by animateFloatAsState(
-        targetValue = if (cartVisible) 1f else 0f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
-        label = "cartScale"
-    )
 
     Box(
         modifier = Modifier
@@ -82,7 +111,6 @@ fun MenuScreen(
                         .fillMaxSize()
                         .background(Background)
                 ) {
-                    // Sticky header + category bar
                     Surface(
                         color = Background,
                         shadowElevation = 0.dp,
@@ -90,16 +118,30 @@ fun MenuScreen(
                     ) {
                         Column {
                             OakHeader()
+
                             Spacer(modifier = Modifier.height(4.dp))
+
                             CategoryFilterBar(
                                 categories = categories,
                                 selectedCategory = uiState.selectedCategory,
-                                onCategorySelected = viewModel::selectCategory,
+                                onCategorySelected = viewModel::selectCategory
+                            )
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+
+                            TextField(
+                                value = searchQuery,
+                                onValueChange = { searchQuery = it },
+                                label = "Search",
+                                placeholder = "Search menu items",
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp)
                             )
                         }
                     }
 
-                    // Item count label
                     Text(
                         text = "${filteredItems.size} items",
                         style = MaterialTheme.typography.labelMedium,
@@ -114,13 +156,12 @@ fun MenuScreen(
                             start = 16.dp,
                             top = 4.dp,
                             end = 16.dp,
-                            bottom = 120.dp  // Extra space for cart button
+                            bottom = 120.dp
                         ),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         itemsIndexed(filteredItems) { index, item ->
-                            // Staggered entrance animation per card
                             val animatedOffset by animateIntAsState(
                                 targetValue = 0,
                                 animationSpec = tween(
@@ -143,7 +184,6 @@ fun MenuScreen(
             }
         }
 
-        // Floating cart button with price + count pill
         AnimatedVisibility(
             visible = cartVisible,
             modifier = Modifier
@@ -161,7 +201,6 @@ fun MenuScreen(
         }
     }
 
-    // Bottom sheet for item detail
     uiState.selectedItem?.let { selectedItem ->
         val allowedCustomizations = viewModel.getAllowedCustomizationsForMenuItem(selectedItem)
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
