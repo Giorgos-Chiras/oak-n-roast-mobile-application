@@ -6,7 +6,6 @@ import com.oaknroast.backend.user.enums.AccountStatus
 import com.oaknroast.backend.user.enums.Role
 import com.oaknroast.backend.user.exception.DuplicateEmailException
 import com.oaknroast.backend.user.exception.DuplicatePhoneNumberException
-import com.oaknroast.backend.user.exception.RoleNotFoundException
 import com.oaknroast.backend.user.exception.UserNotFoundException
 import com.oaknroast.backend.user.model.User
 import com.oaknroast.backend.user.repository.UserRepository
@@ -198,20 +197,4 @@ class UserServiceImpl(
         return user.toResponse()
     }
 
-    override fun updateRole(userId: Long, role: String): UserResponse {
-        val user = userRepository.findById(userId).orElseThrow { UserNotFoundException(userId) }
-        var roleEnum: Role? = null
-        try {
-            roleEnum = Role.valueOf(role.uppercase())
-        } catch (exception: IllegalArgumentException) {
-            throw RoleNotFoundException()
-        }
-
-
-        user.role = roleEnum
-
-        val saved = userRepository.save(user)
-        return saved.toResponse()
-
-    }
 }

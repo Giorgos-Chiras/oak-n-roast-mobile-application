@@ -13,5 +13,4 @@ interface UserService {
     fun userExistsByEmail(email: String): UserExistsResponse
     fun getCurrentUser(userId: Long): UserResponse
     fun updateCurrentUser(userId: Long, request: UpdateCurrentUserRequest): UserResponse
-    fun updateRole(userId: Long, role: String): UserResponse
 }
