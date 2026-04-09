@@ -15,6 +15,8 @@ class AuthRepository(
 ) {
 
     private fun mapAuthError(raw: String?): String {
+        Log.d("mapAuthError", raw.toString())
+
         if (raw.isNullOrBlank()) {
             return "Something went wrong. Please try again."
         }
@@ -42,6 +44,9 @@ class AuthRepository(
 
             message.contains("disabled", ignoreCase = true) ->
                 "This account is disabled."
+
+            message.contains("deleted", ignoreCase = true) ->
+                "This account is deleted."
 
             else ->
                 if (message.isNotBlank()) message else "Something went wrong. Please try again."

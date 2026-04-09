@@ -41,7 +41,7 @@ fun AccountSettingsScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        OakHeader(onBackClick = onBackClick)
+        OakHeader()
 
         if (uiState.isLoading) {
             Box(
@@ -148,6 +148,12 @@ fun AccountSettingsScreen(
     LaunchedEffect(uiState.isDeleting, uiState.successMessage) {
         if (!uiState.isDeleting && uiState.successMessage?.contains("scheduled for deletion", ignoreCase = true) == true) {
             showDeleteDialog = false
+        }
+    }
+
+    LaunchedEffect(uiState.accountDeleted) {
+        if (uiState.accountDeleted) {
+            onAccountDeleted()
         }
     }
 
