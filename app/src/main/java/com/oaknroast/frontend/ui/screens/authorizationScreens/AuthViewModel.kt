@@ -10,8 +10,9 @@ import com.oaknroast.frontend.model.AuthDTOs.UserDto
 import com.oaknroast.frontend.remote.SessionManager
 import com.oaknroast.frontend.repository.AuthRepository
 import com.oaknroast.frontend.repository.NotificationRepository
+import com.oaknroast.frontend.repository.StartupAuthException
+import com.oaknroast.frontend.viewmodel.splash.SplashUiState
 import kotlinx.coroutines.launch
-
 class AuthViewModel(
     private val repository: AuthRepository,
     private val notificationRepository: NotificationRepository,
@@ -24,8 +25,15 @@ class AuthViewModel(
     var currentUser by mutableStateOf<UserDto?>(null)
         private set
 
+    var splashUiState by mutableStateOf<SplashUiState>(SplashUiState.Idle)
+        private set
+
     fun clearState() {
         uiState = AuthUiState.Idle
+    }
+
+    fun clearSplashState() {
+        splashUiState = SplashUiState.Idle
     }
 
     fun checkLogin(
@@ -137,6 +145,8 @@ class AuthViewModel(
         }
 
         viewModelScope.launch {
+            splashUiState = SplashUiState.Loading
+
             val result = repository.getCurrentUser()
 
             result.onSuccess { user ->
@@ -155,11 +165,29 @@ class AuthViewModel(
                         }
                     }
 
+                splashUiState = SplashUiState.Idle
                 onValid()
-            }.onFailure {
-                sessionManager.clearSession()
-                currentUser = null
-                onInvalid()
+            }.onFailure { error ->
+                when (error) {
+                    is StartupAuthException.Unauthorized -> {
+                        sessionManager.clearSession()
+                        currentUser = null
+                        splashUiState = SplashUiState.Idle
+                        onInvalid() // ✅ now exists
+                    }
+
+                    is StartupAuthException.Connection -> {
+                        splashUiState = SplashUiState.Error(
+                            "Can't connect. Please check your internet and try again."
+                        )
+                    }
+
+                    else -> {
+                        splashUiState = SplashUiState.Error(
+                            error.message ?: "Something went wrong."
+                        )
+                    }
+                }
             }
         }
     }
