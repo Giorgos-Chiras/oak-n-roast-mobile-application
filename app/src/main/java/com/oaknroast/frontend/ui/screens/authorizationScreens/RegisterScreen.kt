@@ -8,15 +8,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.oaknroast.frontend.ui.components.error.AuthErrorMessage
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 import com.oaknroast.frontend.ui.components.dropdown.CountryCode
 import com.oaknroast.frontend.ui.components.dropdown.CountryCodeDropdown
-import com.oaknroast.frontend.ui.components.text.BodyText
-import com.oaknroast.frontend.ui.components.text.SubtitleText
-import com.oaknroast.frontend.ui.components.text.TextField
-import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.components.error.AuthErrorMessage
+import com.oaknroast.frontend.ui.components.text.*
 import com.oaknroast.frontend.utils.isValidEmail
 
 @Composable
@@ -104,21 +101,22 @@ fun RegisterScreen(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.Top
             ) {
                 CountryCodeDropdown(
                     selectedCountry = selectedCountry,
                     options = countryOptions,
                     onCountrySelected = { selectedCountry = it },
-                    modifier = Modifier.width(120.dp)
+                    modifier = Modifier
+                        .width(128.dp)
+                        .padding(top = 8.dp)
                 )
 
                 Spacer(modifier = Modifier.width(12.dp))
 
-                TextField(
+                NumberTextField(
                     value = phone,
                     onValueChange = { phone = it.filter(Char::isDigit) },
                     label = "Phone number",

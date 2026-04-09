@@ -3,7 +3,10 @@ package com.oaknroast.frontend.ui.components.dropdown
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -28,7 +31,6 @@ fun CountryCodeDropdown(
 
     Box(
         modifier = modifier
-            .width(92.dp)
             .height(56.dp)
     ) {
         Box(
@@ -39,13 +41,13 @@ fun CountryCodeDropdown(
                     shape = RoundedCornerShape(16.dp)
                 )
                 .border(
-                    width = 1.5.dp,
+                    width = 1.dp,
                     color = OakOrange.copy(alpha = if (expanded) 1f else 0.6f),
                     shape = RoundedCornerShape(16.dp)
                 )
                 .clickable { expanded = true }
-                .padding(horizontal = 12.dp),
-            contentAlignment = Alignment.CenterStart
+                .padding(horizontal = 14.dp),
+            contentAlignment = Alignment.Center
         ) {
             Text(
                 text = "${selectedCountry.flag} ${selectedCountry.dialCode}",
@@ -63,7 +65,7 @@ fun CountryCodeDropdown(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            text = "${country.flag} ${country.countryName} (${country.dialCode})",
+                            text = "${country.flag} ${country.dialCode}",
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextPrimary
                         )

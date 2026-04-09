@@ -107,7 +107,6 @@ class MenuItemController(private val menuItemService: MenuItemService) {
     /**
      * Returns a list of all active menu items, filtered by category
      */
-    @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER', 'ADMIN')")
     @GetMapping("/menu-items/active")
     fun getAllActiveMenuItems(
         @RequestParam(required = false) category: String?
