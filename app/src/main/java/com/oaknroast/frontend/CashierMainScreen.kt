@@ -1,6 +1,8 @@
 package com.oaknroast.frontend
 
+import android.os.Build
 import android.widget.Toast
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -24,9 +26,7 @@ import com.oaknroast.frontend.model.CashbackDTOs.request.EarnCashbackRequest
 import com.oaknroast.frontend.model.CashbackDTOs.request.RedeemCashbackRequest
 import com.oaknroast.frontend.model.CashbackDTOs.response.CashbackLookupResponse
 import com.oaknroast.frontend.model.CouponDTOs.CouponLookupResponse
-import com.oaknroast.frontend.repository.CashbackRepository
-import com.oaknroast.frontend.repository.CouponRepository
-import com.oaknroast.frontend.repository.OrderRepository
+import com.oaknroast.frontend.repository.*
 import com.oaknroast.frontend.ui.CashierScanFlowScreen
 import com.oaknroast.frontend.ui.components.AppBackground
 import com.oaknroast.frontend.ui.navigation.CashierTab
@@ -39,16 +39,21 @@ import com.oaknroast.frontend.viewmodel.cashier.CashierOrdersViewModel
 import com.oaknroast.frontend.viewmodel.cashier.CashierOrdersViewModelFactory
 import com.oaknroast.frontend.viewmodel.cashier.CashierScanViewModel
 import com.oaknroast.frontend.viewmodel.cashier.CashierScanViewModelFactory
+import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
+import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
 import kotlinx.coroutines.launch
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun CashierMainScreen(
     cashbackRepository: CashbackRepository,
     couponRepository: CouponRepository,
     orderRepository: OrderRepository,
+    userRepository: UserRepository,
+    authRepository: AuthRepository,
     cashierUserId: Long?,
     onLogout: () -> Unit
-) {
+){
     AppBackground {
         var selectedTab by remember { mutableStateOf(CashierTab.SCAN) }
         var scanFlowScreen by remember { mutableStateOf(CashierScanFlowScreen.SCAN) }
@@ -64,9 +69,17 @@ fun CashierMainScreen(
             )
         )
 
+        val accountSettingsViewModel: AccountSettingsViewModel = viewModel(
+            factory = AccountSettingsViewModelFactory(
+                userRepository = userRepository,
+                authRepository = authRepository
+            )
+        )
+
         val cashierOrdersViewModel: CashierOrdersViewModel = viewModel(
             factory = CashierOrdersViewModelFactory(orderRepository)
         )
+
 
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
@@ -274,7 +287,13 @@ fun CashierMainScreen(
                     }
 
                     CashierTab.ACCOUNT -> {
-                        AccountSettingsScreen(onLogout = onLogout)
+                        AccountSettingsScreen(
+                            viewModel = accountSettingsViewModel,
+                            onBackClick = {},
+                            onLogout = onLogout,
+                            onAccountDeleted = onLogout
+                        )
+
                     }
                 }
             }

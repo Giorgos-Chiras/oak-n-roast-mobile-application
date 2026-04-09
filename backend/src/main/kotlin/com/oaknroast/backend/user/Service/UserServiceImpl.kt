@@ -107,6 +107,8 @@ class UserServiceImpl(
 
     @Transactional
     override fun disableUser(userId: Long): UserResponse {
+        currentUserService.verifyCustomerOwnershipOrThrow(userId)
+
         val user = userRepository.findById(userId)
             .orElseThrow { UserNotFoundException(userId) }
 

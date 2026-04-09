@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.oaknroast.frontend.repository.AuthRepository
+import com.oaknroast.frontend.repository.UserRepository
 import com.oaknroast.frontend.ui.OrdersFlowScreen
 import com.oaknroast.frontend.ui.components.AppBackground
 import com.oaknroast.frontend.ui.components.text.BodyText
@@ -39,21 +41,26 @@ import com.oaknroast.frontend.ui.screens.checkout.CheckoutScreen
 import com.oaknroast.frontend.ui.screens.checkout.CheckoutViewModel
 import com.oaknroast.frontend.ui.screens.menu.MenuScreen
 import com.oaknroast.frontend.ui.screens.menu.MenuViewModel
+import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
+import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
 @Composable
+
 fun CustomerMainScreen(
     activeOrderViewModel: ActiveOrderViewModel,
     menuViewModel: MenuViewModel,
     checkoutViewModel: CheckoutViewModel,
     cashbackViewModel: CashbackViewModel,
+    userRepository: UserRepository,
+    authRepository: AuthRepository,
     userId: Long,
     onViewOrderDetails: (OrderDTO) -> Unit,
     onCashbackClick: () -> Unit,
     onCouponsClick: () -> Unit,
     onLogout: () -> Unit
-){
+) {
     AppBackground(
         bottomInsetColor = MaterialTheme.colorScheme.primary
     ) {
@@ -66,6 +73,13 @@ fun CustomerMainScreen(
         val isCancelling by activeOrderViewModel.isCancelling.collectAsState()
         val cashbackUiState by cashbackViewModel.uiState.collectAsState()
         var showCancelDialog by remember { mutableStateOf(false) }
+
+        val accountSettingsViewModel: AccountSettingsViewModel = viewModel(
+            factory = AccountSettingsViewModelFactory(
+                userRepository = userRepository,
+                authRepository = authRepository
+            )
+        )
 
         LaunchedEffect(userId) {
             cashbackViewModel.loadCashback(userId)
@@ -248,7 +262,14 @@ fun CustomerMainScreen(
                             }
                         }
 
-                        MainTab.ACCOUNT -> AccountSettingsScreen(onLogout = onLogout)
+                        MainTab.ACCOUNT -> {
+                            AccountSettingsScreen(
+                                viewModel = accountSettingsViewModel,
+                                onBackClick = {},
+                                onLogout = onLogout,
+                                onAccountDeleted = onLogout
+                            )
+                        }
                     }
                 }
             }

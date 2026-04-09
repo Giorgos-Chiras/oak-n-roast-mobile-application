@@ -16,6 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.oaknroast.frontend.model.UserDTOs.UserResponse
+import com.oaknroast.frontend.repository.AuthRepository
 import com.oaknroast.frontend.repository.CouponRepository
 import com.oaknroast.frontend.repository.CustomizationRepository
 import com.oaknroast.frontend.repository.MenuItemRepository
@@ -26,6 +29,8 @@ import com.oaknroast.frontend.ui.screens.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.AdminNewsFeedScreen
 import com.oaknroast.frontend.ui.screens.AnalyticsScreen
 import com.oaknroast.frontend.ui.screens.admin.dataManagement.DataManagementScreen
+import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
+import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
 
 @Composable
 fun AdminMainScreen(
@@ -33,10 +38,19 @@ fun AdminMainScreen(
     customizationRepository: CustomizationRepository,
     couponRepository: CouponRepository,
     userRepository: UserRepository,
+    authRepository: AuthRepository,
     onLogout: () -> Unit
 ) {
     AppBackground {
         var selectedTab by remember { mutableStateOf(AdminTab.NEWS_POST) }
+
+        val accountSettingsViewModel: AccountSettingsViewModel = viewModel(
+            factory = AccountSettingsViewModelFactory(
+                userRepository = userRepository,
+                authRepository = authRepository
+            )
+        )
+
 
         Scaffold(
             containerColor = Color.Transparent,
@@ -114,7 +128,12 @@ fun AdminMainScreen(
                     }
 
                     AdminTab.ACCOUNT -> {
-                        AccountSettingsScreen(onLogout = onLogout)
+                        AccountSettingsScreen(
+                            viewModel = accountSettingsViewModel,
+                            onBackClick = {},
+                            onLogout = onLogout,
+                            onAccountDeleted = onLogout
+                        )
                     }
                 }
             }
