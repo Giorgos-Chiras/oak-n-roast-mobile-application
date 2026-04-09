@@ -68,6 +68,7 @@ fun OakNRoastApp() {
     val cashbackRepository = remember { CashbackRepository(cashbackApi) }
     val userRepository = remember { UserRepository(userApi) }
 
+
     val authViewModel = remember {
         AuthViewModel(
             repository = authRepository,
@@ -134,8 +135,28 @@ fun OakNRoastApp() {
 
         when (currentScreen) {
             AppScreen.Splash -> {
+                val splashUiState = authViewModel.splashUiState
+
+                LaunchedEffect(Unit) {
+                    authViewModel.validateSavedSession(
+                        onValid = {
+                            activeOrderViewModel.loadActiveOrder()
+
+                            currentScreen = when (sessionManager.getUserRole().toUserRole()) {
+                                UserRole.ADMIN -> AppScreen.AdminMain
+                                UserRole.CASHIER -> AppScreen.CashierMain
+                                UserRole.CUSTOMER -> AppScreen.CustomerMain
+                            }
+                        },
+                        onInvalid = {
+                            currentScreen = AppScreen.Auth
+                        }
+                    )
+                }
+
                 SplashScreen(
-                    onSplashFinished = {
+                    uiState = splashUiState,
+                    onRetry = {
                         authViewModel.validateSavedSession(
                             onValid = {
                                 activeOrderViewModel.loadActiveOrder()

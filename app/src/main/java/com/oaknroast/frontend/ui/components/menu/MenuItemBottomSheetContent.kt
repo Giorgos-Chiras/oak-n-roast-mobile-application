@@ -11,8 +11,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.oaknroast.frontend.R
 import com.oaknroast.frontend.model.CustomizationDTOs.CustomizationDTO
 import com.oaknroast.frontend.model.MenuItemDTOs.MenuItemDTO
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
@@ -97,7 +99,10 @@ fun MenuItemBottomSheetContent(
                         .fillMaxWidth()
                         .height(260.dp)
                         .clip(RoundedCornerShape(24.dp)),
-                    contentScale = ContentScale.Fit
+                    contentScale = ContentScale.Fit,
+                    placeholder = painterResource(id = R.drawable.pattern_bean),
+                    error = painterResource(id = R.drawable.pattern_bean),
+                    fallback = painterResource(id = R.drawable.pattern_bean)
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -175,7 +180,7 @@ fun MenuItemBottomSheetContent(
                                         Spacer(modifier = Modifier.height(2.dp))
 
                                         BodyText(
-                                            text = "Optional",
+                                            text = "No Syrup",
                                             color = TextMuted
                                         )
                                     }

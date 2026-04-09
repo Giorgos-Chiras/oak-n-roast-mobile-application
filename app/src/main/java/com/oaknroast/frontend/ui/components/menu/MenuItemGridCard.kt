@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -24,6 +25,7 @@ import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
 import com.oaknroast.frontend.ui.theme.TextPrimary
 import com.oaknroast.frontend.utils.buildImageUrl
+import com.oaknroast.frontend.R
 
 
 @Composable
@@ -60,7 +62,10 @@ fun MenuGridItemCard(
                     .width(70.dp)
                     .height(80.dp)
                     .clip(RoundedCornerShape(20.dp)),
-                contentScale = ContentScale.Fit
+                contentScale = ContentScale.Fit,
+                placeholder = painterResource(id = R.drawable.pattern_bean),
+                error = painterResource(id = R.drawable.pattern_bean),
+                fallback = painterResource(id = R.drawable.pattern_bean)
             )
 
             Spacer(modifier = Modifier.height(10.dp))
