@@ -1,0 +1,7 @@
+package com.oaknroast.frontend.ui.components.AccountSettings
+
+enum class AccountSettingsSection {
+    MENU,
+    ORDER_HISTORY,
+    ORDER_DETAILS
+}

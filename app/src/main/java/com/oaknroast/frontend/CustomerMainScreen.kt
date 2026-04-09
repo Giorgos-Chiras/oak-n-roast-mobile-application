@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.oaknroast.frontend.repository.AuthRepository
+import com.oaknroast.frontend.repository.OrderRepository
 import com.oaknroast.frontend.repository.UserRepository
 import com.oaknroast.frontend.ui.OrdersFlowScreen
 import com.oaknroast.frontend.ui.components.AppBackground
@@ -54,6 +55,7 @@ fun CustomerMainScreen(
     checkoutViewModel: CheckoutViewModel,
     cashbackViewModel: CashbackViewModel,
     userRepository: UserRepository,
+    orderRepository: OrderRepository,
     authRepository: AuthRepository,
     userId: Long,
     onViewOrderDetails: (OrderDTO) -> Unit,
@@ -263,11 +265,14 @@ fun CustomerMainScreen(
                         }
 
                         MainTab.ACCOUNT -> {
+
                             AccountSettingsScreen(
                                 viewModel = accountSettingsViewModel,
                                 onBackClick = {},
                                 onLogout = onLogout,
-                                onAccountDeleted = onLogout
+                                onAccountDeleted = onLogout,
+                                orderRepository = orderRepository,
+                                authRepository = authRepository,
                             )
                         }
                     }

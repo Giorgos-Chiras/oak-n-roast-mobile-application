@@ -284,6 +284,7 @@ fun OakNRoastApp() {
                         },
                         userRepository = userRepository,
                         authRepository = authRepository,
+                        orderRepository = orderRepository,
                     )
                 } else {
                     currentScreen = AppScreen.Auth
@@ -322,9 +323,10 @@ fun OakNRoastApp() {
                     },
                     menuItemRepository = menuRepository,
                     customizationRepository = customizationRepository,
-                    couponRepository =couponRepository ,
+                    couponRepository = couponRepository,
                     userRepository = userRepository,
                     authRepository = authRepository,
+                    orderRepository = orderRepository,
                 )
             }
 

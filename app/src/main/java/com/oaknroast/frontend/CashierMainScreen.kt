@@ -291,7 +291,9 @@ fun CashierMainScreen(
                             viewModel = accountSettingsViewModel,
                             onBackClick = {},
                             onLogout = onLogout,
-                            onAccountDeleted = onLogout
+                            onAccountDeleted = onLogout,
+                            orderRepository = orderRepository,
+                            authRepository = authRepository,
                         )
 
                     }
