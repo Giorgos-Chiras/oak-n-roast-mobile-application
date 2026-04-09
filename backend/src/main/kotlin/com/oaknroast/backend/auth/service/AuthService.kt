@@ -121,11 +121,11 @@ class AuthService(
             }
 
          if (user.status == AccountStatus.DISABLED) {
-             throw ResponseStatusException(HttpStatus.FORBIDDEN, "This account is disabled")
+             throw UserNotFoundException("User account is disabled")
          }
 
          if (user.status == AccountStatus.DELETED) {
-             throw ResponseStatusException(HttpStatus.FORBIDDEN, "This account is deleted")
+             throw UserNotFoundException("User account is deleted")
          }
     }
 
