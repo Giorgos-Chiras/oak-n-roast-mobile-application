@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.theme.OakOrange
 
@@ -37,4 +38,10 @@ fun SecondaryButton(
     ) {
         Text(text = text)
     }
+}
+
+@Preview
+@Composable
+fun SecondaryButtonPreview() {
+    SecondaryButton(text = "test", onClick = { })
 }

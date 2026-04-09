@@ -9,6 +9,7 @@ import com.oaknroast.backend.newsFeed.mapper.NewsPostMapper
 import com.oaknroast.backend.newsFeed.model.NewsPost
 import com.oaknroast.backend.newsFeed.repository.NewsPostRepository
 import org.springframework.stereotype.Service
+import org.springframework.web.multipart.MultipartFile
 import java.time.LocalDate
 
 @Service
@@ -23,7 +24,7 @@ class NewsPostServiceImpl(
         return postMapper.toDTO(saidPost)
     }
 
-    override fun editNewsPost(id: Long, dto: EditPostDTO): PostDTO {
+    override fun editNewsPost(id: Long, dto: EditPostDTO, uri: String?): PostDTO {
 
         if (postRepo.findNewsPostById(id).isPresent) {
             if(dto.title !== null){
@@ -32,8 +33,8 @@ class NewsPostServiceImpl(
             if(dto.content !== null){
                 postRepo.updateNewsPostContentById(id, dto.content)
             }
-            if(dto.mediaURI !== null){
-                postRepo.updateNewsPostMediaURIById(id, dto.mediaURI)
+            if(uri !== null){
+                postRepo.updateNewsPostMediaURIById(id, uri)
             }
 
             val lastEditDate: LocalDate = LocalDate.now()
