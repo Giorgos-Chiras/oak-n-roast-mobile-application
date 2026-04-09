@@ -40,7 +40,7 @@ class UserController(
         return ResponseEntity.ok(userService.updateUser(userId, request))
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('CUSTOMER','ADMIN')")
     @PatchMapping("/{userId}/disable")
     fun disableUser(@PathVariable userId: Long): ResponseEntity<UserResponse> {
         return ResponseEntity.ok(userService.disableUser(userId))

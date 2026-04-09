@@ -281,7 +281,9 @@ fun OakNRoastApp() {
                             sessionManager.clearSession()
                             authViewModel.clearState()
                             currentScreen = AppScreen.Auth
-                        }
+                        },
+                        userRepository = userRepository,
+                        authRepository = authRepository,
                     )
                 } else {
                     currentScreen = AppScreen.Auth
@@ -305,7 +307,9 @@ fun OakNRoastApp() {
                         authViewModel.clearState()
                         currentScreen = AppScreen.Auth
                     },
-                    orderRepository = orderRepository
+                    orderRepository = orderRepository,
+                    userRepository = userRepository,
+                    authRepository = authRepository
                 )
             }
 
@@ -319,7 +323,8 @@ fun OakNRoastApp() {
                     menuItemRepository = menuRepository,
                     customizationRepository = customizationRepository,
                     couponRepository =couponRepository ,
-                    userRepository = userRepository
+                    userRepository = userRepository,
+                    authRepository = authRepository,
                 )
             }
 
