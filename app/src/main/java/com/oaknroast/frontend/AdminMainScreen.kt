@@ -22,6 +22,7 @@ import com.oaknroast.frontend.repository.AuthRepository
 import com.oaknroast.frontend.repository.CouponRepository
 import com.oaknroast.frontend.repository.CustomizationRepository
 import com.oaknroast.frontend.repository.MenuItemRepository
+import com.oaknroast.frontend.repository.OrderRepository
 import com.oaknroast.frontend.repository.UserRepository
 import com.oaknroast.frontend.ui.AdminTab
 import com.oaknroast.frontend.ui.components.AppBackground
@@ -39,6 +40,7 @@ fun AdminMainScreen(
     couponRepository: CouponRepository,
     userRepository: UserRepository,
     authRepository: AuthRepository,
+    orderRepository: OrderRepository,
     onLogout: () -> Unit
 ) {
     AppBackground {
@@ -132,7 +134,9 @@ fun AdminMainScreen(
                             viewModel = accountSettingsViewModel,
                             onBackClick = {},
                             onLogout = onLogout,
-                            onAccountDeleted = onLogout
+                            onAccountDeleted = onLogout,
+                            orderRepository = orderRepository,
+                            authRepository = authRepository
                         )
                     }
                 }
