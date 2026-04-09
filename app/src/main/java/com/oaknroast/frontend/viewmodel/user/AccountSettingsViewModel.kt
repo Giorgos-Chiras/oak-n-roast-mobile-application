@@ -86,20 +86,27 @@ class AccountSettingsViewModel(
     }
 
     fun deleteAccount() {
-        val currentUser = _uiState.value.user
+        val currentUser = _uiState.value.user ?: run {
+            _uiState.value = _uiState.value.copy(
+                errorMessage = "User information is missing."
+            )
+            return
+        }
 
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
                 isDeleting = true,
                 errorMessage = null,
-                successMessage = null
+                successMessage = null,
+                accountDeleted = false
             )
 
-            userRepository.disableUser(currentUser?.id ?: -1 )
+            userRepository.disableUser(currentUser.id)
                 .onSuccess { disabledUser ->
                     _uiState.value = _uiState.value.copy(
                         user = disabledUser,
                         isDeleting = false,
+                        accountDeleted = true,
                         successMessage = "Your account has been disabled and scheduled for permanent deletion after 14 days."
                     )
                 }

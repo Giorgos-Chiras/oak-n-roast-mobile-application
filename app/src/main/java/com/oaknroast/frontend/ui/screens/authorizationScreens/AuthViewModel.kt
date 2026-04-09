@@ -173,7 +173,7 @@ class AuthViewModel(
                         sessionManager.clearSession()
                         currentUser = null
                         splashUiState = SplashUiState.Idle
-                        onInvalid() // ✅ now exists
+                        onInvalid()
                     }
 
                     is StartupAuthException.Connection -> {

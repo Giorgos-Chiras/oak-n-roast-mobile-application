@@ -70,7 +70,7 @@ fun AccountInfoCard(
             ) {
                 SubtitleText(
                     text = user.fullName,
-                    color = TextPrimary
+                    color = TextPrimary,
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))

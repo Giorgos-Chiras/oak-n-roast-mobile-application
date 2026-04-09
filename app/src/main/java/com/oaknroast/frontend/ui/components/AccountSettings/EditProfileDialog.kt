@@ -2,7 +2,9 @@ package com.oaknroast.frontend.ui.components.AccountSettings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
@@ -11,11 +13,10 @@ import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.model.UserDTOs.UserResponse
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
-import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
-import com.oaknroast.frontend.ui.theme.TextPrimary
+import com.oaknroast.frontend.ui.theme.TextSecondary
 
 @Composable
 fun EditProfileDialog(
@@ -37,64 +38,79 @@ fun EditProfileDialog(
 
     val isValid = fullName.trim().isNotBlank() && email.trim().isNotBlank()
 
+
+
     AlertDialog(
-        onDismissRequest = {
-            if (!isSaving) onDismiss()
-        },
+        onDismissRequest = { if (!isSaving) onDismiss() },
         containerColor = MaterialTheme.colorScheme.background,
+        shape = RoundedCornerShape(28.dp),
+
         title = {
-            TitleText(
-                text = "Edit Details",
-                color = TextPrimary
-            )
+            TitleText(text = "Edit Profile")
         },
+
         text = {
             Column {
-                BodyText(
-                    text = "Update your account information below."
+
+                SubtitleText(
+                    text = "Update your personal details",
+                    color = TextSecondary
                 )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Column {
+
+                    TextField(
+                        value = fullName,
+                        onValueChange = { fullName = it },
+                        label = "Username",
+                        placeholder = "Enter your name",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                TextField(
-                    value = fullName,
-                    onValueChange = { fullName = it },
-                    placeholder = "Full name"
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                TextField(
-                    value = email,
-                    onValueChange = { email = it },
-                    placeholder = "Email"
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
                 Column {
-                    BodyText(text = "Phone Number")
-                    Spacer(modifier = Modifier.height(4.dp))
-                    SubtitleText(
-                        text = displayPhone,
-                        color = TextPrimary
+                    TextField(
+                        value = email,
+                        onValueChange = { email = it },
+                        label = "Email",
+                        placeholder = "Enter your email",
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Column {
+                    TextField(
+                        value = displayPhone,
+                        onValueChange = {},
+                        label = "Phone Number",
+                        readOnly = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
             }
         },
+
         confirmButton = {
             PrimaryButton(
-                text = if (isSaving) "Saving..." else "Save",
-                onClick = {
-                    onSave(fullName.trim(), email.trim())
-                },
-                enabled = isValid && !isSaving
+                text = if (isSaving) "Saving..." else "Save Changes",
+                onClick = { onSave(fullName.trim(), email.trim()) },
+                enabled = isValid && !isSaving,
+                modifier = Modifier.fillMaxWidth()
             )
         },
+
         dismissButton = {
             SecondaryButton(
                 text = "Cancel",
-                onClick = onDismiss
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     )
