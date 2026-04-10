@@ -325,6 +325,7 @@ fun CustomerMainScreen(
                                 onAccountDeleted = onLogout,
                                 orderRepository = orderRepository,
                                 authRepository = authRepository,
+                                savedOrderRepository = savedOrderRepository
                             )
                         }
                     }
