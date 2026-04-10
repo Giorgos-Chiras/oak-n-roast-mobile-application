@@ -60,6 +60,7 @@ fun CashierMainScreen(
     cashierUserId: Long?,
     currentUserId: Long?,
     onLogout: () -> Unit,
+    savedOrderRepository: SavedOrderRepository,
     canSwitchToAdmin: Boolean = false,
     onSwitchToAdmin: () -> Unit = {}
 ) {
@@ -355,8 +356,9 @@ fun CashierMainScreen(
                                 orderRepository = orderRepository,
                                 authRepository = authRepository,
                                 isAdminView = false,
-                                canSwitchToAdmin = canSwitchToAdmin,
-                                onSwitchToAdmin = onSwitchToAdmin
+                                onSwitchToAdmin = onSwitchToAdmin,
+                                savedOrderRepository = savedOrderRepository,
+
                             )
                         }
                     }

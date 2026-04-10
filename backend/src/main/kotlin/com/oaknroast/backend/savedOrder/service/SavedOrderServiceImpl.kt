@@ -2,6 +2,7 @@ package com.oaknroast.backend.savedOrder.service
 
 
 import OrderDTO
+import com.oaknroast.backend.menu.model.DrinkItem
 import com.oaknroast.backend.order.DTO.OrderCreateDTO
 import com.oaknroast.backend.order.DTO.OrderItemCreateDTO
 import com.oaknroast.backend.order.exception.OrderNotFoundException
@@ -51,10 +52,16 @@ class SavedOrderServiceImpl(
         val originalOrder = savedOrder.order
 
         val itemDTOs = originalOrder.items.map { orderItem ->
+            val menuItem = orderItem.menuItem
+
             OrderItemCreateDTO(
-                menuItemId = orderItem.menuItem.id,
+                menuItemId = menuItem.id,
                 quantity = orderItem.quantity,
-                customizations = orderItem.customizations.map { it.id!! },
+                customizations = if (menuItem is DrinkItem) {
+                    orderItem.customizations.mapNotNull { it.id }
+                } else {
+                    emptyList()
+                },
                 note = orderItem.note
             )
         }

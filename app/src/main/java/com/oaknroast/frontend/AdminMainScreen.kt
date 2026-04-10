@@ -44,6 +44,7 @@ fun AdminMainScreen(
     userRepository: UserRepository,
     authRepository: AuthRepository,
     orderRepository: OrderRepository,
+    savedOrderRepository: SavedOrderRepository,
     currentUserId: Long?,
     onLogout: () -> Unit,
     onSwitchToCashier: () -> Unit,
@@ -186,7 +187,8 @@ fun AdminMainScreen(
                                 orderRepository = orderRepository,
                                 authRepository = authRepository,
                                 isAdminView = true,
-                                onSwitchToCashier = onSwitchToCashier
+                                onSwitchToCashier = onSwitchToCashier,
+                                savedOrderRepository = savedOrderRepository
                             )
                         }
                     }

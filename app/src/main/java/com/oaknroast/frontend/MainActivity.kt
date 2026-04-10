@@ -332,7 +332,8 @@ fun OakNRoastApp() {
                         if (isAdminUser) {
                             currentScreen = AppScreen.AdminMain
                         }
-                    }
+                    },
+                    savedOrderRepository = savedOrderRepository
                 )
             }
 
@@ -350,7 +351,8 @@ fun OakNRoastApp() {
                     currentUserId = authViewModel.currentUser?.id,
                     onSwitchToCashier = {
                         currentScreen = AppScreen.CashierMain
-                    }
+                    },
+                    savedOrderRepository = savedOrderRepository
                 )
             }
 
