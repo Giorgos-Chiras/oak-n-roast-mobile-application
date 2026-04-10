@@ -3,6 +3,8 @@ package com.oaknroast.frontend
 import android.os.Build
 import android.widget.Toast
 import androidx.annotation.RequiresApi
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -11,6 +13,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.BottomAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
@@ -21,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.oaknroast.frontend.BackHandler.HandleBackPress
 import com.oaknroast.frontend.model.CashbackDTOs.LookupMethod
 import com.oaknroast.frontend.model.CashbackDTOs.request.EarnCashbackRequest
 import com.oaknroast.frontend.model.CashbackDTOs.request.RedeemCashbackRequest
@@ -28,6 +32,7 @@ import com.oaknroast.frontend.model.CashbackDTOs.response.CashbackLookupResponse
 import com.oaknroast.frontend.model.CouponDTOs.CouponLookupResponse
 import com.oaknroast.frontend.repository.*
 import com.oaknroast.frontend.ui.CashierScanFlowScreen
+import com.oaknroast.frontend.ui.components.AccountSettings.AccountSettingsSection
 import com.oaknroast.frontend.ui.components.AppBackground
 import com.oaknroast.frontend.ui.navigation.CashierTab
 import com.oaknroast.frontend.ui.screens.AccountSettingsScreen
@@ -43,6 +48,7 @@ import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun CashierMainScreen(
@@ -52,11 +58,15 @@ fun CashierMainScreen(
     userRepository: UserRepository,
     authRepository: AuthRepository,
     cashierUserId: Long?,
-    onLogout: () -> Unit
-){
+    currentUserId: Long?,
+    onLogout: () -> Unit,
+    canSwitchToAdmin: Boolean = false,
+    onSwitchToAdmin: () -> Unit = {}
+) {
     AppBackground {
         var selectedTab by remember { mutableStateOf(CashierTab.SCAN) }
         var scanFlowScreen by remember { mutableStateOf(CashierScanFlowScreen.SCAN) }
+        var accountSection by remember { mutableStateOf(AccountSettingsSection.MENU) }
 
         var cashbackResult by remember { mutableStateOf<CashbackLookupResponse?>(null) }
         var couponResult by remember { mutableStateOf<CouponLookupResponse?>(null) }
@@ -70,6 +80,7 @@ fun CashierMainScreen(
         )
 
         val accountSettingsViewModel: AccountSettingsViewModel = viewModel(
+            key = "account_settings_$currentUserId",
             factory = AccountSettingsViewModelFactory(
                 userRepository = userRepository,
                 authRepository = authRepository
@@ -80,10 +91,34 @@ fun CashierMainScreen(
             factory = CashierOrdersViewModelFactory(orderRepository)
         )
 
-
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
         var isSubmitting by remember { mutableStateOf(false) }
+
+        val handleBack = {
+            when {
+                selectedTab == CashierTab.ACCOUNT &&
+                        accountSection != AccountSettingsSection.MENU -> {
+                    accountSection = AccountSettingsSection.MENU
+                }
+
+                selectedTab == CashierTab.SCAN &&
+                        scanFlowScreen != CashierScanFlowScreen.SCAN -> {
+                    cashbackResult = null
+                    couponResult = null
+                    cashierScanViewModel.clearState()
+                    scanFlowScreen = CashierScanFlowScreen.SCAN
+                }
+
+                selectedTab != CashierTab.SCAN -> {
+                    selectedTab = CashierTab.SCAN
+                }
+            }
+        }
+
+        HandleBackPress(
+            onBack = handleBack
+        )
 
         Scaffold(
             containerColor = Color.Transparent,
@@ -150,152 +185,180 @@ fun CashierMainScreen(
                     .fillMaxSize()
                     .padding(paddingValues)
             ) {
-                when (selectedTab) {
-                    CashierTab.SCAN -> {
-                        when (scanFlowScreen) {
-                            CashierScanFlowScreen.SCAN -> {
-                                CashierScanScreen(
-                                    viewModel = cashierScanViewModel,
-                                    onCashbackFound = { response, method ->
-                                        lookupMethod = method
-                                        cashbackResult = response
-                                        couponResult = null
-                                        scanFlowScreen = CashierScanFlowScreen.DETAILS
-                                    },
-                                    onCouponFound = { response ->
-                                        couponResult = response
-                                        cashbackResult = null
-                                        scanFlowScreen = CashierScanFlowScreen.DETAILS
-                                    }
-                                )
-                            }
-
-                            CashierScanFlowScreen.DETAILS -> {
-                                CashierActionScreen(
-                                    cashbackResult = cashbackResult,
-                                    couponResult = couponResult,
-                                    isSubmitting = isSubmitting,
-                                    onBackClick = {
-                                        cashbackResult = null
-                                        couponResult = null
-                                        cashierScanViewModel.clearState()
-                                        scanFlowScreen = CashierScanFlowScreen.SCAN
-                                    },
-                                    onEarnClick = { userId, amount ->
-                                        val actualCashierUserId = cashierUserId
-                                        if (actualCashierUserId == null) {
-                                            Result.failure(Exception("Cashier user ID is missing"))
-                                        } else {
-                                            isSubmitting = true
-
-                                            val result = cashbackRepository.earnCashback(
-                                                EarnCashbackRequest(
-                                                    customerUserId = userId,
-                                                    cashierUserId = actualCashierUserId,
-                                                    orderTotal = amount,
-                                                    lookupMethod = lookupMethod.name
-                                                )
-                                            )
-
-                                            isSubmitting = false
-
-                                            result.onSuccess { response ->
-                                                cashbackResult = cashbackResult?.copy(
-                                                    availableBalance = response.newBalance
-                                                )
-                                            }
-
-                                            result.map { "Cashback earned" }
+                AnimatedContent(
+                    targetState = selectedTab,
+                    transitionSpec = {
+                        if (targetState.ordinal > initialState.ordinal) {
+                            slideInHorizontally(
+                                initialOffsetX = { it },
+                                animationSpec = tween(300)
+                            ) togetherWith slideOutHorizontally(
+                                targetOffsetX = { -it },
+                                animationSpec = tween(300)
+                            )
+                        } else if (targetState.ordinal < initialState.ordinal) {
+                            slideInHorizontally(
+                                initialOffsetX = { -it },
+                                animationSpec = tween(300)
+                            ) togetherWith slideOutHorizontally(
+                                targetOffsetX = { it },
+                                animationSpec = tween(300)
+                            )
+                        } else {
+                            fadeIn(animationSpec = tween(300)) togetherWith
+                                    fadeOut(animationSpec = tween(300))
+                        }.using(SizeTransform(clip = false))
+                    },
+                    label = "cashierTabAnimation"
+                ) { tab ->
+                    when (tab) {
+                        CashierTab.SCAN -> {
+                            when (scanFlowScreen) {
+                                CashierScanFlowScreen.SCAN -> {
+                                    CashierScanScreen(
+                                        viewModel = cashierScanViewModel,
+                                        onCashbackFound = { response, method ->
+                                            lookupMethod = method
+                                            cashbackResult = response
+                                            couponResult = null
+                                            scanFlowScreen = CashierScanFlowScreen.DETAILS
+                                        },
+                                        onCouponFound = { response ->
+                                            couponResult = response
+                                            cashbackResult = null
+                                            scanFlowScreen = CashierScanFlowScreen.DETAILS
                                         }
-                                    },
-                                    onRedeemClick = { userId, amount ->
-                                        val actualCashierUserId = cashierUserId
-                                        if (actualCashierUserId == null) {
-                                            Result.failure(Exception("Cashier user ID is missing"))
-                                        } else {
-                                            isSubmitting = true
+                                    )
+                                }
 
-                                            val result = cashbackRepository.redeemCashback(
-                                                RedeemCashbackRequest(
-                                                    customerUserId = userId,
-                                                    cashierUserId = actualCashierUserId,
-                                                    orderTotal = amount,
-                                                    requestedAmount = null,
-                                                    lookupMethod = lookupMethod.name
+                                CashierScanFlowScreen.DETAILS -> {
+                                    CashierActionScreen(
+                                        cashbackResult = cashbackResult,
+                                        couponResult = couponResult,
+                                        isSubmitting = isSubmitting,
+                                        onBackClick = {
+                                            cashbackResult = null
+                                            couponResult = null
+                                            cashierScanViewModel.clearState()
+                                            scanFlowScreen = CashierScanFlowScreen.SCAN
+                                        },
+                                        onEarnClick = { userId, amount ->
+                                            val actualCashierUserId = cashierUserId
+                                            if (actualCashierUserId == null) {
+                                                Result.failure(Exception("Cashier user ID is missing"))
+                                            } else {
+                                                isSubmitting = true
+
+                                                val result = cashbackRepository.earnCashback(
+                                                    EarnCashbackRequest(
+                                                        customerUserId = userId,
+                                                        cashierUserId = actualCashierUserId,
+                                                        orderTotal = amount,
+                                                        lookupMethod = lookupMethod.name
+                                                    )
                                                 )
-                                            )
 
-                                            isSubmitting = false
+                                                isSubmitting = false
 
-                                            result.onSuccess { response ->
-                                                cashbackResult = cashbackResult?.copy(
-                                                    availableBalance = response.newBalance
-                                                )
-                                            }
-
-                                            result.map { "Cashback redeemed" }
-                                        }
-                                    },
-                                    onUseCouponClick = { userCouponId ->
-                                        scope.launch {
-                                            isSubmitting = true
-
-                                            val result = couponRepository.redeemUserCoupon(userCouponId)
-
-                                            isSubmitting = false
-
-                                            result
-                                                .onSuccess { redeemedCoupon ->
-                                                    Toast.makeText(
-                                                        context,
-                                                        "Coupon redeemed successfully",
-                                                        Toast.LENGTH_SHORT
-                                                    ).show()
-
-                                                    couponResult = couponResult?.copy(
-                                                        redeemed = redeemedCoupon.redeemed,
-                                                        redeemedAt = redeemedCoupon.redeemedAt
+                                                result.onSuccess { response ->
+                                                    cashbackResult = cashbackResult?.copy(
+                                                        availableBalance = response.newBalance
                                                     )
                                                 }
-                                                .onFailure { error ->
-                                                    Toast.makeText(
-                                                        context,
-                                                        error.message ?: "Failed to redeem coupon",
-                                                        Toast.LENGTH_SHORT
-                                                    ).show()
+
+                                                result.map { "Cashback earned" }
+                                            }
+                                        },
+                                        onRedeemClick = { userId, amount ->
+                                            val actualCashierUserId = cashierUserId
+                                            if (actualCashierUserId == null) {
+                                                Result.failure(Exception("Cashier user ID is missing"))
+                                            } else {
+                                                isSubmitting = true
+
+                                                val result = cashbackRepository.redeemCashback(
+                                                    RedeemCashbackRequest(
+                                                        customerUserId = userId,
+                                                        cashierUserId = actualCashierUserId,
+                                                        orderTotal = amount,
+                                                        requestedAmount = null,
+                                                        lookupMethod = lookupMethod.name
+                                                    )
+                                                )
+
+                                                isSubmitting = false
+
+                                                result.onSuccess { response ->
+                                                    cashbackResult = cashbackResult?.copy(
+                                                        availableBalance = response.newBalance
+                                                    )
                                                 }
+
+                                                result.map { "Cashback redeemed" }
+                                            }
+                                        },
+                                        onUseCouponClick = { userCouponId ->
+                                            scope.launch {
+                                                isSubmitting = true
+
+                                                val result = couponRepository.redeemUserCoupon(userCouponId)
+
+                                                isSubmitting = false
+
+                                                result
+                                                    .onSuccess { redeemedCoupon ->
+                                                        Toast.makeText(
+                                                            context,
+                                                            "Coupon redeemed successfully",
+                                                            Toast.LENGTH_SHORT
+                                                        ).show()
+
+                                                        couponResult = couponResult?.copy(
+                                                            redeemed = redeemedCoupon.redeemed,
+                                                            redeemedAt = redeemedCoupon.redeemedAt
+                                                        )
+                                                    }
+                                                    .onFailure { error ->
+                                                        Toast.makeText(
+                                                            context,
+                                                            error.message ?: "Failed to redeem coupon",
+                                                            Toast.LENGTH_SHORT
+                                                        ).show()
+                                                    }
+                                            }
                                         }
-                                    }
-                                )
+                                    )
+                                }
                             }
                         }
-                    }
 
-                    CashierTab.ORDERS -> {
-                        CashierOrdersScreen(
-                            viewModel = cashierOrdersViewModel,
-                            onFindPreviousOrdersClick = {
-                                selectedTab = CashierTab.PREVIOUS_ORDERS
-                            }
-                        )
-                    }
+                        CashierTab.ORDERS -> {
+                            CashierOrdersScreen(
+                                viewModel = cashierOrdersViewModel,
+                                onFindPreviousOrdersClick = {
+                                    selectedTab = CashierTab.PREVIOUS_ORDERS
+                                }
+                            )
+                        }
 
-                    CashierTab.PREVIOUS_ORDERS -> {
-                        CashierPreviousOrdersTabScreen(
-                            viewModel = cashierOrdersViewModel
-                        )
-                    }
+                        CashierTab.PREVIOUS_ORDERS -> {
+                            CashierPreviousOrdersTabScreen(
+                                viewModel = cashierOrdersViewModel
+                            )
+                        }
 
-                    CashierTab.ACCOUNT -> {
-                        AccountSettingsScreen(
-                            viewModel = accountSettingsViewModel,
-                            onBackClick = {},
-                            onLogout = onLogout,
-                            onAccountDeleted = onLogout,
-                            orderRepository = orderRepository,
-                            authRepository = authRepository,
-                        )
-
+                        CashierTab.ACCOUNT -> {
+                            AccountSettingsScreen(
+                                viewModel = accountSettingsViewModel,
+                                onLogout = onLogout,
+                                onAccountDeleted = onLogout,
+                                orderRepository = orderRepository,
+                                authRepository = authRepository,
+                                isAdminView = false,
+                                canSwitchToAdmin = canSwitchToAdmin,
+                                onSwitchToAdmin = onSwitchToAdmin
+                            )
+                        }
                     }
                 }
             }

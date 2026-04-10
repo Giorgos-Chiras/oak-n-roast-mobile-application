@@ -1,13 +1,18 @@
 package com.oaknroast.frontend
 
+import android.os.Build
+import androidx.annotation.RequiresApi
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Analytics
-import androidx.compose.material.icons.filled.Article
+import androidx.compose.material.icons.filled.DynamicFeed
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.BottomAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
@@ -17,14 +22,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.oaknroast.frontend.model.UserDTOs.UserResponse
-import com.oaknroast.frontend.repository.AuthRepository
-import com.oaknroast.frontend.repository.CouponRepository
-import com.oaknroast.frontend.repository.CustomizationRepository
-import com.oaknroast.frontend.repository.MenuItemRepository
-import com.oaknroast.frontend.repository.OrderRepository
-import com.oaknroast.frontend.repository.UserRepository
+import com.oaknroast.frontend.BackHandler.HandleBackPress
+import com.oaknroast.frontend.repository.*
 import com.oaknroast.frontend.ui.AdminTab
+import com.oaknroast.frontend.ui.components.AccountSettings.AccountSettingsSection
 import com.oaknroast.frontend.ui.components.AppBackground
 import com.oaknroast.frontend.ui.screens.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.AdminNewsFeedScreen
@@ -33,6 +34,8 @@ import com.oaknroast.frontend.ui.screens.admin.dataManagement.DataManagementScre
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
 
+@OptIn(ExperimentalMaterial3Api::class)
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AdminMainScreen(
     menuItemRepository: MenuItemRepository,
@@ -41,18 +44,38 @@ fun AdminMainScreen(
     userRepository: UserRepository,
     authRepository: AuthRepository,
     orderRepository: OrderRepository,
-    onLogout: () -> Unit
+    currentUserId: Long?,
+    onLogout: () -> Unit,
+    onSwitchToCashier: () -> Unit,
 ) {
     AppBackground {
         var selectedTab by remember { mutableStateOf(AdminTab.NEWS_POST) }
+        var accountSection by remember { mutableStateOf(AccountSettingsSection.MENU) }
 
         val accountSettingsViewModel: AccountSettingsViewModel = viewModel(
+            key = "account_settings_$currentUserId",
             factory = AccountSettingsViewModelFactory(
                 userRepository = userRepository,
                 authRepository = authRepository
             )
         )
 
+        val handleBack = {
+            when {
+                selectedTab == AdminTab.ACCOUNT &&
+                        accountSection != AccountSettingsSection.MENU -> {
+                    accountSection = AccountSettingsSection.MENU
+                }
+
+                selectedTab != AdminTab.NEWS_POST -> {
+                    selectedTab = AdminTab.NEWS_POST
+                }
+            }
+        }
+
+        HandleBackPress(
+            onBack = handleBack
+        )
 
         Scaffold(
             containerColor = Color.Transparent,
@@ -72,8 +95,8 @@ fun AdminMainScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         ModernNavIcon(
-                            icon = Icons.Default.Article,
-                            contentDescription = "News Post",
+                            icon = Icons.Default.DynamicFeed,
+                            contentDescription = "News",
                             selected = selectedTab == AdminTab.NEWS_POST,
                             onClick = { selectedTab = AdminTab.NEWS_POST },
                             tint = MaterialTheme.colorScheme.onPrimary
@@ -89,7 +112,7 @@ fun AdminMainScreen(
 
                         ModernNavIcon(
                             icon = Icons.Default.Storage,
-                            contentDescription = "Data Man.",
+                            contentDescription = "Data",
                             selected = selectedTab == AdminTab.DATA_MANAGEMENT,
                             onClick = { selectedTab = AdminTab.DATA_MANAGEMENT },
                             tint = MaterialTheme.colorScheme.onPrimary
@@ -106,38 +129,66 @@ fun AdminMainScreen(
                 }
             }
         ) { paddingValues ->
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
             ) {
-                when (selectedTab) {
-                    AdminTab.NEWS_POST -> {
-                        AdminNewsFeedScreen()
-                    }
+                AnimatedContent(
+                    targetState = selectedTab,
+                    transitionSpec = {
+                        if (targetState.ordinal > initialState.ordinal) {
+                            slideInHorizontally(
+                                initialOffsetX = { it },
+                                animationSpec = tween(300)
+                            ) togetherWith slideOutHorizontally(
+                                targetOffsetX = { -it },
+                                animationSpec = tween(300)
+                            )
+                        } else if (targetState.ordinal < initialState.ordinal) {
+                            slideInHorizontally(
+                                initialOffsetX = { -it },
+                                animationSpec = tween(300)
+                            ) togetherWith slideOutHorizontally(
+                                targetOffsetX = { it },
+                                animationSpec = tween(300)
+                            )
+                        } else {
+                            fadeIn(animationSpec = tween(300)) togetherWith
+                                    fadeOut(animationSpec = tween(300))
+                        }.using(SizeTransform(clip = false))
+                    },
+                    label = "tabAnimation"
+                ) { tab ->
+                    when (tab) {
+                        AdminTab.NEWS_POST -> {
+                            AdminNewsFeedScreen()
+                        }
 
-                    AdminTab.ANALYTICS -> {
-                        AnalyticsScreen()
-                    }
+                        AdminTab.ANALYTICS -> {
+                            AnalyticsScreen()
+                        }
 
-                    AdminTab.DATA_MANAGEMENT -> {
-                        DataManagementScreen(
-                            menuItemRepository = menuItemRepository,
-                            customizationRepository = customizationRepository,
-                            couponRepository = couponRepository,
-                            userRepository = userRepository
-                        )
-                    }
+                        AdminTab.DATA_MANAGEMENT -> {
+                            DataManagementScreen(
+                                menuItemRepository = menuItemRepository,
+                                customizationRepository = customizationRepository,
+                                couponRepository = couponRepository,
+                                userRepository = userRepository
+                            )
+                        }
 
-                    AdminTab.ACCOUNT -> {
-                        AccountSettingsScreen(
-                            viewModel = accountSettingsViewModel,
-                            onBackClick = {},
-                            onLogout = onLogout,
-                            onAccountDeleted = onLogout,
-                            orderRepository = orderRepository,
-                            authRepository = authRepository
-                        )
+                        AdminTab.ACCOUNT -> {
+                            AccountSettingsScreen(
+                                viewModel = accountSettingsViewModel,
+                                onLogout = onLogout,
+                                onAccountDeleted = onLogout,
+                                orderRepository = orderRepository,
+                                authRepository = authRepository,
+                                isAdminView = true,
+                                onSwitchToCashier = onSwitchToCashier
+                            )
+                        }
                     }
                 }
             }

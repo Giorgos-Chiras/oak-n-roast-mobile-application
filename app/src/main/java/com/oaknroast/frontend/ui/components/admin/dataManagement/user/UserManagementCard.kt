@@ -5,7 +5,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -21,7 +20,6 @@ import com.oaknroast.frontend.ui.theme.OakOrange
 fun UserManagementCard(
     user: UserResponse,
     onEditClick: () -> Unit,
-    onDisableClick: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -69,17 +67,6 @@ fun UserManagementCard(
                     Icon(
                         imageVector = Icons.Default.Edit,
                         contentDescription = "Edit user"
-                    )
-                }
-
-                IconButton(
-                    onClick = onDisableClick,
-                    enabled = user.status == AccountStatus.ACTIVE.toString()
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Block,
-                        contentDescription = "Disable user",
-                        tint = if (user.status == AccountStatus.ACTIVE.toString()) MaterialTheme.colorScheme.error else Color.Gray
                     )
                 }
             }

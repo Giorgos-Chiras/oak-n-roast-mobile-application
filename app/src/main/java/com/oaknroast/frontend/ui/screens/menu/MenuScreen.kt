@@ -188,7 +188,8 @@ fun MenuScreen(
             visible = cartVisible,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(horizontal = 24.dp, vertical = 20.dp)
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 12.dp)
                 .navigationBarsPadding(),
             enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
             exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
@@ -351,7 +352,6 @@ private fun FloatingCartBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            // Badge
             Surface(
                 shape = RoundedCornerShape(10.dp),
                 color = Color.White.copy(alpha = 0.25f)

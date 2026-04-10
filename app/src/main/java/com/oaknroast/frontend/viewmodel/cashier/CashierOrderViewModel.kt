@@ -15,7 +15,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 @RequiresApi(Build.VERSION_CODES.O)
 class CashierOrdersViewModel(
@@ -51,6 +50,8 @@ class CashierOrdersViewModel(
                         .sortForCashier()
 
                     val selectedDate = current?.selectedPreviousDate
+                        ?.takeIf { it.isNotBlank() }
+
                     val selectedId = current?.selectedOrder?.id
 
                     val previousOrders = when {
@@ -58,7 +59,7 @@ class CashierOrdersViewModel(
                             filterPreviousOrdersByPhone(previousOrdersPhoneQuery)
                         }
 
-                        selectedDate != null -> {
+                        !selectedDate.isNullOrBlank() -> {
                             orders
                                 .filter { !it.isTodayOrder() && it.isOnDate(selectedDate) }
                                 .sortedByDescending { it.createdAtMillis() }
@@ -96,37 +97,24 @@ class CashierOrdersViewModel(
         _uiState.value = current.copy(selectedOrder = null)
     }
 
-    fun setPreviousOrdersDate(date: LocalDate) {
+    fun setPreviousOrdersDate(date: String) {
         previousOrdersPhoneQuery = ""
 
         val current = _uiState.value as? CashierOrdersUiState.Success ?: return
+        val normalizedDate = date.takeIf { it.isNotBlank() } ?: return
 
         val previousOrders = allOrdersCache
-            .filter { !it.isTodayOrder() && it.isOnDate(date) }
+            .filter { !it.isTodayOrder() && it.isOnDate(normalizedDate) }
             .sortedByDescending { it.createdAtMillis() }
 
         _uiState.value = current.copy(
-            selectedPreviousDate = date,
+            selectedPreviousDate = normalizedDate,
             previousOrders = previousOrders,
             previousOrdersVisibleCount = 10,
             isLoadingPreviousOrders = false
         )
     }
 
-    fun clearPreviousOrdersDate() {
-        val current = _uiState.value as? CashierOrdersUiState.Success ?: return
-
-        _uiState.value = current.copy(
-            selectedPreviousDate = null,
-            previousOrders = if (previousOrdersPhoneQuery.isNotBlank()) {
-                filterPreviousOrdersByPhone(previousOrdersPhoneQuery)
-            } else {
-                emptyList()
-            },
-            previousOrdersVisibleCount = 10,
-            isLoadingPreviousOrders = false
-        )
-    }
 
     fun setPreviousOrdersPhoneQuery(query: String) {
         previousOrdersPhoneQuery = query.filter(Char::isDigit)
@@ -188,6 +176,7 @@ class CashierOrdersViewModel(
                     )
                 }
         }
+        loadOrders()
     }
 
     private fun filterPreviousOrdersByPhone(query: String): List<OrderDTO> {

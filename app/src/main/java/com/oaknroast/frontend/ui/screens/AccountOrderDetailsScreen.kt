@@ -12,11 +12,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.oaknroast.frontend.BackHandler.HandleBackPress
 import com.oaknroast.frontend.ui.components.orders.OrderDetailsItemCard
 import com.oaknroast.frontend.ui.components.orders.OrderStatusChip
 import com.oaknroast.frontend.ui.components.text.BodyText
@@ -27,14 +29,18 @@ import com.oaknroast.frontend.ui.theme.SurfaceWhite
 import com.oaknroast.frontend.ui.theme.TextPrimary
 import com.oaknroast.frontend.utils.formatDateTime
 
+@OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AccountOrderDetailsScreen(
     order: OrderDTO,
     onBackClick: () -> Unit
 ) {
-    val formattedPickupTime = formatDateTime(order.pickupTime.toString())
     val formattedCreatedAt = formatDateTime(order.createdAt.toString())
+
+    HandleBackPress(
+        onBack = onBackClick
+    )
 
     Column(
         modifier = Modifier

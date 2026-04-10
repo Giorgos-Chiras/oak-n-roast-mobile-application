@@ -11,7 +11,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.DynamicFeed
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Store
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.oaknroast.frontend.BackHandler.HandleBackPress
 import com.oaknroast.frontend.repository.AuthRepository
 import com.oaknroast.frontend.repository.OrderRepository
 import com.oaknroast.frontend.repository.UserRepository
@@ -48,7 +53,6 @@ import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
 @Composable
-
 fun CustomerMainScreen(
     activeOrderViewModel: ActiveOrderViewModel,
     menuViewModel: MenuViewModel,
@@ -63,10 +67,7 @@ fun CustomerMainScreen(
     onCouponsClick: () -> Unit,
     onLogout: () -> Unit
 ) {
-    AppBackground(
-        bottomInsetColor = MaterialTheme.colorScheme.primary
-    ) {
-
+    AppBackground {
         var selectedTab by remember { mutableStateOf(MainTab.HOME) }
         var ordersFlowScreen by remember { mutableStateOf(OrdersFlowScreen.Menu) }
 
@@ -77,10 +78,35 @@ fun CustomerMainScreen(
         var showCancelDialog by remember { mutableStateOf(false) }
 
         val accountSettingsViewModel: AccountSettingsViewModel = viewModel(
+            key = "account_settings_$userId",
             factory = AccountSettingsViewModelFactory(
                 userRepository = userRepository,
                 authRepository = authRepository
             )
+        )
+
+        val handleBack = {
+            when {
+                showCancelDialog -> {
+                    if (!isCancelling) {
+                        showCancelDialog = false
+                    }
+                }
+
+                selectedTab == MainTab.ORDERS &&
+                        ordersFlowScreen == OrdersFlowScreen.Checkout -> {
+                    ordersFlowScreen = OrdersFlowScreen.Menu
+                }
+
+                selectedTab != MainTab.HOME -> {
+                    ordersFlowScreen = OrdersFlowScreen.Menu
+                    selectedTab = MainTab.HOME
+                }
+            }
+        }
+
+        HandleBackPress(
+            onBack = handleBack
         )
 
         LaunchedEffect(userId) {
@@ -128,8 +154,8 @@ fun CustomerMainScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         ModernNavIcon(
-                            icon = Icons.Default.RssFeed,
-                            contentDescription = "News Feed",
+                            icon = Icons.Default.DynamicFeed,
+                            contentDescription = "News",
                             selected = selectedTab == MainTab.NEWS_FEED,
                             onClick = {
                                 ordersFlowScreen = OrdersFlowScreen.Menu
@@ -140,7 +166,7 @@ fun CustomerMainScreen(
 
                         ModernNavIcon(
                             icon = Icons.Default.Store,
-                            contentDescription = "Store Info",
+                            contentDescription = "About",
                             selected = selectedTab == MainTab.STORE_INFO,
                             onClick = {
                                 ordersFlowScreen = OrdersFlowScreen.Menu
@@ -152,8 +178,8 @@ fun CustomerMainScreen(
                         Spacer(modifier = Modifier.width(72.dp))
 
                         ModernNavIcon(
-                            icon = Icons.Default.LocalCafe,
-                            contentDescription = "Orders",
+                            icon = Icons.AutoMirrored.Filled.MenuBook,
+                            contentDescription = "Order",
                             selected = selectedTab == MainTab.ORDERS,
                             onClick = {
                                 selectedTab = MainTab.ORDERS
@@ -265,10 +291,8 @@ fun CustomerMainScreen(
                         }
 
                         MainTab.ACCOUNT -> {
-
                             AccountSettingsScreen(
                                 viewModel = accountSettingsViewModel,
-                                onBackClick = {},
                                 onLogout = onLogout,
                                 onAccountDeleted = onLogout,
                                 orderRepository = orderRepository,
@@ -346,6 +370,7 @@ fun CustomerMainScreen(
         }
     }
 }
+
 @Composable
 fun ModernNavIcon(
     icon: ImageVector,

@@ -45,8 +45,8 @@ fun HomeScreen(
             .fillMaxSize()
             .background(Background)
     ) {
-        OakHeader()
 
+        OakHeader()
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -69,7 +69,7 @@ fun HomeScreen(
 
                 hasActiveOrder -> {
                     OngoingOrderBanner(
-                        order = activeOrder!!,
+                        order = activeOrder,
                         onViewOrderClick = onViewOrderClick,
                         onCancelOrderClick = onCancelOrderClick,
                         isCancelling = isCancelling

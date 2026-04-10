@@ -9,13 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Surface
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
 import com.oaknroast.frontend.ui.theme.TextOnPrimary
@@ -30,18 +27,19 @@ fun CategoryFilterBar(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp), // less padding → wider feel
         shape = RoundedCornerShape(28.dp),
         tonalElevation = 0.dp,
-        shadowElevation = 4.dp,
+        shadowElevation = 3.dp,
         color = SurfaceWhite,
         border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.35f))
     ) {
         Row(
             modifier = Modifier
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 12.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp), // taller bar
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             categories.forEach { category ->
                 val selected = category.equals(selectedCategory, ignoreCase = true)
@@ -49,7 +47,7 @@ fun CategoryFilterBar(
                 FilterChip(
                     selected = selected,
                     onClick = { onCategorySelected(category) },
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(24.dp),
                     border = FilterChipDefaults.filterChipBorder(
                         enabled = true,
                         selected = selected,
@@ -64,8 +62,9 @@ fun CategoryFilterBar(
                         labelColor = TextPrimary
                     ),
                     label = {
-                        SubtitleText(
+                        Text(
                             text = if (category == "ALL") "All" else category.prettyCategoryName(),
+                            style = MaterialTheme.typography.bodyMedium,
                             color = if (selected) TextOnPrimary else TextPrimary
                         )
                     }
@@ -74,7 +73,6 @@ fun CategoryFilterBar(
         }
     }
 }
-
 fun String.prettyCategoryName(): String {
     return lowercase()
         .split("_")

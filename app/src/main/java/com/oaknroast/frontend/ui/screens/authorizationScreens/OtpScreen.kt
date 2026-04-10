@@ -34,9 +34,7 @@ fun OtpScreen(
 
     var otpCode by rememberSaveable { mutableStateOf("") }
     var verificationId by rememberSaveable { mutableStateOf<String?>(null) }
-    var statusMessage by rememberSaveable {
-        mutableStateOf("We sent a verification code to $phoneNumber")
-    }
+
     var secondsRemaining by rememberSaveable { mutableStateOf(60) }
     var otpErrorMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -47,12 +45,10 @@ fun OtpScreen(
             activity = activity,
             onCodeSent = { returnedVerificationId ->
                 verificationId = returnedVerificationId
-                statusMessage = "OTP sent to $phoneNumber"
                 secondsRemaining = 60
                 otpErrorMessage = null
             },
             onVerificationSuccess = { firebaseToken ->
-                statusMessage = "Phone verified successfully."
                 otpErrorMessage = null
                 onVerificationSuccess(firebaseToken)
             },
@@ -87,15 +83,15 @@ fun OtpScreen(
             OakHeader()
             Spacer(modifier = Modifier.height(24.dp))
 
-            TitleText(text = "Enter OTP")
+            TitleText(text = "Verify your phone number")
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            SubtitleText(text = "Verify your phone number")
+            val formattedPhoneNumber = phoneNumber.replace("+357" , "")
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            BodyText(text = statusMessage)
+            SubtitleText(
+                text = "Enter the 6-digit verification code sent to $formattedPhoneNumber"
+            )
 
             if (!displayedError.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(8.dp))

@@ -1,26 +1,15 @@
 package com.oaknroast.frontend.ui.screens.cashier
 
 import OakHeader
-import OrderDTO
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -28,21 +17,15 @@ import com.oaknroast.frontend.ui.components.EmptyStateCard
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.cashier.CashierOrderDetailsSheet
 import com.oaknroast.frontend.ui.components.cashier.CashierOrderListCard
-import com.oaknroast.frontend.ui.components.cashier.PreviousOrderSearchModeSelector
-import com.oaknroast.frontend.ui.components.cashier.PreviousOrdersDatePickerField
+import com.oaknroast.frontend.ui.components.cashier.DatePickerField
 import com.oaknroast.frontend.ui.components.cashier.PreviousOrdersPhoneSearchField
 import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.Background
 import com.oaknroast.frontend.ui.theme.OakOrange
-import com.oaknroast.frontend.ui.theme.TextPrimary
 import com.oaknroast.frontend.viewmodel.cashier.CashierOrdersUiState
 import com.oaknroast.frontend.viewmodel.cashier.CashierOrdersViewModel
-import java.time.LocalDateTime
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import androidx.compose.foundation.lazy.items
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -104,22 +87,26 @@ fun CashierPreviousOrdersTabScreen(
 
                         item {
                             SubtitleText(
-                                text = "Search previous orders by date or phone number."
+                                text = "Search previous orders by date or customer phone number."
                             )
                         }
 
                         item {
-                            PreviousOrdersDatePickerField(
-                                selectedDate = state.selectedPreviousDate,
-                                onDateSelected = viewModel::setPreviousOrdersDate,
-                                onClear = viewModel::clearPreviousOrdersDate
+                            DatePickerField(
+                                selectedDate = state.selectedPreviousDate.orEmpty(),
+                                placeholder = "Select date",
+                                onDateSelected = { selected ->
+                                    viewModel.setPreviousOrdersDate(selected)
+                                }
                             )
                         }
 
                         item {
                             PreviousOrdersPhoneSearchField(
-                                onPhoneQueryChange = viewModel::setPreviousOrdersPhoneQuery,
-                                onSearchClick = viewModel::searchPreviousOrdersByPhone
+                                onSearchClick = { fullPhone ->
+                                    viewModel.setPreviousOrdersPhoneQuery(fullPhone)
+                                    viewModel.searchPreviousOrdersByPhone()
+                                }
                             )
                         }
 

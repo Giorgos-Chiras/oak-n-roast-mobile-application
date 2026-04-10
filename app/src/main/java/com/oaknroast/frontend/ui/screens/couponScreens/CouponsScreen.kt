@@ -6,11 +6,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.oaknroast.frontend.BackHandler.HandleBackPress
 import com.oaknroast.frontend.model.CouponDTOs.DTO.UserCouponDTO
 import com.oaknroast.frontend.ui.components.AppBackground
 import com.oaknroast.frontend.ui.components.coupons.CouponDetailsBottomSheet
@@ -22,6 +24,7 @@ import com.oaknroast.frontend.utils.getCouponPriority
 import com.oaknroast.frontend.utils.getCouponStatus
 import com.oaknroast.frontend.viewmodel.coupon.CouponUiState
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CouponsScreen(
     couponUiState: CouponUiState,
@@ -32,6 +35,10 @@ fun CouponsScreen(
     onDismissCouponDetails: () -> Unit
 ) {
     var selectedCoupon by remember { mutableStateOf<UserCouponDTO?>(null) }
+
+    HandleBackPress(
+        onBack = onBackClick
+    )
 
     AppBackground {
         Column(
