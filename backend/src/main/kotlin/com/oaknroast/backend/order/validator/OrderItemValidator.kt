@@ -24,6 +24,8 @@ class OrderItemValidator(
 
     private fun validateMenuItemCustomisations(menuItemId: Long?, customisationIDs: List<Long>) {
         val menuItem = menuItemService.getMenuItemById(menuItemId)
+        println("DEBUG menuItemId=$menuItemId, name=${menuItem.name}, type=${menuItem.type}, customisations=$customisationIDs")
+
 
         if (menuItem.activeStatus == false)
             throw InactiveMenuItemException(menuItemId)
