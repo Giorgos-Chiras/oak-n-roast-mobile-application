@@ -6,10 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.oaknroast.frontend.BackHandler.HandleBackPress
 import com.oaknroast.frontend.model.CustomizationDTOs.CustomizationDTO
 import com.oaknroast.frontend.model.CustomizationType
 import com.oaknroast.frontend.repository.CustomizationRepository
@@ -31,6 +29,7 @@ import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.viewmodel.customization.CustomizationsManagementViewModel
 import com.oaknroast.frontend.viewmodel.customization.CustomizationsManagementViewModelFactory
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CustomizationsManagementScreen(
     repository: CustomizationRepository,
@@ -38,6 +37,10 @@ fun CustomizationsManagementScreen(
 ) {
     val viewModel: CustomizationsManagementViewModel = viewModel(
         factory = CustomizationsManagementViewModelFactory(repository)
+    )
+
+    HandleBackPress(
+        onBack = onBackClick
     )
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()

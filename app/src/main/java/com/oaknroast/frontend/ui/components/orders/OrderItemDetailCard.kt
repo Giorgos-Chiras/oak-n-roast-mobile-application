@@ -61,7 +61,6 @@ fun OrderDetailsItemCard(
                 modifier = Modifier.weight(1f)
             ) {
 
-                // 🔹 Name + quantity inline
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -82,7 +81,6 @@ fun OrderDetailsItemCard(
                     )
                 }
 
-                // 🔹 Customizations (lighter + tighter)
                 if (item.customizations.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(6.dp))
 
@@ -98,7 +96,6 @@ fun OrderDetailsItemCard(
                     }
                 }
 
-                // 🔹 Note (subtle, italic feel)
                 if (!item.note.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(6.dp))
 

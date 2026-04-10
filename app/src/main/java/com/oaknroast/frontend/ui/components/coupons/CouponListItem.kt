@@ -21,8 +21,8 @@ import com.oaknroast.frontend.model.CouponDTOs.DTO.UserCouponDTO
 import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.WhitePrimary
-import com.oaknroast.frontend.utils.formatDateTime
 import com.oaknroast.frontend.utils.formatDate
+import com.oaknroast.frontend.utils.formatDateTime
 
 @Composable
 fun CouponListItem(
@@ -67,7 +67,7 @@ fun CouponListItem(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
-            .clickable { onClick() },
+            .clickable { if(!isInactive) onClick()},
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface

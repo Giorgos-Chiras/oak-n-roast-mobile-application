@@ -5,8 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.LocalOffer
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -18,7 +17,6 @@ import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
-import com.oaknroast.frontend.ui.theme.TextPrimary
 import com.oaknroast.frontend.ui.theme.TextSecondary
 
 @Composable
@@ -39,19 +37,11 @@ fun CouponEntryCard(
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = Icons.Default.LocalOffer,
-                contentDescription = null,
-                tint = OakOrange,
-                modifier = Modifier.size(22.dp)
-            )
-
-            Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
                 TitleText(
                     text = "My Coupons",
-                    color = TextPrimary
+                    color = OakOrange
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 BodyText(
@@ -61,7 +51,7 @@ fun CouponEntryCard(
             }
 
             Icon(
-                imageVector = Icons.Default.KeyboardArrowRight,
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 tint = OakOrange,
                 modifier = Modifier.size(20.dp)

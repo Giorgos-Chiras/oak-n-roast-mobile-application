@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.oaknroast.frontend.BackHandler.HandleBackPress
 import com.oaknroast.frontend.model.AccountStatus
 import com.oaknroast.frontend.model.AuthDTOs.UserRole
 import com.oaknroast.frontend.model.UserDTOs.UserResponse
@@ -31,6 +33,7 @@ import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.viewmodel.user.UsersManagementViewModel
 import com.oaknroast.frontend.viewmodel.user.UsersManagementViewModelFactory
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UsersDataManagementScreen(
     repository: UserRepository,
@@ -48,6 +51,10 @@ fun UsersDataManagementScreen(
     var showSuccessDialog by remember { mutableStateOf(false) }
     var successDialogTitle by remember { mutableStateOf("") }
     var successDialogMessage by remember { mutableStateOf("") }
+
+    HandleBackPress(
+        onBack = onBackClick
+    )
 
     Column(
         modifier = Modifier.fillMaxSize()

@@ -18,12 +18,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.oaknroast.frontend.ui.theme.SurfaceWhite
-import com.oaknroast.frontend.ui.theme.TextPrimary
-import com.oaknroast.frontend.ui.theme.TextSecondary
+import com.oaknroast.frontend.ui.components.orders.OrderStatusChip
+import com.oaknroast.frontend.ui.theme.*
 import com.oaknroast.frontend.utils.formatOrderDateTime
 import com.oaknroast.frontend.utils.formatPickupTime
-
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -32,15 +30,22 @@ fun CashierOrderListCard(
     onClick: () -> Unit
 ) {
     val status = order.orderStatus.orEmpty()
-    val statusColors = cashierStatusColors(status)
 
-    val displayCustomerName = order.userName
-        ?: "Customer"
+    val statusColor = when (status.uppercase()) {
+        "PENDING" -> OrderPending
+        "PREPARING" -> OrderPreparing
+        "READY" -> OrderReady
+        "CANCELLED" -> OrderCancelled
+        "COMPLETED" -> OrderCompleted
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
 
-    var displayPhoneNumber = "No Phone Number"
+    val displayCustomerName = order.userName ?: "Customer"
 
-    if(order.phoneNumber != null){
-        displayPhoneNumber = formatPhoneNumber(order.phoneNumber)
+    val displayPhoneNumber = if (order.phoneNumber != null) {
+        formatPhoneNumber(order.phoneNumber)
+    } else {
+        "No Phone Number"
     }
 
     Card(
@@ -49,7 +54,7 @@ fun CashierOrderListCard(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(26.dp),
         colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
-        border = BorderStroke(1.dp, statusColors.border.copy(alpha = 0.22f)),
+        border = BorderStroke(1.dp, statusColor.copy(alpha = 0.22f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column(
@@ -63,7 +68,7 @@ fun CashierOrderListCard(
                         .padding(top = 4.dp)
                         .size(12.dp)
                         .clip(CircleShape)
-                        .background(statusColors.border)
+                        .background(statusColor)
                 )
 
                 Spacer(modifier = Modifier.width(10.dp))
@@ -92,7 +97,7 @@ fun CashierOrderListCard(
                     )
                 }
 
-                CashierOrderStatusBadge(status = status)
+                OrderStatusChip(status = status)
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -108,9 +113,9 @@ fun CashierOrderListCard(
             Card(
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = statusColors.container.copy(alpha = 0.18f)
+                    containerColor = statusColor.copy(alpha = 0.18f)
                 ),
-                border = BorderStroke(1.dp, statusColors.border.copy(alpha = 0.22f))
+                border = BorderStroke(1.dp, statusColor.copy(alpha = 0.22f))
             ) {
                 Row(
                     modifier = Modifier
@@ -122,7 +127,7 @@ fun CashierOrderListCard(
                         Text(
                             text = "Pickup",
                             style = MaterialTheme.typography.labelLarge,
-                            color = statusColors.text
+                            color = statusColor
                         )
 
                         Spacer(modifier = Modifier.height(2.dp))

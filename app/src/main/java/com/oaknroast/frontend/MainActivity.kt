@@ -310,7 +310,7 @@ fun OakNRoastApp() {
                     },
                     orderRepository = orderRepository,
                     userRepository = userRepository,
-                    authRepository = authRepository
+                    authRepository = authRepository,
                 )
             }
 

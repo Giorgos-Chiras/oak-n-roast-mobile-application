@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.oaknroast.frontend.BackHandler.HandleBackPress
 import com.oaknroast.frontend.model.CouponDTOs.DTO.CouponDTO
 import com.oaknroast.frontend.model.CouponType
 import com.oaknroast.frontend.repository.CouponRepository
@@ -33,6 +35,7 @@ import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.viewmodel.coupon.CouponsManagementViewModel
 import com.oaknroast.frontend.viewmodel.coupon.CouponsManagementViewModelFactory
 
+@OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun CouponsManagementScreen(
@@ -40,6 +43,7 @@ fun CouponsManagementScreen(
     userRepository: UserRepository,
     onBackClick: (() -> Unit)? = null
 ) {
+
     val viewModel: CouponsManagementViewModel = viewModel(
         factory = CouponsManagementViewModelFactory(couponRepository, userRepository)
     )
@@ -70,6 +74,10 @@ fun CouponsManagementScreen(
                     (item.description?.lowercase()?.contains(query) == true)
         }
     }
+
+    HandleBackPress(
+        onBack = onBackClick
+    )
 
     Column(
         modifier = Modifier.fillMaxSize()
