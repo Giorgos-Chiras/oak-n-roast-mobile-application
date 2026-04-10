@@ -1,6 +1,8 @@
 package com.oaknroast.frontend.ui.components.orders
 
 import OrderDTO
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,14 +15,17 @@ import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.*
+import com.oaknroast.frontend.utils.formatPickupTime
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun OrderStatusCard(
     order: OrderDTO,
-    formattedPickupTime: String,
     modifier: Modifier = Modifier
 ) {
     val status = order.orderStatus.orEmpty()
+
+    val formattedPickupTime = formatPickupTime(order.pickupTime)
 
     val statusColor = when (status.uppercase()) {
         "PENDING" -> OrderPending

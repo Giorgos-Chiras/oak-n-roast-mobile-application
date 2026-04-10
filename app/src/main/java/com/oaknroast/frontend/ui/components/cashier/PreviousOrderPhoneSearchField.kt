@@ -1,45 +1,66 @@
 package com.oaknroast.frontend.ui.components.cashier
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
-import com.oaknroast.frontend.ui.components.text.TextField
+import com.oaknroast.frontend.ui.components.dropdown.CountryCode
+import com.oaknroast.frontend.ui.components.dropdown.CountryCodeDropdown
+import com.oaknroast.frontend.ui.components.text.NumberTextField
 
 @Composable
 fun PreviousOrdersPhoneSearchField(
-    onPhoneQueryChange: (String) -> Unit,
-    onSearchClick: () -> Unit
+    onSearchClick: (String) -> Unit
 ) {
     var phone by rememberSaveable { mutableStateOf("") }
+
+    val countryOptions = remember {
+        listOf(
+            CountryCode("🇨🇾", "Cyprus", "+357"),
+            CountryCode("🇬🇷", "Greece", "+30")
+        )
+    }
+
+    var selectedCountry by remember { mutableStateOf(countryOptions.first()) }
 
     Column(
         modifier = Modifier.fillMaxWidth()
     ) {
-        TextField(
-            value = phone,
-            onValueChange = {
-                phone = it.filter(Char::isDigit)
-                onPhoneQueryChange(phone)
-            },
-            label = "Phone number",
-            placeholder = "Enter customer phone number",
-            modifier = Modifier.fillMaxWidth()
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top
+        ) {
+            CountryCodeDropdown(
+                selectedCountry = selectedCountry,
+                options = countryOptions,
+                onCountrySelected = { selectedCountry = it },
+                modifier = Modifier
+                    .width(128.dp)
+                    .padding(top = 8.dp)
+            )
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            NumberTextField(
+                value = phone,
+                onValueChange = { phone = it.filter(Char::isDigit) },
+                label = "Phone number",
+                placeholder = "Enter phone number",
+                modifier = Modifier.weight(1f)
+            )
+        }
 
         Spacer(modifier = Modifier.height(12.dp))
 
         PrimaryButton(
             text = "Search",
-            onClick = onSearchClick,
+            onClick = {
+                val fullPhone = selectedCountry.dialCode + phone
+                onSearchClick(fullPhone)
+            },
             enabled = phone.isNotBlank()
         )
     }

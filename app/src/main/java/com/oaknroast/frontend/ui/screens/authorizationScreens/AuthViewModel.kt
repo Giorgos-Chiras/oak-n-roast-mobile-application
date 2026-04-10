@@ -13,6 +13,7 @@ import com.oaknroast.frontend.repository.NotificationRepository
 import com.oaknroast.frontend.repository.StartupAuthException
 import com.oaknroast.frontend.viewmodel.splash.SplashUiState
 import kotlinx.coroutines.launch
+
 class AuthViewModel(
     private val repository: AuthRepository,
     private val notificationRepository: NotificationRepository,
@@ -77,9 +78,15 @@ class AuthViewModel(
         }
     }
 
-    fun register(firebaseIdToken: String, name: String, email: String) {
+    fun register(
+        firebaseIdToken: String,
+        name: String,
+        email: String,
+        onSuccess: (() -> Unit)? = null
+    ) {
         viewModelScope.launch {
             uiState = AuthUiState.Loading
+            currentUser = null
 
             val result = repository.register(firebaseIdToken, name, email)
 
@@ -89,7 +96,6 @@ class AuthViewModel(
                     userId = authResponse.user.id,
                     role = authResponse.user.role
                 )
-                currentUser = authResponse.user
 
                 FirebaseMessaging.getInstance().token
                     .addOnSuccessListener { fcmToken ->
@@ -98,16 +104,28 @@ class AuthViewModel(
                         }
                     }
 
-                uiState = AuthUiState.Success
+                val currentUserResult = repository.getCurrentUser()
+
+                currentUserResult.onSuccess { freshUser ->
+                    currentUser = freshUser
+                    uiState = AuthUiState.Success
+                    onSuccess?.invoke()
+                }.onFailure {
+                    currentUser = authResponse.user
+                    uiState = AuthUiState.Success
+                    onSuccess?.invoke()
+                }
             }.onFailure {
+                currentUser = null
                 uiState = AuthUiState.Error(it.message ?: "Registration failed.")
             }
         }
     }
 
-    fun login(firebaseIdToken: String) {
+    fun login(firebaseIdToken: String, onSuccess: (() -> Unit)? = null) {
         viewModelScope.launch {
             uiState = AuthUiState.Loading
+            currentUser = null
 
             val result = repository.login(firebaseIdToken)
 
@@ -117,7 +135,6 @@ class AuthViewModel(
                     userId = authResponse.user.id,
                     role = authResponse.user.role
                 )
-                currentUser = authResponse.user
 
                 FirebaseMessaging.getInstance().token
                     .addOnSuccessListener { fcmToken ->
@@ -126,8 +143,19 @@ class AuthViewModel(
                         }
                     }
 
-                uiState = AuthUiState.Success
+                val currentUserResult = repository.getCurrentUser()
+
+                currentUserResult.onSuccess { freshUser ->
+                    currentUser = freshUser
+                    uiState = AuthUiState.Success
+                    onSuccess?.invoke()
+                }.onFailure {
+                    currentUser = authResponse.user
+                    uiState = AuthUiState.Success
+                    onSuccess?.invoke()
+                }
             }.onFailure {
+                currentUser = null
                 uiState = AuthUiState.Error(it.message ?: "Login failed.")
             }
         }
@@ -190,5 +218,46 @@ class AuthViewModel(
                 }
             }
         }
+    }
+
+    fun loadCurrentUser(
+        onSuccess: (() -> Unit)? = null,
+        onFailure: (() -> Unit)? = null
+    ) {
+        val token = sessionManager.getToken()
+
+        if (token.isNullOrBlank()) {
+            currentUser = null
+            onFailure?.invoke()
+            return
+        }
+
+        viewModelScope.launch {
+            val result = repository.getCurrentUser()
+
+            result.onSuccess { user ->
+                currentUser = user
+
+                sessionManager.saveSession(
+                    token = token,
+                    userId = user.id,
+                    role = user.role
+                )
+
+                onSuccess?.invoke()
+            }.onFailure {
+                currentUser = null
+                sessionManager.clearSession()
+                onFailure?.invoke()
+            }
+        }
+
+    }
+
+    fun logout() {
+        sessionManager.clearSession()
+        currentUser = null
+        uiState = AuthUiState.Idle
+        splashUiState = SplashUiState.Idle
     }
 }

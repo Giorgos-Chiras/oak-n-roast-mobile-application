@@ -47,11 +47,11 @@ fun OrderDTO.isTodayOrder(): Boolean {
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
-fun OrderDTO.isOnDate(date: LocalDate): Boolean {
+fun OrderDTO.isOnDate(date: String): Boolean {
     return try {
-        if (createdAt == null) return false
-        LocalDateTime.parse(createdAt).toLocalDate() == date
-    } catch (e: Exception) {
+        val created = createdAt ?: return false
+        LocalDateTime.parse(created).toLocalDate() == LocalDate.parse(date)
+    } catch (_: Exception) {
         false
     }
 }

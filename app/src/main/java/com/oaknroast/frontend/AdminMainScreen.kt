@@ -33,6 +33,7 @@ import com.oaknroast.frontend.ui.screens.AnalyticsScreen
 import com.oaknroast.frontend.ui.screens.admin.dataManagement.DataManagementScreen
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
+
 @OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -43,13 +44,16 @@ fun AdminMainScreen(
     userRepository: UserRepository,
     authRepository: AuthRepository,
     orderRepository: OrderRepository,
+    currentUserId: Long?,
     onLogout: () -> Unit,
+    onSwitchToCashier: () -> Unit,
 ) {
     AppBackground {
         var selectedTab by remember { mutableStateOf(AdminTab.NEWS_POST) }
         var accountSection by remember { mutableStateOf(AccountSettingsSection.MENU) }
 
         val accountSettingsViewModel: AccountSettingsViewModel = viewModel(
+            key = "account_settings_$currentUserId",
             factory = AccountSettingsViewModelFactory(
                 userRepository = userRepository,
                 authRepository = authRepository
@@ -177,11 +181,12 @@ fun AdminMainScreen(
                         AdminTab.ACCOUNT -> {
                             AccountSettingsScreen(
                                 viewModel = accountSettingsViewModel,
-                                onBackClick = handleBack,
                                 onLogout = onLogout,
                                 onAccountDeleted = onLogout,
                                 orderRepository = orderRepository,
-                                authRepository = authRepository
+                                authRepository = authRepository,
+                                isAdminView = true,
+                                onSwitchToCashier = onSwitchToCashier
                             )
                         }
                     }

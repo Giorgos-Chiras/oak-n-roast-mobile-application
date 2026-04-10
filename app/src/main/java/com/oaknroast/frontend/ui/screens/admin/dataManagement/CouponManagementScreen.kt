@@ -34,6 +34,7 @@ import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.viewmodel.coupon.CouponsManagementViewModel
 import com.oaknroast.frontend.viewmodel.coupon.CouponsManagementViewModelFactory
+import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(Build.VERSION_CODES.O)
@@ -63,17 +64,45 @@ fun CouponsManagementScreen(
     var successDialogTitle by remember { mutableStateOf("") }
     var successDialogMessage by remember { mutableStateOf("") }
 
-    val filteredItems = uiState.items.filter { item ->
-        val query = uiState.searchQuery.trim().lowercase()
-        if (query.isBlank()) {
-            true
-        } else {
-            item.name.lowercase().contains(query) ||
-                    item.type.lowercase().contains(query) ||
-                    item.redemptionDescription.lowercase().contains(query) ||
-                    (item.description?.lowercase()?.contains(query) == true)
+    val filteredItems = uiState.items
+        .filter { item ->
+            val query = uiState.searchQuery.trim().lowercase()
+            if (query.isBlank()) {
+                true
+            } else {
+                item.name.lowercase().contains(query) ||
+                        item.type.lowercase().contains(query) ||
+                        item.redemptionDescription.lowercase().contains(query) ||
+                        (item.description?.lowercase()?.contains(query) == true)
+            }
         }
-    }
+        .sortedWith(
+            compareByDescending<CouponDTO> { item ->
+                val notExpired = item.expiryDate
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let {
+                        try {
+                            !LocalDate.parse(it).isBefore(LocalDate.now())
+                        } catch (_: Exception) {
+                            false
+                        }
+                    } ?: true
+
+                item.valid && notExpired
+            }.thenBy { item ->
+                item.expiryDate
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let {
+                        try {
+                            LocalDate.parse(it)
+                        } catch (_: Exception) {
+                            LocalDate.MAX
+                        }
+                    } ?: LocalDate.MAX
+            }.thenBy { item ->
+                item.name.lowercase()
+            }
+        )
 
     HandleBackPress(
         onBack = onBackClick

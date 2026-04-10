@@ -18,6 +18,7 @@ import androidx.compose.ui.window.Dialog
 import com.oaknroast.frontend.ui.components.EnumSelectionField
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
+import com.oaknroast.frontend.ui.components.text.NumberTextField
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
@@ -100,7 +101,7 @@ fun CustomizationEditorDialog(
                             modifier = Modifier.fillMaxWidth()
                         )
 
-                        TextField(
+                        NumberTextField(
                             value = price,
                             onValueChange = {
                                 price = it

@@ -52,7 +52,6 @@ fun OrderDetailsScreen(
 
         OrderStatusCard(
             order = order,
-            formattedPickupTime = formattedPickupTime
         )
 
         Spacer(modifier = Modifier.height(16.dp))

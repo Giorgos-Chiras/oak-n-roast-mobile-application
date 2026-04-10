@@ -53,7 +53,6 @@ import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
 @Composable
-
 fun CustomerMainScreen(
     activeOrderViewModel: ActiveOrderViewModel,
     menuViewModel: MenuViewModel,
@@ -68,11 +67,7 @@ fun CustomerMainScreen(
     onCouponsClick: () -> Unit,
     onLogout: () -> Unit
 ) {
-
-
-    AppBackground(
-    ) {
-
+    AppBackground {
         var selectedTab by remember { mutableStateOf(MainTab.HOME) }
         var ordersFlowScreen by remember { mutableStateOf(OrdersFlowScreen.Menu) }
 
@@ -83,6 +78,7 @@ fun CustomerMainScreen(
         var showCancelDialog by remember { mutableStateOf(false) }
 
         val accountSettingsViewModel: AccountSettingsViewModel = viewModel(
+            key = "account_settings_$userId",
             factory = AccountSettingsViewModelFactory(
                 userRepository = userRepository,
                 authRepository = authRepository
@@ -97,7 +93,8 @@ fun CustomerMainScreen(
                     }
                 }
 
-                selectedTab == MainTab.ORDERS && ordersFlowScreen == OrdersFlowScreen.Checkout -> {
+                selectedTab == MainTab.ORDERS &&
+                        ordersFlowScreen == OrdersFlowScreen.Checkout -> {
                     ordersFlowScreen = OrdersFlowScreen.Menu
                 }
 
@@ -105,7 +102,6 @@ fun CustomerMainScreen(
                     ordersFlowScreen = OrdersFlowScreen.Menu
                     selectedTab = MainTab.HOME
                 }
-
             }
         }
 
@@ -295,10 +291,8 @@ fun CustomerMainScreen(
                         }
 
                         MainTab.ACCOUNT -> {
-
                             AccountSettingsScreen(
                                 viewModel = accountSettingsViewModel,
-                                onBackClick = {},
                                 onLogout = onLogout,
                                 onAccountDeleted = onLogout,
                                 orderRepository = orderRepository,
@@ -376,6 +370,7 @@ fun CustomerMainScreen(
         }
     }
 }
+
 @Composable
 fun ModernNavIcon(
     icon: ImageVector,

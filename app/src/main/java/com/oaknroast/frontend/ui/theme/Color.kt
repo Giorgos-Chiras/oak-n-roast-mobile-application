@@ -36,7 +36,7 @@ val ErrorText = Color(0xFFC62828)
 val OrderPreparing =OakOrange
 val OrderPending   = Color(0xFFF2C94C)
 val OrderReady     = Color(0xFF27AE60)
-val OrderCancelled = Color(0xFFEB5757)
+val OrderCancelled = Color(0xFFC70000)
 val OrderCompleted = Color(0xFF9E9E9E)
 
 

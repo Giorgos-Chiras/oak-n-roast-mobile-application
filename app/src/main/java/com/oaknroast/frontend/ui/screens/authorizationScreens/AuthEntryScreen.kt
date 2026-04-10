@@ -41,8 +41,8 @@ fun AuthEntryScreen(
 
             OakOrangeText(
                 modifier = Modifier
-                    .width(180.dp)
-                    .height(72.dp),
+                    .width(220.dp)
+                    .height(120.dp),
                 rounded = true
             )
 

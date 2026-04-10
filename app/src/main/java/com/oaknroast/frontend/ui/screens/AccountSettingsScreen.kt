@@ -2,6 +2,8 @@ package com.oaknroast.frontend.ui.screens
 
 import OakHeader
 import OrderDTO
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -14,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.oaknroast.frontend.model.UserDTOs.UserResponse
 import com.oaknroast.frontend.repository.AuthRepository
 import com.oaknroast.frontend.repository.OrderRepository
 import com.oaknroast.frontend.ui.components.AccountSettings.*
@@ -23,14 +26,18 @@ import com.oaknroast.frontend.viewmodel.order.OrderHistoryViewModel
 import com.oaknroast.frontend.viewmodel.order.OrderHistoryViewModelFactory
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AccountSettingsScreen(
     viewModel: AccountSettingsViewModel,
     orderRepository: OrderRepository,
     authRepository: AuthRepository,
-    onBackClick: (() -> Unit)? = null,
     onLogout: () -> Unit,
-    onAccountDeleted: () -> Unit = {}
+    onAccountDeleted: () -> Unit = {},
+    isAdminView: Boolean = false,
+    onSwitchToCashier: () -> Unit = {},
+    onSwitchToAdmin: () -> Unit = {},
+    canSwitchToAdmin: Boolean = false
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -94,15 +101,33 @@ fun AccountSettingsScreen(
 
                             Spacer(modifier = Modifier.height(12.dp))
 
-                            AccountSettingsOptionButton(
-                                title = "Order History",
-                                subtitle = "View your previous orders",
-                                onClick = {
-                                    currentSection = AccountSettingsSection.ORDER_HISTORY
-                                }
-                            )
+                            if (user.role.equals("CUSTOMER", ignoreCase = true)) {
+                                AccountSettingsOptionButton(
+                                    title = "Order History",
+                                    subtitle = "View your previous orders",
+                                    onClick = {
+                                        currentSection = AccountSettingsSection.ORDER_HISTORY
+                                    }
+                                )
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                                Spacer(modifier = Modifier.height(12.dp))
+                            }
+
+                            if (user.role.equals("ADMIN", ignoreCase = true)) {
+                                AccountSettingsOptionButton(
+                                    title = if (isAdminView) "Switch to Cashier" else "Switch to Admin",
+                                    subtitle = if (isAdminView) {
+                                        "Open the cashier interface"
+                                    } else {
+                                        "Open the admin interface"
+                                    },
+                                    onClick = {
+                                        if (isAdminView) onSwitchToCashier() else onSwitchToAdmin()
+                                    }
+                                )
+
+                                Spacer(modifier = Modifier.height(12.dp))
+                            }
 
                             AccountSettingsOptionButton(
                                 title = "Logout",
@@ -220,3 +245,7 @@ fun AccountSettingsScreen(
         }
     }
 }
+
+fun UserResponse.isCustomer(): Boolean = role.equals("CUSTOMER", ignoreCase = true)
+fun UserResponse.isAdmin(): Boolean = role.equals("ADMIN", ignoreCase = true)
+fun UserResponse.isCashier(): Boolean = role.equals("CASHIER", ignoreCase = true)

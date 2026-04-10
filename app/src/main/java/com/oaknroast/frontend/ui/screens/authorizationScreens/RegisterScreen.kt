@@ -64,7 +64,7 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             SubtitleText(
-                text = "Register to start ordering your favorite coffee."
+                text = "Create an account and enjoy rewards with every coffee."
             )
 
             if (!errorMessage.isNullOrBlank()) {

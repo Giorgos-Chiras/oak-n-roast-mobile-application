@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -65,76 +66,84 @@ fun CashierScanScreen(
         }
     }
 
-
-    OakHeader()
-
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 24.dp)
+        modifier = Modifier.fillMaxSize()
     ) {
+        OakHeader()
 
-
-        TitleText(text = "Coupons & Cashback",
-            color = OakOrange
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        SubtitleText(
-            text = "Scan a QR code or enter a phone number."
-        )
-
-        qrErrorMessage?.let {
-            Spacer(modifier = Modifier.height(16.dp))
-            SubtitleText(
-                text = it,
-                color = Color.Red
-            )
-        }
-
-        if (uiState is CashierScanUiState.Error) {
-            Spacer(modifier = Modifier.height(16.dp))
-            SubtitleText(
-                text = (uiState as CashierScanUiState.Error).message,
-                color = Color.Red
-            )
-        }
-
-        Spacer(modifier = Modifier.height(28.dp))
-
-        PrimaryButton(
-            text = if (isLoading) "Please wait..." else "Open Camera",
-            onClick = {
-                qrErrorMessage = null
-
-                val permissionGranted = ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.CAMERA
-                ) == PackageManager.PERMISSION_GRANTED
-
-                if (permissionGranted) {
-                    showScannerSheet = true
-                } else {
-                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-                }
-            },
-            enabled = !isLoading
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        CashierPhoneLookupSection(
-            isLoading = isLoading,
-            onLookup = { fullPhoneNumber ->
-                qrErrorMessage = null
-                lastLookupMethod = LookupMethod.PHONE
-                viewModel.lookupCustomerByPhone(fullPhoneNumber)
-            },
-            onBackToScan = {
-                viewModel.clearState()
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            contentPadding = PaddingValues(bottom = 28.dp)
+        ) {
+            item {
+                TitleText(
+                    text = "Coupons & Cashback",
+                    color = OakOrange
+                )
             }
-        )
+
+            item {
+                SubtitleText(
+                    text = "Scan a QR code "
+                )
+            }
+
+            qrErrorMessage?.let { message ->
+                item {
+                    SubtitleText(
+                        text = message,
+                        color = Color.Red
+                    )
+                }
+            }
+
+            if (uiState is CashierScanUiState.Error) {
+                item {
+                    SubtitleText(
+                        text = (uiState as CashierScanUiState.Error).message,
+                        color = Color.Red
+                    )
+                }
+            }
+
+            item {
+                PrimaryButton(
+                    text = if (isLoading) "Please wait..." else "Open Camera",
+                    onClick = {
+                        qrErrorMessage = null
+
+                        val permissionGranted = ContextCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.CAMERA
+                        ) == PackageManager.PERMISSION_GRANTED
+
+                        if (permissionGranted) {
+                            showScannerSheet = true
+                        } else {
+                            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                        }
+                    },
+                    enabled = !isLoading
+                )
+            }
+
+            item {
+                CashierPhoneLookupSection(
+                    isLoading = isLoading,
+                    onLookup = { fullPhoneNumber ->
+                        qrErrorMessage = null
+                        lastLookupMethod = LookupMethod.PHONE
+                        viewModel.lookupCustomerByPhone(fullPhoneNumber)
+                    },
+                    onBackToScan = {
+                        viewModel.clearState()
+                    }
+                )
+            }
+        }
     }
 
     if (showScannerSheet) {
@@ -156,9 +165,11 @@ fun CashierScanScreen(
                         lastLookupMethod = LookupMethod.QR
                         viewModel.lookupCashbackByQr(rawValue)
                     }
+
                     "coupon" -> {
                         viewModel.lookupCouponByQr(rawValue)
                     }
+
                     else -> {
                         qrErrorMessage = "Unsupported QR code type"
                     }

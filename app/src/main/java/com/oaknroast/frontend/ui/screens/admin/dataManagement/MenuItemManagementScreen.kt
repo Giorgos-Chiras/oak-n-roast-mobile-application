@@ -26,13 +26,13 @@ import com.oaknroast.frontend.ui.components.admin.MenuItemManagementCard
 import com.oaknroast.frontend.ui.components.admin.SuccessDialog
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
+import com.oaknroast.frontend.ui.components.menu.CategoryFilterBar
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.utils.uriToFile
 import com.oaknroast.frontend.viewmodel.menuItems.MenuItemsManagementViewModel
 import com.oaknroast.frontend.viewmodel.menuItems.MenuItemsManagementViewModelFactory
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,47 +55,71 @@ fun MenuItemsManagementScreen(
     var successDialogTitle by remember { mutableStateOf("") }
     var successDialogMessage by remember { mutableStateOf("") }
 
+    var selectedCategory by remember { mutableStateOf("ALL") }
+
+    val categories = remember(uiState.items) {
+        buildList {
+            add("ALL")
+            addAll(
+                uiState.items
+                    .map { it.category }
+                    .filter { it.isNotBlank() }
+                    .distinct()
+                    .sorted()
+            )
+        }
+    }
+
     val filteredItems = uiState.items.filter { item ->
         val query = uiState.searchQuery.trim().lowercase()
-        if (query.isBlank()) {
+
+        val matchesSearch = if (query.isBlank()) {
             true
         } else {
             item.name?.lowercase()?.contains(query) == true ||
                     item.category.lowercase().contains(query) ||
                     (item.description?.lowercase()?.contains(query) == true)
         }
+
+        val matchesCategory = selectedCategory == "ALL" ||
+                item.category.equals(selectedCategory, ignoreCase = true)
+
+        matchesSearch && matchesCategory
     }
+
     HandleBackPress(
         onBack = onBackClick
     )
-    OakHeader(onBackClick = onBackClick)
+
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
+        OakHeader(onBackClick = onBackClick)
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        TitleText(
+            text = "Menu Management",
+            modifier = Modifier
+                .padding(horizontal = 24.dp, vertical = 12.dp)
+        )
+
+
+        CategoryFilterBar(
+            categories = categories,
+            selectedCategory = selectedCategory,
+            onCategorySelected = { selectedCategory = it }
+        )
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .padding(horizontal = 24.dp, vertical = 12.dp)
         ) {
-            TitleText(text = "Menu Management")
-            Spacer(modifier = Modifier.height(8.dp))
-            SubtitleText(text = "Create, edit, and remove menu items")
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            TextField(
-                value = uiState.searchQuery,
-                onValueChange = viewModel::updateSearchQuery,
-                label = "Search menu items",
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 PrimaryButton(
                     text = "Add Item",
@@ -113,6 +137,15 @@ fun MenuItemsManagementScreen(
                 )
             }
 
+            Spacer(modifier = Modifier.height(14.dp))
+
+            TextField(
+                value = uiState.searchQuery,
+                onValueChange = viewModel::updateSearchQuery,
+                label = "Search menu items",
+                modifier = Modifier.fillMaxWidth()
+            )
+
             Spacer(modifier = Modifier.height(16.dp))
 
             uiState.errorMessage?.let {
@@ -127,7 +160,6 @@ fun MenuItemsManagementScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
             }
-
 
             when {
                 uiState.isLoading -> {
@@ -152,7 +184,8 @@ fun MenuItemsManagementScreen(
 
                 else -> {
                     LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        contentPadding = PaddingValues(bottom = 24.dp)
                     ) {
                         items(
                             items = filteredItems,
@@ -296,4 +329,3 @@ fun MenuItemsManagementScreen(
         )
     }
 }
-

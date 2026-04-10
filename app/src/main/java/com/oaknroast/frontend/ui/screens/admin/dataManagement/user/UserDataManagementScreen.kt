@@ -27,8 +27,8 @@ import com.oaknroast.frontend.ui.components.admin.dataManagement.user.UserEditor
 import com.oaknroast.frontend.ui.components.admin.dataManagement.user.UserManagementCard
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
+import com.oaknroast.frontend.ui.components.text.NumberTextField
 import com.oaknroast.frontend.ui.components.text.SubtitleText
-import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.viewmodel.user.UsersManagementViewModel
 import com.oaknroast.frontend.viewmodel.user.UsersManagementViewModelFactory
@@ -72,7 +72,7 @@ fun UsersDataManagementScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            TextField(
+            NumberTextField(
                 value = uiState.searchPhoneQuery,
                 onValueChange = viewModel::updateSearchPhoneQuery,
                 label = "Search by phone number",
@@ -152,10 +152,6 @@ fun UsersDataManagementScreen(
                                     viewModel.clearMessages()
                                     editingUser = user
                                 },
-                                onDisableClick = {
-                                    viewModel.clearMessages()
-                                    disablingUser = user
-                                }
                             )
                         }
                     }
