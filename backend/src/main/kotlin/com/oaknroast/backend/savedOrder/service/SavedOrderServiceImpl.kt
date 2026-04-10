@@ -14,6 +14,7 @@ import com.oaknroast.backend.savedOrder.mapper.SavedOrderMapper
 import com.oaknroast.backend.savedOrder.model.SavedOrder
 import com.oaknroast.backend.savedOrder.repository.SavedOrderRepository
 import com.oaknroast.backend.savedOrder.validator.SavedOrderValidator
+import com.oaknroast.backend.services.CurrentUserService
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 
@@ -23,7 +24,8 @@ class SavedOrderServiceImpl(
     private val orderRepository: OrderRepository,
     private val mapper: SavedOrderMapper,
     private val orderService: OrderService,
-    private val validator: SavedOrderValidator
+    private val validator: SavedOrderValidator,
+    private val currentUserService: CurrentUserService
 ) : SavedOrderService {
 
     override fun getSavedOrderById(id: Long): SavedOrderDto {
@@ -87,5 +89,14 @@ class SavedOrderServiceImpl(
             throw SavedOrderNotFoundException(id)
         }
         savedOrderRepository.deleteById(id)
+    }
+
+    override fun isOrderSaved(orderId: Long): Boolean {
+        val userId = currentUserService.getCurrentUserId()
+
+        return savedOrderRepository.existsByUserIdAndOrderId(
+            userId,
+            orderId
+        )
     }
 }

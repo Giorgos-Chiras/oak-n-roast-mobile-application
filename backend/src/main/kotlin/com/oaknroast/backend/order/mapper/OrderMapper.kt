@@ -8,6 +8,7 @@ import com.oaknroast.backend.order.enums.OrderStatus
 import com.oaknroast.backend.order.model.Order
 import com.oaknroast.backend.order.validator.OrderItemValidator
 import com.oaknroast.backend.order.validator.OrderValidator
+import com.oaknroast.backend.savedOrder.repository.SavedOrderRepository
 import com.oaknroast.backend.services.CurrentUserService
 import com.oaknroast.backend.user.repository.UserRepository
 import org.springframework.stereotype.Service
@@ -22,7 +23,8 @@ class OrderMapper(
     private val orderItemValidator: OrderItemValidator,
     private val orderValidator: OrderValidator,
     private val currentUserService: CurrentUserService,
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val savedOrderRepository: SavedOrderRepository
 
 ) {
 
@@ -47,7 +49,9 @@ class OrderMapper(
         val userName = user.get().fullName
         val phoneNumber = user.get().phoneNumber
 
-        return OrderDTO(id, finalAmount, status, createdAt, pickupTime, items, userID, userName, phoneNumber)
+        val isSaved = savedOrderRepository.existsByUserIdAndOrderId(userID, order.id!!)
+
+        return OrderDTO(id, finalAmount, status, createdAt, pickupTime, items, userID, userName, phoneNumber,isSaved)
     }
 
     fun toEntity(dto: OrderCreateDTO): Order {

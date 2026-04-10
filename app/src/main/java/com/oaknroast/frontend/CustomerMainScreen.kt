@@ -29,6 +29,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.oaknroast.frontend.BackHandler.HandleBackPress
 import com.oaknroast.frontend.repository.AuthRepository
 import com.oaknroast.frontend.repository.OrderRepository
+import com.oaknroast.frontend.repository.SavedOrderRepository
 import com.oaknroast.frontend.repository.UserRepository
 import com.oaknroast.frontend.ui.OrdersFlowScreen
 import com.oaknroast.frontend.ui.components.AppBackground
@@ -47,6 +48,8 @@ import com.oaknroast.frontend.ui.screens.checkout.CheckoutScreen
 import com.oaknroast.frontend.ui.screens.checkout.CheckoutViewModel
 import com.oaknroast.frontend.ui.screens.menu.MenuScreen
 import com.oaknroast.frontend.ui.screens.menu.MenuViewModel
+import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModel
+import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModelFactory
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
 
@@ -61,6 +64,7 @@ fun CustomerMainScreen(
     userRepository: UserRepository,
     orderRepository: OrderRepository,
     authRepository: AuthRepository,
+    savedOrderRepository: SavedOrderRepository,
     userId: Long,
     onViewOrderDetails: (OrderDTO) -> Unit,
     onCashbackClick: () -> Unit,
@@ -84,6 +88,15 @@ fun CustomerMainScreen(
                 authRepository = authRepository
             )
         )
+
+        val savedOrdersViewModel: SavedOrdersViewModel = viewModel(
+            factory = SavedOrdersViewModelFactory(
+                repository = savedOrderRepository
+            )
+        )
+
+        val savedOrdersUiState by savedOrdersViewModel.uiState.collectAsState()
+
 
         val handleBack = {
             when {
@@ -238,9 +251,12 @@ fun CustomerMainScreen(
                         MainTab.STORE_INFO -> StoreInfoScreen()
 
                         MainTab.HOME -> {
+                            val savedOrdersUiState by savedOrdersViewModel.uiState.collectAsState()
+
                             HomeScreen(
                                 activeOrder = activeOrder,
                                 cashbackUiState = cashbackUiState,
+                                savedOrdersUiState = savedOrdersUiState,
                                 onCashbackClick = onCashbackClick,
                                 onCouponsClick = onCouponsClick,
                                 onRetryCashback = {
@@ -253,6 +269,18 @@ fun CustomerMainScreen(
                                 },
                                 onCancelOrderClick = {
                                     showCancelDialog = true
+                                },
+                                onSaveOrderConfirm = { name ->
+                                    activeOrder?.let { order ->
+                                        savedOrdersViewModel.saveOrder(
+                                            orderId = order.id!!,
+                                            name = name,
+                                            userId = userId
+                                        )
+                                    }
+                                },
+                                onDismissSaveMessages = {
+                                    savedOrdersViewModel.clearMessages()
                                 },
                                 isCancelling = isCancelling
                             )
