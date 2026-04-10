@@ -3,10 +3,10 @@ package com.oaknroast.backend.order.validator
 import com.oaknroast.backend.customization.exception.InactiveCustomizationException
 import com.oaknroast.backend.customization.service.CustomizationService
 import com.oaknroast.backend.menu.exception.InactiveMenuItemException
+import com.oaknroast.backend.menu.model.DrinkItem
 import com.oaknroast.backend.menu.service.MenuItemService
 import com.oaknroast.backend.order.DTO.OrderItemCreateDTO
 import com.oaknroast.backend.order.exception.InvalidOrderItemDataException
-
 import org.springframework.stereotype.Service
 
 @Service
@@ -23,34 +23,34 @@ class OrderItemValidator(
     }
 
     private fun validateMenuItemCustomisations(menuItemId: Long?, customisationIDs: List<Long>) {
-        val menuItem = menuItemService.getMenuItemById(menuItemId)
-        println("DEBUG menuItemId=$menuItemId, name=${menuItem.name}, type=${menuItem.type}, customisations=$customisationIDs")
+        val menuItem = menuItemService.getEntityById(menuItemId)
 
-
-        if (menuItem.activeStatus == false)
+        if (menuItem.activeStatus == false) {
             throw InactiveMenuItemException(menuItemId)
+        }
 
-
-        if (customisationIDs.isNotEmpty() && menuItem.type == "MENU_ITEM")
+        if (customisationIDs.isNotEmpty() && menuItem !is DrinkItem) {
             throw InvalidOrderItemDataException("Menu Item can't have customizations")
+        }
 
-        //No customizations for menu items can stop now
-        if (menuItem.type == "MENU_ITEM")
+        if (menuItem !is DrinkItem) {
             return
+        }
 
-        var allowedCustomisations = menuItem.customization
+        val allowedCustomisations = menuItem.availableCustomizations
 
         for (id in customisationIDs) {
-            var dto = customizationService.getCustomizationById(id)
+            val customization = customizationService.getEntityById(id)
 
-            if (dto.activeStatus == false)
+            if (customization.activeStatus == false) {
                 throw InactiveCustomizationException(id)
+            }
 
-            if (!allowedCustomisations.contains(dto.type))
+            if (!allowedCustomisations.contains(customization.type)) {
                 throw InvalidOrderItemDataException(
-                    "Item has customization of type " +
-                            "which isn't allowed"
+                    "Item has customization of type which isn't allowed"
                 )
+            }
         }
     }
 
