@@ -10,4 +10,5 @@ data class OrderDTO(
     val userId: Long,
     val userName: String? = null,
     val phoneNumber: String? = null,
+    val isSaved: Boolean = false
 )

@@ -10,19 +10,22 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
+import com.oaknroast.frontend.ui.components.admin.SuccessDialog
 import com.oaknroast.frontend.ui.components.cashback.CashbackCard
 import com.oaknroast.frontend.ui.components.coupons.CouponEntryCard
 import com.oaknroast.frontend.ui.components.orders.OngoingOrderBanner
+import com.oaknroast.frontend.ui.components.savedOrder.SaveOrderDialog
 import com.oaknroast.frontend.ui.screens.cashbackScreens.CashbackUiState
 import com.oaknroast.frontend.ui.theme.Background
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
+import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersUiState
+
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -30,23 +33,37 @@ fun HomeScreen(
     activeOrder: OrderDTO? = null,
     isLoadingActiveOrder: Boolean = false,
     cashbackUiState: CashbackUiState = CashbackUiState.Idle,
+    savedOrdersUiState: SavedOrdersUiState = SavedOrdersUiState(),
     onCashbackClick: () -> Unit = {},
     onCouponsClick: () -> Unit = {},
     onRetryCashback: () -> Unit = {},
     onViewOrderClick: () -> Unit = {},
     onCancelOrderClick: () -> Unit = {},
+    onSaveOrderConfirm: (String) -> Unit = {},
+    onDismissSaveMessages: () -> Unit = {},
     isCancelling: Boolean = false
 ) {
     val hasActiveOrder = activeOrder != null &&
             activeOrder.orderStatus?.uppercase() !in setOf("COMPLETED", "CANCELLED")
+
+    var showSaveOrderDialog by remember { mutableStateOf(false) }
+    var showSaveSuccessDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(savedOrdersUiState.successMessage) {
+        if (savedOrdersUiState.successMessage == "Order saved successfully.") {
+            showSaveOrderDialog = false
+            showSaveSuccessDialog = true
+
+        }
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Background)
     ) {
-
         OakHeader()
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -67,12 +84,17 @@ fun HomeScreen(
                     ShimmerOrderBanner()
                 }
 
-                hasActiveOrder -> {
+                hasActiveOrder && activeOrder != null -> {
                     OngoingOrderBanner(
                         order = activeOrder,
                         onViewOrderClick = onViewOrderClick,
                         onCancelOrderClick = onCancelOrderClick,
-                        isCancelling = isCancelling
+                        onSaveOrderClick = {
+                            onDismissSaveMessages()
+                            showSaveOrderDialog = true
+                        },
+                        isCancelling = isCancelling,
+                        isSavingOrder = savedOrdersUiState.isSaving
                     )
                 }
             }
@@ -83,6 +105,34 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(10.dp))
         }
+    }
+
+    if (showSaveOrderDialog && activeOrder != null) {
+        SaveOrderDialog(
+            title = "Save Order",
+            confirmText = "Save",
+            initialName = "",
+            isSaving = savedOrdersUiState.isSaving,
+            errorMessage = savedOrdersUiState.errorMessage,
+            onDismiss = {
+                showSaveOrderDialog = false
+                onDismissSaveMessages()
+            },
+            onConfirm = { name ->
+                onSaveOrderConfirm(name)
+            }
+        )
+    }
+
+    if (showSaveSuccessDialog) {
+        SuccessDialog(
+            title = "Order Saved",
+            message = "Your order was saved successfully for quick reordering later.",
+            onDismiss = {
+                showSaveSuccessDialog = false
+                onDismissSaveMessages()
+            }
+        )
     }
 }
 
