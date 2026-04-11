@@ -38,19 +38,6 @@ fun AdminNewsFeedScreen() {
 
 
 
-@Composable
-fun AnalyticsScreen() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "Analytics",
-            style = MaterialTheme.typography.headlineMedium
-        )
-    }
-}
-
 
 
 

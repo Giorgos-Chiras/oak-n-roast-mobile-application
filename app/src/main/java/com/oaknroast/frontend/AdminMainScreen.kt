@@ -29,11 +29,41 @@ import com.oaknroast.frontend.ui.components.AccountSettings.AccountSettingsSecti
 import com.oaknroast.frontend.ui.components.AppBackground
 import com.oaknroast.frontend.ui.screens.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.AdminNewsFeedScreen
-import com.oaknroast.frontend.ui.screens.AnalyticsScreen
+import com.oaknroast.frontend.ui.screens.admin.analytics.AnalyticsScreen
 import com.oaknroast.frontend.ui.screens.admin.dataManagement.DataManagementScreen
 import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
+import com.oaknroast.frontend.viewmodel.Analytics.AnalyticsViewModel
+import com.oaknroast.frontend.viewmodel.Analytics.AnalyticsViewModelFactory
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
+import com.oaknroast.frontend.repository.AuthRepository
+import com.oaknroast.frontend.repository.CouponRepository
+import com.oaknroast.frontend.repository.CustomizationRepository
+import com.oaknroast.frontend.repository.MenuItemRepository
+import com.oaknroast.frontend.repository.OrderRepository
+import com.oaknroast.frontend.repository.SavedOrderRepository
+import com.oaknroast.frontend.repository.UserRepository
 
 @OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(Build.VERSION_CODES.O)
@@ -46,11 +76,11 @@ fun AdminMainScreen(
     authRepository: AuthRepository,
     orderRepository: OrderRepository,
     savedOrderRepository: SavedOrderRepository,
-    activeOrderViewModel : ActiveOrderViewModel,
+    analyticsRepository: AdminAnalyticsRepository,
+    activeOrderViewModel: ActiveOrderViewModel,
     currentUserId: Long?,
     onLogout: () -> Unit,
     onSwitchToCashier: () -> Unit,
-
 ) {
     AppBackground {
         var selectedTab by remember { mutableStateOf(AdminTab.NEWS_POST) }
@@ -64,6 +94,15 @@ fun AdminMainScreen(
             )
         )
 
+        val analyticsViewModel: AnalyticsViewModel = viewModel(
+            key = "analytics_$currentUserId",
+            factory = AnalyticsViewModelFactory(
+                analyticsRepository = analyticsRepository,
+                userRepository = userRepository
+            )
+        )
+
+        val analyticsUiState by analyticsViewModel.uiState.collectAsStateWithLifecycle()
 
         val handleBack = {
             when {
@@ -96,7 +135,7 @@ fun AdminMainScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         ModernNavIcon(
@@ -111,7 +150,15 @@ fun AdminMainScreen(
                             icon = Icons.Default.Analytics,
                             contentDescription = "Analytics",
                             selected = selectedTab == AdminTab.ANALYTICS,
-                            onClick = { selectedTab = AdminTab.ANALYTICS },
+                            onClick = {
+                                selectedTab = AdminTab.ANALYTICS
+                                if (analyticsUiState.allAnalytics == null &&
+                                    analyticsUiState.userAnalytics == null &&
+                                    !analyticsUiState.isLoading
+                                ) {
+                                    analyticsViewModel.loadAllAnalytics()
+                                }
+                            },
                             tint = MaterialTheme.colorScheme.onPrimary
                         )
 
@@ -171,7 +218,15 @@ fun AdminMainScreen(
                         }
 
                         AdminTab.ANALYTICS -> {
-                            AnalyticsScreen()
+                            AnalyticsScreen(
+                                uiState = analyticsUiState,
+                                onPhoneNumberChange = analyticsViewModel::onPhoneNumberChange,
+                                onLoadAllAnalytics = analyticsViewModel::loadAllAnalytics,
+                                onLoadUserAnalytics = analyticsViewModel::loadUserAnalytics,
+                                onHideWidget = analyticsViewModel::hideWidget,
+                                onUnhideWidget = analyticsViewModel::unhideWidget,
+                                onDismissError = analyticsViewModel::dismissError
+                            )
                         }
 
                         AdminTab.DATA_MANAGEMENT -> {

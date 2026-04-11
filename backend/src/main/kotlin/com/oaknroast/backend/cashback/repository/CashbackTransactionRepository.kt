@@ -8,4 +8,5 @@ import org.springframework.stereotype.Repository
 interface CashbackTransactionRepository : JpaRepository<CashbackTransaction, Long> {
     fun findAllByCustomerIdOrderByCreatedAtDesc(customerId: Long): List<CashbackTransaction>
     fun findAllByCashbackAccountIdOrderByCreatedAtDesc(cashbackAccountId: Long): List<CashbackTransaction>
+    fun findByCustomerId(userId: Long): List<CashbackTransaction>
 }
