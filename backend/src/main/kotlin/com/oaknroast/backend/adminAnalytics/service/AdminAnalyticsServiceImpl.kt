@@ -47,28 +47,22 @@ class AdminAnalyticsServiceImpl(
         return counts.maxByOrNull { it.value }?.key
     }
 
-    override fun getOrderItemCountInAllOrders(): List<OrderItemCount> {
-        val orderItems = itemRepository.findAll()
+    override fun getOrderItemCountInAllOrders(): List<Pair<OrderedItemSanitized, Long>> {
+        val counts = mutableMapOf<OrderedItemSanitized, Long>()
 
-        val tempMap: MutableMap<MenuItem, Long> = mutableMapOf()
+        for (orderItem in orderItemRepository.findAll()) {
+            val sanitized = OrderedItemSanitized(
+                menuItem = orderItem.menuItem,
+                customizations = orderItem.customizations.sortedBy { it.id },
+                quantity = orderItem.quantity
+            )
 
-        for (orderItem in orderItems) {
-            val menuItem = orderItem.menuItem
-            tempMap[menuItem] = (tempMap[menuItem] ?: 0L) + orderItem.quantity.toLong()
+            counts[sanitized] = (counts[sanitized] ?: 0L) + orderItem.quantity.toLong()
         }
 
-        return tempMap.entries
+        return counts.entries
             .sortedByDescending { it.value }
-            .map { (menuItem, count) ->
-                Pair(
-                    OrderedItemSanitized(
-                        menuItem = menuItem,
-                        customizations = emptyList(),
-                        quantity = 0
-                    ),
-                    count
-                )
-            }
+            .map { it.key to it.value }
     }
 
     override fun getOverallCouponUsage(): List<Pair<Coupon, Long>> {
