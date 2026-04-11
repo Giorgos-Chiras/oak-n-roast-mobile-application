@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.oaknroast.frontend.BackHandler.HandleBackPress
 import com.oaknroast.frontend.repository.*
@@ -36,34 +37,6 @@ import com.oaknroast.frontend.viewmodel.Analytics.AnalyticsViewModel
 import com.oaknroast.frontend.viewmodel.Analytics.AnalyticsViewModelFactory
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
-
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-
-import com.oaknroast.frontend.repository.AuthRepository
-import com.oaknroast.frontend.repository.CouponRepository
-import com.oaknroast.frontend.repository.CustomizationRepository
-import com.oaknroast.frontend.repository.MenuItemRepository
-import com.oaknroast.frontend.repository.OrderRepository
-import com.oaknroast.frontend.repository.SavedOrderRepository
-import com.oaknroast.frontend.repository.UserRepository
 
 @OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(Build.VERSION_CODES.O)
@@ -221,11 +194,14 @@ fun AdminMainScreen(
                             AnalyticsScreen(
                                 uiState = analyticsUiState,
                                 onPhoneNumberChange = analyticsViewModel::onPhoneNumberChange,
+                                onCountryChange = analyticsViewModel::onCountryChange,
                                 onLoadAllAnalytics = analyticsViewModel::loadAllAnalytics,
                                 onLoadUserAnalytics = analyticsViewModel::loadUserAnalytics,
                                 onHideWidget = analyticsViewModel::hideWidget,
                                 onUnhideWidget = analyticsViewModel::unhideWidget,
-                                onDismissError = analyticsViewModel::dismissError
+                                onDismissError = analyticsViewModel::dismissError,
+                                onDismissReportMessage = analyticsViewModel::dismissReportMessage,
+                                onCreateReport = analyticsViewModel::createReport
                             )
                         }
 
