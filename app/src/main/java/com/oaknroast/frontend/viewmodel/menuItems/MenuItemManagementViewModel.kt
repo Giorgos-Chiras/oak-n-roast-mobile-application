@@ -23,6 +23,18 @@ class MenuItemsManagementViewModel(
         loadMenuItems()
     }
 
+    private fun mapErrorMessage(error: Throwable?, fallback: String): String {
+        val rawMessage = error?.message.orEmpty()
+
+        return when {
+            rawMessage.contains("413") ||
+                    rawMessage.contains("Request Failed 413", ignoreCase = true) ->
+                "The selected file is too big. Maximum file size is 5 MB."
+
+            else -> error?.message ?: fallback
+        }
+    }
+
     fun loadMenuItems() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
@@ -41,7 +53,7 @@ class MenuItemsManagementViewModel(
                 .onFailure { error ->
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        errorMessage = error.message ?: "Failed to load menu items"
+                        errorMessage = mapErrorMessage(error, "Failed to load menu items")
                     )
                 }
         }
@@ -103,7 +115,7 @@ class MenuItemsManagementViewModel(
                 .onFailure { error ->
                     _uiState.value = _uiState.value.copy(
                         isSaving = false,
-                        errorMessage = error.message ?: "Failed to create menu item"
+                        errorMessage = mapErrorMessage(error, "Failed to create menu item")
                     )
                 }
         }
@@ -148,7 +160,7 @@ class MenuItemsManagementViewModel(
                     for (customization in customizationsToAdd) {
                         repository.addCustomization(original.id!!, customization)
                             .onFailure { error ->
-                                failedMessage = error.message ?: "Failed to add customization"
+                                failedMessage = mapErrorMessage(error, "Failed to add customization")
                             }
                         if (failedMessage != null) break
                     }
@@ -157,7 +169,7 @@ class MenuItemsManagementViewModel(
                         for (customization in customizationsToRemove) {
                             repository.removeCustomization(original.id!!, customization)
                                 .onFailure { error ->
-                                    failedMessage = error.message ?: "Failed to remove customization"
+                                    failedMessage = mapErrorMessage(error, "Failed to remove customization")
                                 }
                             if (failedMessage != null) break
                         }
@@ -179,7 +191,7 @@ class MenuItemsManagementViewModel(
                 .onFailure { error ->
                     _uiState.value = _uiState.value.copy(
                         isSaving = false,
-                        errorMessage = error.message ?: "Failed to update menu item"
+                        errorMessage = mapErrorMessage(error, "Failed to update menu item")
                     )
                 }
         }
@@ -211,7 +223,7 @@ class MenuItemsManagementViewModel(
                 .onFailure { error ->
                     _uiState.value = _uiState.value.copy(
                         isSaving = false,
-                        errorMessage = error.message ?: "Failed to remove menu item"
+                        errorMessage = mapErrorMessage(error, "Failed to remove menu item")
                     )
                 }
         }
@@ -250,7 +262,7 @@ class MenuItemsManagementViewModel(
 
                     _uiState.value = _uiState.value.copy(
                         items = revertedItems,
-                        errorMessage = error.message ?: "Failed to update status"
+                        errorMessage = mapErrorMessage(error, "Failed to update status")
                     )
                 }
         }

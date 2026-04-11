@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -23,16 +24,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
+import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 import com.oaknroast.frontend.ui.components.checkout.CheckoutCartItemCard
 import com.oaknroast.frontend.ui.components.checkout.CheckoutSummaryCard
 import com.oaknroast.frontend.ui.components.checkout.PickupTimeSelector
 import com.oaknroast.frontend.ui.components.error.InlineErrorBanner
+import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
-import com.oaknroast.frontend.ui.theme.Background
-import com.oaknroast.frontend.ui.theme.OakOrange
-import com.oaknroast.frontend.ui.theme.SurfaceWhite
-import com.oaknroast.frontend.ui.theme.TextSecondary
+import com.oaknroast.frontend.ui.theme.*
 import com.oaknroast.frontend.utils.formatPickupTime
 
 
@@ -51,17 +51,22 @@ fun CheckoutScreen(
     val pickupOptions = remember {
         listOf("ASAP", "In 15 min", "In 30 min", "In 45 min", "In 1 hour")
     }
+
     val subtotal = cartItems.sumOf { item ->
         val customizationTotal = item.selectedCustomizations.sumOf { it.price }
         (item.basePrice + customizationTotal) * item.quantity
     }
+
     val itemCount = cartItems.sumOf { it.quantity }
 
-    Box(modifier = Modifier.fillMaxSize().background(Background)) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Background)
+    ) {
         Column(modifier = Modifier.fillMaxSize()) {
 
             OakHeader(onBackClick = onBackClick)
-
 
             AnimatedVisibility(
                 visible = uiState.error != null,
@@ -78,18 +83,37 @@ fun CheckoutScreen(
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(
-                    start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 8.dp,
+                    bottom = 24.dp
                 ),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-
                 item {
                     Spacer(modifier = Modifier.height(10.dp))
+
                     PickupTimeSelector(
                         options = pickupOptions,
                         selectedTime = uiState.selectedPickupTime,
                         onTimeSelected = checkoutViewModel::selectPickupTime
                     )
+                }
+
+                item {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 1.dp,
+                        shadowElevation = 2.dp
+                    ) {
+                        BodyText(
+                            text = "* Orders are pickup only at your selected time and must be paid in store.",
+                            color = TextSecondary,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+                        )
+                    }
                 }
 
                 item {
@@ -99,6 +123,7 @@ fun CheckoutScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         TitleText(text = "Your Order")
+
                         Surface(
                             shape = RoundedCornerShape(20.dp),
                             color = OakOrange.copy(alpha = 0.12f)
@@ -118,11 +143,14 @@ fun CheckoutScreen(
                         animationSpec = tween(250, delayMillis = index * 50),
                         label = "itemAlpha"
                     )
+
                     Box(modifier = Modifier.alpha(alpha)) {
                         CheckoutCartItemCard(
                             item = item,
                             onRemoveClick = { cartViewModel.removeCartItem(item) },
-                            onQuantityChange = { newQty -> cartViewModel.updateQuantity(item, newQty) }
+                            onQuantityChange = { newQty ->
+                                cartViewModel.updateQuantity(item, newQty)
+                            }
                         )
                     }
                 }
@@ -155,6 +183,7 @@ fun CheckoutScreen(
                             color = OakOrange
                         )
                     }
+
                     if (hasActiveOrder) {
                         InlineErrorBanner(
                             message = "You already have an active order. Please wait for it to complete or cancel it before placing a new one.",
@@ -162,14 +191,11 @@ fun CheckoutScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                     }
+
                     PrimaryButton(
                         text = "Place Order",
                         onClick = {
-                            checkoutViewModel.placeOrder(
-                                cartItems = cartItems,
-                                hasActiveOrder = hasActiveOrder,
-                                onSuccess = { order -> onOrderPlaced(order) }
-                            )
+                            checkoutViewModel.showPlaceOrderConfirmation()
                         },
                         enabled = cartItems.isNotEmpty() && !uiState.isPlacingOrder && !hasActiveOrder,
                         modifier = Modifier.fillMaxWidth()
@@ -177,6 +203,51 @@ fun CheckoutScreen(
                 }
             }
         }
+    }
+
+    if (uiState.showPlaceOrderConfirmationDialog) {
+        AlertDialog(
+            onDismissRequest = { checkoutViewModel.hidePlaceOrderConfirmation() },
+            containerColor = SurfaceWhite,
+            shape = RoundedCornerShape(28.dp),
+            title = {
+                TitleText(text = "Confirm Order")
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SubtitleText(
+                        text = "Are you sure you want to place this order?",
+                        color = TextPrimary
+                    )
+
+                    BodyText(
+                        text = "* Orders are pickup only and paid in store.",
+                        color = TextSecondary
+                    )
+                }
+            },
+            confirmButton = {
+                PrimaryButton(
+                    text = if (uiState.isPlacingOrder) "Placing..." else "Confirm",
+                    onClick = {
+                        checkoutViewModel.hidePlaceOrderConfirmation()
+                        checkoutViewModel.placeOrder(
+                            cartItems = cartItems,
+                            hasActiveOrder = hasActiveOrder,
+                            onSuccess = { order -> onOrderPlaced(order) }
+                        )
+                    },
+                    enabled = !uiState.isPlacingOrder,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            dismissButton = {
+                SecondaryButton(
+                    text = "Cancel",
+                    onClick = { checkoutViewModel.hidePlaceOrderConfirmation() }
+                )
+            }
+        )
     }
 
     if (uiState.showConfirmationDialog) {
@@ -189,7 +260,6 @@ fun CheckoutScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-
                     TitleText(text = "Order Confirmed!")
                 }
             },
@@ -199,7 +269,9 @@ fun CheckoutScreen(
                         text = "Your order has been placed successfully.",
                         color = TextSecondary
                     )
+
                     Spacer(modifier = Modifier.height(4.dp))
+
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = Background,
@@ -235,7 +307,5 @@ fun CheckoutScreen(
         )
     }
 }
-
-
 
 

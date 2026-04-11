@@ -7,6 +7,7 @@ data class CheckoutUiState(
     val selectedPickupTime: String? = "ASAP",
     val error: String? = null,
     val showConfirmationDialog: Boolean = false,
+    val showPlaceOrderConfirmationDialog: Boolean = false,
     val confirmedPickupTime: String? = null,
     val placedOrder: OrderDTO? = null
 )
