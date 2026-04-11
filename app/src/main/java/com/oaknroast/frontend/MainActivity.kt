@@ -59,6 +59,7 @@ fun OakNRoastApp() {
     val customizationApi = remember { retrofit.create(CustomizationApiService::class.java) }
     val cashbackApi = remember { retrofit.create(CashbackApiService::class.java) }
     val userApi = remember { retrofit.create(UserApiService::class.java) }
+    val newsFeedApi = remember { retrofit.create(NewsFeedApiService::class.java) }
 
     val authRepository = remember { AuthRepository(authApi) }
     val orderRepository = remember { OrderRepository(orderApi) }
@@ -67,6 +68,7 @@ fun OakNRoastApp() {
     val customizationRepository = remember { CustomizationRepository(customizationApi) }
     val cashbackRepository = remember { CashbackRepository(cashbackApi) }
     val userRepository = remember { UserRepository(userApi) }
+    val newsFeedRepository = remember { NewsFeedRepository(newsFeedApi) }
 
     val authViewModel = remember {
         AuthViewModel(
