@@ -1,32 +1,17 @@
 package com.oaknroast.frontend.ui.components.Analytics
 
-import androidx.compose.foundation.layout.ColumnScope
-import kotlin.collections.take
-
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -36,18 +21,19 @@ import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.model.AnalyticsDto.CouponUsageDTO
 import com.oaknroast.frontend.model.AnalyticsDto.OrderItemCountDTO
 import com.oaknroast.frontend.model.AnalyticsDto.OrderedItemSanitizedDTO
-import com.oaknroast.frontend.ui.components.text.BodyText
-import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.ui.components.menu.CategoryFilterBar
+import com.oaknroast.frontend.ui.components.menu.prettyCategoryName
+import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
 import com.oaknroast.frontend.ui.theme.TextPrimary
-
 
 @Composable
 fun AnalyticsSectionCard(
     title: String,
     onHide: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    reportMode: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
@@ -55,7 +41,7 @@ fun AnalyticsSectionCard(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
         border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.18f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = if (reportMode) 0.dp else 2.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
@@ -65,24 +51,30 @@ fun AnalyticsSectionCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SubtitleText(
+                Text(
                     text = title,
-                    color = TextPrimary
+                    style = MaterialTheme.typography.titleSmall,
+                    color = TextPrimary,
+                    fontWeight = FontWeight.SemiBold
                 )
 
-                if (onHide != null) {
-                    TextButton(onClick = onHide) {
-                        androidx.compose.material3.Text(
+                if (onHide != null && !reportMode) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(onClick = onHide)
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text(
                             text = "Hide",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = OakOrange,
-                            fontWeight = FontWeight.SemiBold
+                            style = MaterialTheme.typography.labelMedium,
+                            color = OakOrange.copy(alpha = 0.7f)
                         )
                     }
                 }
             }
 
-            androidx.compose.foundation.layout.Spacer(modifier = Modifier.size(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             content()
         }
     }
@@ -92,15 +84,17 @@ fun AnalyticsSectionCard(
 fun AnalyticsMetricCard(
     title: String,
     value: String,
-    onHide: (() -> Unit)? = null
+    onHide: (() -> Unit)? = null,
+    reportMode: Boolean = false
 ) {
     AnalyticsSectionCard(
         title = title,
-        onHide = onHide
+        onHide = onHide,
+        reportMode = reportMode
     ) {
-        androidx.compose.material3.Text(
+        Text(
             text = value,
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMedium,
             color = TextPrimary,
             fontWeight = FontWeight.Bold
         )
@@ -110,58 +104,134 @@ fun AnalyticsMetricCard(
 @Composable
 fun MostOrderedItemCard(
     itemName: String,
-    itemCategory: String?,
-    onHide: (() -> Unit)? = null
+    onHide: (() -> Unit)? = null,
+    reportMode: Boolean = false
 ) {
     AnalyticsSectionCard(
         title = "Most Ordered Item",
-        onHide = onHide
+        onHide = onHide,
+        reportMode = reportMode
     ) {
-        androidx.compose.material3.Text(
+        Text(
             text = itemName,
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMedium,
             color = TextPrimary,
             fontWeight = FontWeight.Bold
         )
-
-        if (!itemCategory.isNullOrBlank()) {
-            Spacer(modifier = Modifier.size(6.dp))
-            BodyText(text = itemCategory)
-        }
     }
 }
 
 @Composable
 fun MostCommonOrderCard(
     items: List<OrderedItemSanitizedDTO>,
-    onHide: (() -> Unit)? = null
+    onHide: (() -> Unit)? = null,
+    reportMode: Boolean = false
 ) {
     AnalyticsSectionCard(
         title = "Most Common Order",
-        onHide = onHide
+        onHide = onHide,
+        reportMode = reportMode
     ) {
         if (items.isEmpty()) {
-            BodyText(text = "No data available.")
+            Text(
+                text = "No data available.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextPrimary.copy(alpha = 0.5f)
+            )
             return@AnalyticsSectionCard
         }
 
-        Column(
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items.forEach { item ->
-                Column {
-                    SubtitleText(
-                        text = "${item.menuItem.name ?: "Item"} x${item.quantity}",
-                        color = TextPrimary
-                    )
-
-                    if (item.customizations.isNotEmpty()) {
-                        Spacer(modifier = Modifier.size(4.dp))
-                        BodyText(
-                            text = item.customizations.joinToString(", ") { it.name ?: "Customization" }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = "${item.menuItem.name ?: "Item"} ×${item.quantity}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextPrimary,
+                            fontWeight = FontWeight.SemiBold
                         )
+
+                        if (item.customizations.isNotEmpty()) {
+                            Text(
+                                text = item.customizations.joinToString(" · ") { it.name ?: "Customization" },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextPrimary.copy(alpha = 0.5f)
+                            )
+                        }
                     }
                 }
+
+                if (item != items.last()) {
+                    HorizontalDivider(color = OakOrange.copy(alpha = 0.08f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ReportActionCard(
+    isCreating: Boolean,
+    onCreateReport: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.18f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = "Analytics Report",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = TextPrimary,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = "Export visible widgets as PDF",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextPrimary.copy(alpha = 0.5f)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Button(
+                onClick = onCreateReport,
+                enabled = !isCreating,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = OakOrange,
+                    contentColor = Color.White,
+                    disabledContainerColor = OakOrange.copy(alpha = 0.4f),
+                    disabledContentColor = Color.White.copy(alpha = 0.7f)
+                ),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
+            ) {
+                Text(
+                    text = if (isCreating) "Creating..." else "Create PDF",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
         }
     }
@@ -172,41 +242,38 @@ fun HiddenAnalyticsSection(
     hiddenTitles: List<String>,
     onUnhide: (String) -> Unit
 ) {
-    AnalyticsSectionCard(
-        title = "Hidden Analytics"
-    ) {
-        if (hiddenTitles.isEmpty()) {
-            BodyText(text = "No hidden widgets.")
-            return@AnalyticsSectionCard
-        }
+    if (hiddenTitles.isEmpty()) return
 
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            items(hiddenTitles) { title ->
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = OakOrange.copy(alpha = 0.08f)),
-                    border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.2f))
+    AnalyticsSectionCard(title = "Hidden Widgets") {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            hiddenTitles.forEach { title ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(OakOrange.copy(alpha = 0.05f))
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        BodyText(text = title, color = TextPrimary)
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextPrimary
+                    )
 
-                        TextButton(
-                            onClick = { onUnhide(title) },
-                            contentPadding = PaddingValues(0.dp)
-                        ) {
-                            androidx.compose.material3.Text(
-                                text = "Unhide",
-                                color = OakOrange,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { onUnhide(title) }
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = "Unhide",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = OakOrange,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
                 }
             }
@@ -221,49 +288,322 @@ fun AnalyticsLegendItem(
     value: String
 ) {
     Row(
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(12.dp)
+                .size(10.dp)
                 .background(color, CircleShape)
         )
 
-        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = TextPrimary,
+            modifier = Modifier.weight(1f)
+        )
 
-        Column {
-            SubtitleText(text = label, color = TextPrimary)
-            BodyText(text = value)
-        }
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodySmall,
+            color = TextPrimary.copy(alpha = 0.55f),
+            fontWeight = FontWeight.Medium
+        )
     }
 }
 
 @Composable
 fun ItemPopularityPieChartCard(
     entries: List<OrderItemCountDTO>,
-    onHide: (() -> Unit)? = null
+    onHide: (() -> Unit)? = null,
+    reportMode: Boolean = false
 ) {
-    val chartData = entries.take(6).map {
+    var showExplorer by remember { mutableStateOf(false) }
+
+    val visibleEntries = if (reportMode) entries.take(10) else entries.take(5)
+
+    val chartData = visibleEntries.map {
         PieChartEntry(
             label = it.item.menuItem.name ?: "Item",
             value = it.count.toFloat()
         )
     }
 
-    PieChartAnalyticsCard(
+    AnalyticsSectionCard(
         title = "Item Popularity",
-        entries = chartData,
-        valueFormatter = { "${it.toInt()} orders" },
-        onHide = onHide
-    )
+        onHide = onHide,
+        reportMode = reportMode
+    ) {
+        if (entries.isEmpty()) {
+            Text(
+                text = "No data available.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextPrimary.copy(alpha = 0.5f)
+            )
+            return@AnalyticsSectionCard
+        }
+
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            SimplePieChart(entries = chartData)
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                chartData.forEachIndexed { index, entry ->
+                    AnalyticsLegendItem(
+                        color = pieChartColors[index % pieChartColors.size],
+                        label = entry.label,
+                        value = "${entry.value.toInt()} orders"
+                    )
+                }
+            }
+
+            if (!reportMode && entries.size > 5) {
+                OutlinedButton(
+                    onClick = { showExplorer = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.4f)),
+                    contentPadding = PaddingValues(vertical = 10.dp)
+                ) {
+                    Text(
+                        text = "View All ${entries.size} Items",
+                        color = OakOrange,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+    }
+
+    if (!reportMode && showExplorer) {
+        ItemPopularityExplorerSheet(
+            entries = entries,
+            onDismiss = { showExplorer = false }
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ItemPopularityExplorerSheet(
+    entries: List<OrderItemCountDTO>,
+    onDismiss: () -> Unit
+) {
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedCategory by remember { mutableStateOf("All") }
+
+    val categories = remember(entries) {
+        listOf("All") + entries
+            .mapNotNull { it.item.menuItem.category }
+            .distinct()
+            .sorted()
+    }
+
+    val filteredEntries = remember(entries, searchQuery, selectedCategory) {
+        entries.filter { entry ->
+            val matchesCategory = selectedCategory == "All" ||
+                    entry.item.menuItem.category == selectedCategory
+
+            val query = searchQuery.trim().lowercase()
+            val matchesSearch = query.isBlank() ||
+                    (entry.item.menuItem.name?.lowercase()?.contains(query) == true) ||
+                    (entry.item.menuItem.description?.lowercase()?.contains(query) == true)
+
+            matchesCategory && matchesSearch
+        }
+    }
+
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = SurfaceWhite,
+        contentColor = TextPrimary,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 24.dp)
+        ) {
+            Text(
+                text = "Item Popularity",
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimary,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            CategoryFilterBar(
+                categories = categories,
+                selectedCategory = selectedCategory,
+                onCategorySelected = { selectedCategory = it }
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            TextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                label = "Search",
+                placeholder = "Search menu items",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "${filteredEntries.size} items",
+                style = MaterialTheme.typography.labelMedium,
+                color = TextPrimary.copy(alpha = 0.4f),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+            )
+
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(1),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 520.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(filteredEntries) { entry ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .border(1.dp, OakOrange.copy(alpha = 0.14f), RoundedCornerShape(14.dp))
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = entry.item.menuItem.name ?: "Item",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextPrimary,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = "${entry.count} orders",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = OakOrange
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun CategoryBarChartCard(
+    entries: List<OrderItemCountDTO>,
+    onHide: (() -> Unit)? = null,
+    reportMode: Boolean = false
+) {
+    val grouped = remember(entries) {
+        entries
+            .groupBy { it.item.menuItem.category.prettyCategoryName() }
+            .mapValues { (_, values) -> values.sumOf { it.count } }
+            .toList()
+            .sortedByDescending { it.second }
+    }
+
+    AnalyticsSectionCard(
+        title = "Orders by Category",
+        onHide = onHide,
+        reportMode = reportMode
+    ) {
+        if (grouped.isEmpty()) {
+            Text(
+                text = "No data available.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextPrimary.copy(alpha = 0.5f)
+            )
+            return@AnalyticsSectionCard
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            grouped.forEachIndexed { index, (category, count) ->
+                CategoryBarRow(
+                    label = category,
+                    value = count.toFloat(),
+                    maxValue = grouped.maxOf { it.second }.toFloat().coerceAtLeast(1f),
+                    color = pieChartColors[index % pieChartColors.size]
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryBarRow(
+    label: String,
+    value: Float,
+    maxValue: Float,
+    color: Color
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodySmall,
+                color = TextPrimary,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = value.toInt().toString(),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextPrimary.copy(alpha = 0.55f),
+                fontWeight = FontWeight.Medium
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(OakOrange.copy(alpha = 0.08f))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(value / maxValue)
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(color)
+            )
+        }
+    }
 }
 
 @Composable
 fun CouponUsagePieChartCard(
     entries: List<CouponUsageDTO>,
-    onHide: (() -> Unit)? = null
+    onHide: (() -> Unit)? = null,
+    reportMode: Boolean = false
 ) {
-    val chartData = entries.take(6).map {
+    val visibleEntries = if (reportMode) entries.take(10) else entries.take(6)
+
+    val chartData = visibleEntries.map {
         PieChartEntry(
             label = it.coupon.name,
             value = it.usageCount.toFloat()
@@ -274,7 +614,8 @@ fun CouponUsagePieChartCard(
         title = "Coupon Usage",
         entries = chartData,
         valueFormatter = { "${it.toInt()} uses" },
-        onHide = onHide
+        onHide = onHide,
+        reportMode = reportMode
     )
 }
 
@@ -288,26 +629,32 @@ fun PieChartAnalyticsCard(
     title: String,
     entries: List<PieChartEntry>,
     valueFormatter: (Float) -> String,
-    onHide: (() -> Unit)? = null
+    onHide: (() -> Unit)? = null,
+    reportMode: Boolean = false
 ) {
     AnalyticsSectionCard(
         title = title,
-        onHide = onHide
+        onHide = onHide,
+        reportMode = reportMode
     ) {
         if (entries.isEmpty()) {
-            BodyText(text = "No data available.")
+            Text(
+                text = "No data available.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextPrimary.copy(alpha = 0.5f)
+            )
             return@AnalyticsSectionCard
         }
 
         Column(
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             SimplePieChart(entries = entries)
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 entries.forEachIndexed { index, entry ->
                     AnalyticsLegendItem(
@@ -322,12 +669,14 @@ fun PieChartAnalyticsCard(
 }
 
 private val pieChartColors = listOf(
-    OakOrange,
-    Color(0xFFD97706),
-    Color(0xFFB45309),
-    Color(0xFFFB923C),
-    Color(0xFFF59E0B),
-    Color(0xFFFFB86B)
+    Color(0xFFE76F51),
+    Color(0xFF2A9D8F),
+    Color(0xFFE9C46A),
+    Color(0xFF457B9D),
+    Color(0xFF8D99AE),
+    Color(0xFFF4A261),
+    Color(0xFF6D597A),
+    Color(0xFF6A994E)
 )
 
 @Composable
@@ -362,7 +711,7 @@ fun SimplePieChart(
         )
 
         drawArc(
-            color = OakOrange.copy(alpha = 0.15f),
+            color = OakOrange.copy(alpha = 0.12f),
             startAngle = 0f,
             sweepAngle = 360f,
             useCenter = false,
