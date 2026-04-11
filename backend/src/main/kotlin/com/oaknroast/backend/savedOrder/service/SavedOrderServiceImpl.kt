@@ -49,7 +49,6 @@ class SavedOrderServiceImpl(
             .orElseThrow { SavedOrderNotFoundException(savedOrderId) }
 
         val originalOrder = savedOrder.order
-
         val itemDTOs = originalOrder.items.map { orderItem ->
             val menuItem = orderItem.menuItem
 
@@ -59,6 +58,7 @@ class SavedOrderServiceImpl(
                 customizations = orderItem.customizations.mapNotNull { it.id },
                 note = orderItem.note
             )
+
         }
 
         val orderCreateDTO = OrderCreateDTO(
