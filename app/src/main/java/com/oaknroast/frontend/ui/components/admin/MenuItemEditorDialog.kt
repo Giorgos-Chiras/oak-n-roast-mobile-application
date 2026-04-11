@@ -229,8 +229,6 @@ fun MenuItemEditorDialog(
 
                 ModernSectionCard {
                     Column {
-                        SubtitleText(text = "Image")
-                        Spacer(modifier = Modifier.height(10.dp))
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -287,7 +285,8 @@ fun MenuItemEditorDialog(
                                         "Change Image"
                                     },
                                     onClick = { imagePickerLauncher.launch("image/*") },
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.fillMaxWidth(),
+
                                 )
 
                                 Spacer(modifier = Modifier.height(8.dp))
@@ -367,8 +366,6 @@ fun MenuItemEditorDialog(
 }
 
 
-
-
 internal fun formatEnumLabel(value: String): String {
     return value
         .lowercase()
@@ -377,6 +374,7 @@ internal fun formatEnumLabel(value: String): String {
             part.replaceFirstChar { first -> first.uppercase() }
         }
 }
+
 private fun inferMenuItemTypeFromCustomizations(
     selectedCustomizations: List<String>,
     availableTypes: List<String>

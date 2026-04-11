@@ -17,9 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.model.UserDTOs.UserResponse
 import com.oaknroast.frontend.ui.components.text.BodyText
-import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.TextPrimary
 import com.oaknroast.frontend.ui.theme.TextSecondary
+
 @Composable
 fun AccountInfoCard(
     user: UserResponse,
@@ -68,9 +69,12 @@ fun AccountInfoCard(
             Column(
                 modifier = Modifier.weight(1f)
             ) {
-                SubtitleText(
+                TitleText(
                     text = user.fullName,
                     color = TextPrimary,
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontSize = MaterialTheme.typography.headlineLarge.fontSize * 0.7
+                    )
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
