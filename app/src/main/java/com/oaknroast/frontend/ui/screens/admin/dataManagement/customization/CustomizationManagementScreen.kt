@@ -6,10 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.oaknroast.frontend.BackHandler.HandleBackPress
 import com.oaknroast.frontend.model.CustomizationDTOs.CustomizationDTO
 import com.oaknroast.frontend.model.CustomizationType
 import com.oaknroast.frontend.repository.CustomizationRepository
@@ -25,12 +23,14 @@ import com.oaknroast.frontend.ui.components.admin.dataManagement.customization.C
 import com.oaknroast.frontend.ui.components.admin.dataManagement.customization.CustomizationManagementCard
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
+import com.oaknroast.frontend.ui.components.menu.CategoryFilterBar
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.viewmodel.customization.CustomizationsManagementViewModel
 import com.oaknroast.frontend.viewmodel.customization.CustomizationsManagementViewModelFactory
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CustomizationsManagementScreen(
     repository: CustomizationRepository,
@@ -38,6 +38,10 @@ fun CustomizationsManagementScreen(
 ) {
     val viewModel: CustomizationsManagementViewModel = viewModel(
         factory = CustomizationsManagementViewModelFactory(repository)
+    )
+
+    HandleBackPress(
+        onBack = onBackClick
     )
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -50,45 +54,60 @@ fun CustomizationsManagementScreen(
     var successDialogTitle by remember { mutableStateOf("") }
     var successDialogMessage by remember { mutableStateOf("") }
 
+    var selectedType by remember { mutableStateOf("ALL") }
+
+    val types = remember {
+        buildList {
+            add("ALL")
+            addAll(CustomizationType.entries.map { it.name })
+        }
+    }
+
     val filteredItems = uiState.items.filter { item ->
         val query = uiState.searchQuery.trim().lowercase()
-        if (query.isBlank()) {
+
+        val matchesSearch = if (query.isBlank()) {
             true
         } else {
             item.name.lowercase().contains(query) ||
                     item.type.lowercase().contains(query)
         }
-    }
 
-    OakHeader(onBackClick = onBackClick)
+        val matchesType = selectedType == "ALL" ||
+                item.type.equals(selectedType, ignoreCase = true)
+
+        matchesSearch && matchesType
+    }
 
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
+        OakHeader(onBackClick = onBackClick)
+
+        Spacer(modifier = Modifier.height(4.dp))
+        TitleText(
+            text = "Customization Management",
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
+        )
+
+
+        CategoryFilterBar(
+            categories = types,
+            selectedCategory = selectedType,
+            onCategorySelected = { selectedType = it }
+        )
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .padding(horizontal = 24.dp, vertical = 12.dp)
         ) {
-            TitleText(text = "Customization Management")
             Spacer(modifier = Modifier.height(8.dp))
-            SubtitleText(text = "Create, edit, and manage customizations")
 
-            Spacer(modifier = Modifier.height(20.dp))
-
-            TextField(
-                value = uiState.searchQuery,
-                onValueChange = viewModel::updateSearchQuery,
-                label = "Search customizations",
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 PrimaryButton(
                     text = "Add Customization",
@@ -105,6 +124,15 @@ fun CustomizationsManagementScreen(
                     modifier = Modifier.weight(1f)
                 )
             }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            TextField(
+                value = uiState.searchQuery,
+                onValueChange = viewModel::updateSearchQuery,
+                label = "Search customizations",
+                modifier = Modifier.fillMaxWidth()
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -144,7 +172,8 @@ fun CustomizationsManagementScreen(
 
                 else -> {
                     LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(bottom = 24.dp)
                     ) {
                         items(
                             items = filteredItems,

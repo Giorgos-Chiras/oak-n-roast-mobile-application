@@ -4,19 +4,27 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
+import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.images.AppLogo
 import com.oaknroast.frontend.ui.components.text.BodyText
+import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
-import kotlinx.coroutines.delay
+import com.oaknroast.frontend.ui.theme.OakOrange
+import com.oaknroast.frontend.ui.theme.SurfaceWhite
+import com.oaknroast.frontend.ui.theme.TextSecondary
+import com.oaknroast.frontend.viewmodel.splash.SplashUiState
 
 @Composable
 fun SplashScreen(
-    onSplashFinished: () -> Unit
+    uiState: SplashUiState,
+    onRetry: () -> Unit
 ) {
     var animationTarget by remember { mutableFloatStateOf(0.8f) }
 
@@ -37,18 +45,16 @@ fun SplashScreen(
 
     LaunchedEffect(Unit) {
         animationTarget = 1f
-        delay(1800)
-        onSplashFinished()
     }
 
     Box(
-        modifier = Modifier
-            .fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.padding(horizontal = 24.dp)
         ) {
             AppLogo(
                 modifier = Modifier.size(170.dp),
@@ -66,5 +72,31 @@ fun SplashScreen(
                 modifier = Modifier.alpha(alpha)
             )
         }
+    }
+
+    if (uiState is SplashUiState.Error) {
+        AlertDialog(
+            onDismissRequest = { },
+            title = {
+                TitleText(
+                    text = "Connection Error",
+                    color = OakOrange
+                )
+            },
+            text = {
+                SubtitleText(
+                    text = uiState.message,
+                    color = TextSecondary
+                )
+            },
+            confirmButton = {
+                PrimaryButton(
+                    text = "Retry",
+                    onClick = onRetry
+                )
+            },
+            containerColor = SurfaceWhite,
+            shape = RoundedCornerShape(20.dp)
+        )
     }
 }

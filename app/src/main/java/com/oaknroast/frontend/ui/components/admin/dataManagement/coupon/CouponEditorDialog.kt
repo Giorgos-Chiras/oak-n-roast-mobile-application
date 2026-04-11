@@ -21,37 +21,11 @@ import androidx.compose.ui.window.Dialog
 import com.oaknroast.frontend.ui.components.EnumSelectionField
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
+import com.oaknroast.frontend.ui.components.cashier.DatePickerField
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.OakOrange
-
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import java.time.Instant
-import java.time.ZoneId
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -85,7 +59,6 @@ fun CouponEditorDialog(
     var valid by remember { mutableStateOf(initialValid) }
     var expiryDate by remember { mutableStateOf(initialExpiryDate) }
     var localValidationMessage by remember { mutableStateOf<String?>(null) }
-    var showDatePicker by remember { mutableStateOf(false) }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -171,16 +144,16 @@ fun CouponEditorDialog(
                             modifier = Modifier.fillMaxWidth()
                         )
 
-                        Column {
-                            SubtitleText(text = "Expiry Date")
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            SecondaryButton(
-                                text = if (expiryDate.isBlank()) "Select Expiry Date" else expiryDate,
-                                onClick = { showDatePicker = true },
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
+                        DatePickerField(
+                            label = "Expiry Date",
+                            selectedDate = expiryDate,
+                            placeholder = "Select Expiry Date",
+                            modifier = Modifier.fillMaxWidth(),
+                            onDateSelected = {
+                                expiryDate = it
+                                localValidationMessage = null
+                            }
+                        )
                     }
                 }
 
@@ -269,37 +242,6 @@ fun CouponEditorDialog(
                     )
                 }
             }
-        }
-    }
-
-    if (showDatePicker) {
-        val datePickerState = rememberDatePickerState()
-
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                PrimaryButton(
-                    text = "Select",
-                    onClick = {
-                        val millis = datePickerState.selectedDateMillis
-                        if (millis != null) {
-                            val localDate = Instant.ofEpochMilli(millis)
-                                .atZone(ZoneId.systemDefault())
-                                .toLocalDate()
-                            expiryDate = localDate.toString()
-                        }
-                        showDatePicker = false
-                    }
-                )
-            },
-            dismissButton = {
-                SecondaryButton(
-                    text = "Cancel",
-                    onClick = { showDatePicker = false }
-                )
-            }
-        ) {
-            DatePicker(state = datePickerState)
         }
     }
 }

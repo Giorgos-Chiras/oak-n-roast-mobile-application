@@ -17,16 +17,20 @@ fun TextField(
     modifier: Modifier = Modifier,
     label: String? = null,
     placeholder: String? = null,
-    singleLine: Boolean = true
+    singleLine: Boolean = true,
+    readOnly: Boolean = false
 ) {
+
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier,
         singleLine = singleLine,
+        readOnly = readOnly,
+        enabled = !readOnly,
         shape = RoundedCornerShape(16.dp),
         textStyle = MaterialTheme.typography.bodyLarge.copy(
-            color = TextPrimary
+            color = if (readOnly) TextMuted else TextPrimary
         ),
         label = label?.let {
             {
@@ -58,7 +62,11 @@ fun TextField(
             unfocusedBorderColor = OakOrange.copy(alpha = 0.6f),
 
             focusedLabelColor = OakOrange,
-            unfocusedLabelColor = TextSecondary
+            unfocusedLabelColor = TextSecondary,
+
+            disabledTextColor = TextSecondary,
+            disabledBorderColor = OakOrange.copy(alpha = 0.4f),
+            disabledLabelColor = TextSecondary
         )
     )
 }

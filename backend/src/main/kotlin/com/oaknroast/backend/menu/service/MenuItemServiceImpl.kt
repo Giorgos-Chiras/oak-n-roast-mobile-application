@@ -28,10 +28,14 @@ class MenuItemServiceImpl(
 ) : MenuItemService {
 
     override fun getEntityById(id: Long?): MenuItem {
-        if(id==null)
-            throw MenuItemNotFoundException(null)
-        return menuItemRepository.findMenuItemById(id)
+        if (id == null) throw MenuItemNotFoundException(null)
+
+        val item = menuItemRepository.findMenuItemById(id)
             .orElseThrow { MenuItemNotFoundException(id) }
+
+        println("Fetched item id=${item.id}, runtimeType=${org.hibernate.Hibernate.getClass(item).simpleName}")
+
+        return item
     }
 
     override fun getMenuItemById(id: Long?): MenuItemDTO {

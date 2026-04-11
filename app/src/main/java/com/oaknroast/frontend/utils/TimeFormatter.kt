@@ -43,7 +43,7 @@ fun formatDateTime(dateTimeString: String): String {
 
         parsed.format(formatter)
     } catch (e: Exception) {
-        dateTimeString // fallback if parsing fails
+        dateTimeString
     }
 }
 

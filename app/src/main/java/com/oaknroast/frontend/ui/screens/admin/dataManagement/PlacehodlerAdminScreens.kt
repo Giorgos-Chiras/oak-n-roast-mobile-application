@@ -15,16 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-@Composable
-fun UsersManagementScreen(
-    onBackClick: () -> Unit
-) {
-    ManagementScreenTemplate(
-        title = "Users Management",
-        description = "Manage users here.",
-        onBackClick = onBackClick
-    )
-}
+
 
 
 

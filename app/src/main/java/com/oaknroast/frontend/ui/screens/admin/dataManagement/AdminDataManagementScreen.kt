@@ -1,6 +1,8 @@
 package com.oaknroast.frontend.ui.screens.admin.dataManagement
 
 import OakHeader
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
@@ -10,6 +12,9 @@ import com.oaknroast.frontend.repository.CustomizationRepository
 import com.oaknroast.frontend.repository.MenuItemRepository
 import com.oaknroast.frontend.repository.UserRepository
 import com.oaknroast.frontend.ui.screens.admin.dataManagement.customization.CustomizationsManagementScreen
+import com.oaknroast.frontend.ui.screens.admin.dataManagement.user.UsersDataManagementScreen
+
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun DataManagementScreen(
     menuItemRepository: MenuItemRepository,
@@ -37,7 +42,8 @@ fun DataManagementScreen(
             }
 
             AdminDataManagementSection.USERS -> {
-                UsersManagementScreen(
+                UsersDataManagementScreen(
+                    repository = userRepository,
                     onBackClick = { currentSection = AdminDataManagementSection.HOME }
                 )
             }

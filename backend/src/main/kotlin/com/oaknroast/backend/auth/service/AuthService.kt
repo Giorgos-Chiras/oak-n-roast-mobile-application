@@ -89,8 +89,12 @@ class AuthService(
                 ResponseStatusException(HttpStatus.NOT_FOUND, "No account found for this phone number")
             }
 
-        if (user.status == AccountStatus.DISABLED) {
+        if (user.status == AccountStatus.DISABLED ) {
             throw ResponseStatusException(HttpStatus.FORBIDDEN, "This account is disabled")
+        }
+
+        if (user.status == AccountStatus.DELETED ) {
+            throw ResponseStatusException(HttpStatus.FORBIDDEN, "This account is deleted")
         }
 
         return AuthResponse(
@@ -116,9 +120,13 @@ class AuthService(
                 UserNotFoundException("User with this phone number does not exist")
             }
 
-        if (user.status == AccountStatus.DISABLED) {
-            throw IllegalStateException("This account is disabled")
-        }
+         if (user.status == AccountStatus.DISABLED) {
+             throw UserNotFoundException("User account is disabled")
+         }
+
+         if (user.status == AccountStatus.DELETED) {
+             throw UserNotFoundException("User account is deleted")
+         }
     }
 
      fun checkRegister(request: CheckRegisterRequest) {

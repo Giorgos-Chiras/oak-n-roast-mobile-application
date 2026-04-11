@@ -67,7 +67,6 @@ class CustomizationController(
         return ResponseEntity.ok(service.getCustomizationById(id))
     }
 
-    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/customizations")
     fun getActiveCustomizations(
         @RequestParam(required = false) type: String?

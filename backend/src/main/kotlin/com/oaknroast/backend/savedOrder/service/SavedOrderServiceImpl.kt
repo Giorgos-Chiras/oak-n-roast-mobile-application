@@ -14,6 +14,7 @@ import com.oaknroast.backend.savedOrder.mapper.SavedOrderMapper
 import com.oaknroast.backend.savedOrder.model.SavedOrder
 import com.oaknroast.backend.savedOrder.repository.SavedOrderRepository
 import com.oaknroast.backend.savedOrder.validator.SavedOrderValidator
+import com.oaknroast.backend.services.CurrentUserService
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 
@@ -23,7 +24,8 @@ class SavedOrderServiceImpl(
     private val orderRepository: OrderRepository,
     private val mapper: SavedOrderMapper,
     private val orderService: OrderService,
-    private val validator: SavedOrderValidator
+    private val validator: SavedOrderValidator,
+    private val currentUserService: CurrentUserService
 ) : SavedOrderService {
 
     override fun getSavedOrderById(id: Long): SavedOrderDto {
@@ -47,14 +49,16 @@ class SavedOrderServiceImpl(
             .orElseThrow { SavedOrderNotFoundException(savedOrderId) }
 
         val originalOrder = savedOrder.order
-
         val itemDTOs = originalOrder.items.map { orderItem ->
+            val menuItem = orderItem.menuItem
+
             OrderItemCreateDTO(
-                menuItemId = orderItem.menuItem.id,
+                menuItemId = menuItem.id,
                 quantity = orderItem.quantity,
-                customizations = orderItem.customizations.map { it.id!! },
+                customizations = orderItem.customizations.mapNotNull { it.id },
                 note = orderItem.note
             )
+
         }
 
         val orderCreateDTO = OrderCreateDTO(
@@ -71,7 +75,7 @@ class SavedOrderServiceImpl(
             .orElseThrow { OrderNotFoundException(request.orderId) }
 
         //TODO Add user validation
-        validator.validateSavedOrder(request.orderId,request.name)
+        validator.validateSavedOrder(request.orderId, request.name)
         val savedOrder = SavedOrder(
             order = order,
             name = request.name,
@@ -87,5 +91,14 @@ class SavedOrderServiceImpl(
             throw SavedOrderNotFoundException(id)
         }
         savedOrderRepository.deleteById(id)
+    }
+
+    override fun isOrderSaved(orderId: Long): Boolean {
+        val userId = currentUserService.getCurrentUserId()
+
+        return savedOrderRepository.existsByUserIdAndOrderId(
+            userId,
+            orderId
+        )
     }
 }

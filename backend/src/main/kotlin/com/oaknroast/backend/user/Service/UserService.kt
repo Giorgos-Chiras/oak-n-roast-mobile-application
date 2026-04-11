@@ -1,10 +1,6 @@
 package com.oaknroast.backend.user.Service
 
-import com.oaknroast.backend.user.DTO.CreateUserRequest
-import com.oaknroast.backend.user.DTO.UpdateCurrentUserRequest
-import com.oaknroast.backend.user.DTO.UpdateUserRequest
-import com.oaknroast.backend.user.DTO.UserExistsResponse
-import com.oaknroast.backend.user.DTO.UserResponse
+import com.oaknroast.backend.user.DTO.*
 
 interface UserService {
     fun createUser(request: CreateUserRequest): UserResponse

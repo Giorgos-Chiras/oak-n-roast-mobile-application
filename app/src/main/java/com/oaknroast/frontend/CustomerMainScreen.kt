@@ -11,7 +11,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.DynamicFeed
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Store
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,11 +26,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.oaknroast.frontend.BackHandler.HandleBackPress
+import com.oaknroast.frontend.repository.AuthRepository
+import com.oaknroast.frontend.repository.OrderRepository
+import com.oaknroast.frontend.repository.SavedOrderRepository
+import com.oaknroast.frontend.repository.UserRepository
 import com.oaknroast.frontend.ui.OrdersFlowScreen
 import com.oaknroast.frontend.ui.components.AppBackground
-import com.oaknroast.frontend.ui.components.text.BodyText
-import com.oaknroast.frontend.ui.components.text.SubtitleText
-import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.components.orders.CancelOrderDialog
 import com.oaknroast.frontend.ui.navigation.MainTab
 import com.oaknroast.frontend.ui.screens.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.HomeScreen
@@ -39,6 +46,10 @@ import com.oaknroast.frontend.ui.screens.checkout.CheckoutScreen
 import com.oaknroast.frontend.ui.screens.checkout.CheckoutViewModel
 import com.oaknroast.frontend.ui.screens.menu.MenuScreen
 import com.oaknroast.frontend.ui.screens.menu.MenuViewModel
+import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModel
+import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModelFactory
+import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
+import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
@@ -48,16 +59,17 @@ fun CustomerMainScreen(
     menuViewModel: MenuViewModel,
     checkoutViewModel: CheckoutViewModel,
     cashbackViewModel: CashbackViewModel,
+    userRepository: UserRepository,
+    orderRepository: OrderRepository,
+    authRepository: AuthRepository,
+    savedOrderRepository: SavedOrderRepository,
     userId: Long,
     onViewOrderDetails: (OrderDTO) -> Unit,
     onCashbackClick: () -> Unit,
     onCouponsClick: () -> Unit,
     onLogout: () -> Unit
-){
-    AppBackground(
-        bottomInsetColor = MaterialTheme.colorScheme.primary
-    ) {
-
+) {
+    AppBackground {
         var selectedTab by remember { mutableStateOf(MainTab.HOME) }
         var ordersFlowScreen by remember { mutableStateOf(OrdersFlowScreen.Menu) }
 
@@ -66,6 +78,44 @@ fun CustomerMainScreen(
         val isCancelling by activeOrderViewModel.isCancelling.collectAsState()
         val cashbackUiState by cashbackViewModel.uiState.collectAsState()
         var showCancelDialog by remember { mutableStateOf(false) }
+
+        val accountSettingsViewModel: AccountSettingsViewModel = viewModel(
+            key = "account_settings_$userId",
+            factory = AccountSettingsViewModelFactory(
+                userRepository = userRepository,
+                authRepository = authRepository
+            )
+        )
+
+        val savedOrdersViewModel: SavedOrdersViewModel = viewModel(
+            factory = SavedOrdersViewModelFactory(
+                repository = savedOrderRepository
+            )
+        )
+
+        val handleBack = {
+            when {
+                showCancelDialog -> {
+                    if (!isCancelling) {
+                        showCancelDialog = false
+                    }
+                }
+
+                selectedTab == MainTab.ORDERS &&
+                        ordersFlowScreen == OrdersFlowScreen.Checkout -> {
+                    ordersFlowScreen = OrdersFlowScreen.Menu
+                }
+
+                selectedTab != MainTab.HOME -> {
+                    ordersFlowScreen = OrdersFlowScreen.Menu
+                    selectedTab = MainTab.HOME
+                }
+            }
+        }
+
+        HandleBackPress(
+            onBack = handleBack
+        )
 
         LaunchedEffect(userId) {
             cashbackViewModel.loadCashback(userId)
@@ -112,8 +162,8 @@ fun CustomerMainScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         ModernNavIcon(
-                            icon = Icons.Default.RssFeed,
-                            contentDescription = "News Feed",
+                            icon = Icons.Default.DynamicFeed,
+                            contentDescription = "News",
                             selected = selectedTab == MainTab.NEWS_FEED,
                             onClick = {
                                 ordersFlowScreen = OrdersFlowScreen.Menu
@@ -124,7 +174,7 @@ fun CustomerMainScreen(
 
                         ModernNavIcon(
                             icon = Icons.Default.Store,
-                            contentDescription = "Store Info",
+                            contentDescription = "About",
                             selected = selectedTab == MainTab.STORE_INFO,
                             onClick = {
                                 ordersFlowScreen = OrdersFlowScreen.Menu
@@ -136,8 +186,8 @@ fun CustomerMainScreen(
                         Spacer(modifier = Modifier.width(72.dp))
 
                         ModernNavIcon(
-                            icon = Icons.Default.LocalCafe,
-                            contentDescription = "Orders",
+                            icon = Icons.AutoMirrored.Filled.MenuBook,
+                            contentDescription = "Order",
                             selected = selectedTab == MainTab.ORDERS,
                             onClick = {
                                 selectedTab = MainTab.ORDERS
@@ -196,9 +246,12 @@ fun CustomerMainScreen(
                         MainTab.STORE_INFO -> StoreInfoScreen()
 
                         MainTab.HOME -> {
+                            val savedOrdersUiState by savedOrdersViewModel.uiState.collectAsState()
+
                             HomeScreen(
                                 activeOrder = activeOrder,
                                 cashbackUiState = cashbackUiState,
+                                savedOrdersUiState = savedOrdersUiState,
                                 onCashbackClick = onCashbackClick,
                                 onCouponsClick = onCouponsClick,
                                 onRetryCashback = {
@@ -211,6 +264,18 @@ fun CustomerMainScreen(
                                 },
                                 onCancelOrderClick = {
                                     showCancelDialog = true
+                                },
+                                onSaveOrderConfirm = { name ->
+                                    activeOrder?.let { order ->
+                                        savedOrdersViewModel.saveOrder(
+                                            orderId = order.id!!,
+                                            name = name,
+                                            userId = userId
+                                        )
+                                    }
+                                },
+                                onDismissSaveMessages = {
+                                    savedOrdersViewModel.clearMessages()
                                 },
                                 isCancelling = isCancelling
                             )
@@ -248,78 +313,41 @@ fun CustomerMainScreen(
                             }
                         }
 
-                        MainTab.ACCOUNT -> AccountSettingsScreen(onLogout = onLogout)
+                        MainTab.ACCOUNT -> {
+                            AccountSettingsScreen(
+                                viewModel = accountSettingsViewModel,
+                                onLogout = onLogout,
+                                onAccountDeleted = onLogout,
+                                orderRepository = orderRepository,
+                                authRepository = authRepository,
+                                savedOrderRepository = savedOrderRepository,
+                                activeOrderViewModel = activeOrderViewModel,
+                            )
+                        }
                     }
                 }
             }
         }
 
         if (showCancelDialog) {
-            AlertDialog(
-                onDismissRequest = {
-                    if (!isCancelling) showCancelDialog = false
-                },
-                title = {
-                    TitleText(text = "Cancel Order?")
-                },
-                text = {
-                    Column {
-                        SubtitleText(
-                            text = "Are you sure you want to cancel your current order?",
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        BodyText(
-                            text = "This action cannot be undone.",
-                            color = Color(0xFF880808)
-                        )
+            CancelOrderDialog(
+                onDismiss = {
+                    if (!isCancelling) {
+                        showCancelDialog = false
                     }
                 },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            activeOrderViewModel.cancelActiveOrder()
-                            showCancelDialog = false
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF880808),
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        ),
-                        enabled = !isCancelling
-                    ) {
-                        if (isCancelling) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.onPrimary
-                            )
-                        } else {
-                            SubtitleText(
-                                text = "Yes, Cancel",
-                                color = MaterialTheme.colorScheme.onPrimary
-                            )
-                        }
-                    }
+                onConfirm = {
+                    activeOrderViewModel.cancelActiveOrder()
+                    showCancelDialog = false
                 },
-                dismissButton = {
-                    TextButton(
-                        onClick = {
-                            showCancelDialog = false
-                        },
-                        enabled = !isCancelling
-                    ) {
-                        SubtitleText(
-                            text = "Keep Order",
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                    }
-                }
+                title = "Cancel order",
+                message = "Are you sure you want to cancel this order?",
+                isSubmitting = isCancelling
             )
         }
     }
 }
+
 @Composable
 fun ModernNavIcon(
     icon: ImageVector,

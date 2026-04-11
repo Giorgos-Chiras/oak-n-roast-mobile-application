@@ -15,6 +15,8 @@ class AuthRepository(
 ) {
 
     private fun mapAuthError(raw: String?): String {
+        Log.d("mapAuthError", raw.toString())
+
         if (raw.isNullOrBlank()) {
             return "Something went wrong. Please try again."
         }
@@ -43,8 +45,23 @@ class AuthRepository(
             message.contains("disabled", ignoreCase = true) ->
                 "This account is disabled."
 
+            message.contains("deleted", ignoreCase = true) ->
+                "This account is deleted."
+
             else ->
                 if (message.isNotBlank()) message else "Something went wrong. Please try again."
+        }
+    }
+
+    private fun mapConnectionException(e: Exception): Exception {
+        return when (e) {
+            is java.net.UnknownHostException,
+            is java.net.SocketTimeoutException,
+            is java.net.ConnectException,
+            is javax.net.ssl.SSLException,
+            is java.io.IOException -> StartupAuthException.Connection()
+
+            else -> StartupAuthException.Connection()
         }
     }
 
@@ -62,10 +79,9 @@ class AuthRepository(
             }
         } catch (e: Exception) {
             Log.e("AUTH_CHECK_LOGIN", "exception=${e.message}", e)
-            Result.failure(Exception("Could not connect. Please try again."))
+            Result.failure(mapConnectionException(e))
         }
     }
-
 
     suspend fun checkRegister(
         email: String,
@@ -86,7 +102,7 @@ class AuthRepository(
                 Result.failure(Exception(mapAuthError(errorText)))
             }
         } catch (e: Exception) {
-            Result.failure(Exception("Could not connect. Please try again."))
+            Result.failure(mapConnectionException(e))
         }
     }
 
@@ -101,7 +117,7 @@ class AuthRepository(
                 Result.failure(Exception(mapAuthError(errorText)))
             }
         } catch (e: Exception) {
-            Result.failure(Exception("Could not connect. Please try again."))
+            Result.failure(mapConnectionException(e))
         }
     }
 
@@ -126,7 +142,7 @@ class AuthRepository(
                 Result.failure(Exception(mapAuthError(errorText)))
             }
         } catch (e: Exception) {
-            Result.failure(Exception("Could not connect. Please try again."))
+            Result.failure(mapConnectionException(e))
         }
     }
 
@@ -135,13 +151,26 @@ class AuthRepository(
             val response = api.getMe()
             val errorText = response.errorBody()?.string()
 
-            if (response.isSuccessful && response.body() != null) {
-                Result.success(response.body()!!)
-            } else {
-                Result.failure(Exception(mapAuthError(errorText)))
+            when {
+                response.isSuccessful && response.body() != null -> {
+                    Result.success(response.body()!!)
+                }
+
+                response.code() == 401 -> {
+                    Result.failure(StartupAuthException.Unauthorized())
+                }
+
+                else -> {
+                    Result.failure(Exception(mapAuthError(errorText)))
+                }
             }
         } catch (e: Exception) {
-            Result.failure(Exception("Could not connect. Please try again."))
+            Result.failure(mapConnectionException(e))
         }
     }
+}
+
+sealed class StartupAuthException(message: String) : Exception(message) {
+    class Unauthorized : StartupAuthException("Session expired.")
+    class Connection : StartupAuthException("Can't connect. Please check your internet and try again.")
 }

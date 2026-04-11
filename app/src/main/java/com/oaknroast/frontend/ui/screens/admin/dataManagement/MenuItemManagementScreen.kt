@@ -6,10 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.oaknroast.frontend.BackHandler.HandleBackPress
 import com.oaknroast.frontend.model.CustomizationType
 import com.oaknroast.frontend.model.MenuItemCategory
 import com.oaknroast.frontend.model.MenuItemDTOs.MenuItemDTO
@@ -28,6 +26,7 @@ import com.oaknroast.frontend.ui.components.admin.MenuItemManagementCard
 import com.oaknroast.frontend.ui.components.admin.SuccessDialog
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
+import com.oaknroast.frontend.ui.components.menu.CategoryFilterBar
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
@@ -35,7 +34,7 @@ import com.oaknroast.frontend.utils.uriToFile
 import com.oaknroast.frontend.viewmodel.menuItems.MenuItemsManagementViewModel
 import com.oaknroast.frontend.viewmodel.menuItems.MenuItemsManagementViewModelFactory
 
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MenuItemsManagementScreen(
     repository: MenuItemRepository,
@@ -56,44 +55,71 @@ fun MenuItemsManagementScreen(
     var successDialogTitle by remember { mutableStateOf("") }
     var successDialogMessage by remember { mutableStateOf("") }
 
+    var selectedCategory by remember { mutableStateOf("ALL") }
+
+    val categories = remember(uiState.items) {
+        buildList {
+            add("ALL")
+            addAll(
+                uiState.items
+                    .map { it.category }
+                    .filter { it.isNotBlank() }
+                    .distinct()
+                    .sorted()
+            )
+        }
+    }
+
     val filteredItems = uiState.items.filter { item ->
         val query = uiState.searchQuery.trim().lowercase()
-        if (query.isBlank()) {
+
+        val matchesSearch = if (query.isBlank()) {
             true
         } else {
             item.name?.lowercase()?.contains(query) == true ||
                     item.category.lowercase().contains(query) ||
                     (item.description?.lowercase()?.contains(query) == true)
         }
+
+        val matchesCategory = selectedCategory == "ALL" ||
+                item.category.equals(selectedCategory, ignoreCase = true)
+
+        matchesSearch && matchesCategory
     }
-    OakHeader(onBackClick = onBackClick)
+
+    HandleBackPress(
+        onBack = onBackClick
+    )
+
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
+        OakHeader(onBackClick = onBackClick)
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        TitleText(
+            text = "Menu Management",
+            modifier = Modifier
+                .padding(horizontal = 24.dp, vertical = 12.dp)
+        )
+
+
+        CategoryFilterBar(
+            categories = categories,
+            selectedCategory = selectedCategory,
+            onCategorySelected = { selectedCategory = it }
+        )
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .padding(horizontal = 24.dp, vertical = 12.dp)
         ) {
-            TitleText(text = "Menu Management")
-            Spacer(modifier = Modifier.height(8.dp))
-            SubtitleText(text = "Create, edit, and remove menu items")
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            TextField(
-                value = uiState.searchQuery,
-                onValueChange = viewModel::updateSearchQuery,
-                label = "Search menu items",
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 PrimaryButton(
                     text = "Add Item",
@@ -111,6 +137,15 @@ fun MenuItemsManagementScreen(
                 )
             }
 
+            Spacer(modifier = Modifier.height(14.dp))
+
+            TextField(
+                value = uiState.searchQuery,
+                onValueChange = viewModel::updateSearchQuery,
+                label = "Search menu items",
+                modifier = Modifier.fillMaxWidth()
+            )
+
             Spacer(modifier = Modifier.height(16.dp))
 
             uiState.errorMessage?.let {
@@ -125,7 +160,6 @@ fun MenuItemsManagementScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
             }
-
 
             when {
                 uiState.isLoading -> {
@@ -150,7 +184,8 @@ fun MenuItemsManagementScreen(
 
                 else -> {
                     LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        contentPadding = PaddingValues(bottom = 24.dp)
                     ) {
                         items(
                             items = filteredItems,
@@ -294,4 +329,3 @@ fun MenuItemsManagementScreen(
         )
     }
 }
-

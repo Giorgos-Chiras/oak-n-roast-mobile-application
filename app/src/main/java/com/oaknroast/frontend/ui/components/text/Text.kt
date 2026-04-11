@@ -5,20 +5,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import com.oaknroast.frontend.ui.theme.TextMuted
 import com.oaknroast.frontend.ui.theme.TextPrimary
 import com.oaknroast.frontend.ui.theme.TextSecondary
-
 @Composable
 fun TitleText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = TextPrimary
+    color: Color = TextPrimary,
+    style: TextStyle = MaterialTheme.typography.headlineLarge
 ) {
     Text(
         text = text,
         modifier = modifier,
-        style = MaterialTheme.typography.headlineLarge,
+        style = style,
         color = color
     )
 }

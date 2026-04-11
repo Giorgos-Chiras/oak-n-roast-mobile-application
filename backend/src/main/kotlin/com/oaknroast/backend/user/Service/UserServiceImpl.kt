@@ -1,10 +1,7 @@
 package com.oaknroast.backend.user.Service
 
-import com.oaknroast.backend.user.DTO.CreateUserRequest
-import com.oaknroast.backend.user.DTO.UpdateCurrentUserRequest
-import com.oaknroast.backend.user.DTO.UpdateUserRequest
-import com.oaknroast.backend.user.DTO.UserExistsResponse
-import com.oaknroast.backend.user.DTO.UserResponse
+import com.oaknroast.backend.services.CurrentUserService
+import com.oaknroast.backend.user.DTO.*
 import com.oaknroast.backend.user.enums.AccountStatus
 import com.oaknroast.backend.user.enums.Role
 import com.oaknroast.backend.user.exception.DuplicateEmailException
@@ -18,7 +15,8 @@ import java.time.LocalDateTime
 
 @Service
 class UserServiceImpl(
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val currentUserService: CurrentUserService
 ) : UserService {
 
     @Transactional
@@ -109,6 +107,8 @@ class UserServiceImpl(
 
     @Transactional
     override fun disableUser(userId: Long): UserResponse {
+        currentUserService.verifyCustomerOwnershipOrThrow(userId)
+
         val user = userRepository.findById(userId)
             .orElseThrow { UserNotFoundException(userId) }
 
@@ -181,6 +181,8 @@ class UserServiceImpl(
         val user = userRepository.findById(userId)
             .orElseThrow { UserNotFoundException(userId) }
 
+        currentUserService.verifyCustomerOwnershipOrThrow(userId)
+
         request.fullName?.trim()?.let {
             if (it.isBlank()) throw IllegalArgumentException("Full name cannot be blank")
             user.fullName = it
@@ -196,4 +198,5 @@ class UserServiceImpl(
 
         return user.toResponse()
     }
+
 }
