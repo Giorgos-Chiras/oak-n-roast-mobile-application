@@ -25,6 +25,7 @@ import com.oaknroast.frontend.ui.components.AccountSettingsOptionButton
 import com.oaknroast.frontend.ui.components.admin.SuccessDialog
 import com.oaknroast.frontend.ui.components.savedOrder.DeleteSavedOrderDialog
 import com.oaknroast.frontend.ui.components.savedOrder.ReorderSavedOrderDialog
+import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
 import com.oaknroast.frontend.viewmodel.order.OrderHistoryViewModel
 import com.oaknroast.frontend.viewmodel.order.OrderHistoryViewModelFactory
 import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModel
@@ -38,6 +39,7 @@ fun AccountSettingsScreen(
     savedOrderRepository: SavedOrderRepository,
     orderRepository: OrderRepository,
     authRepository: AuthRepository,
+    activeOrderViewModel: ActiveOrderViewModel,
     onLogout: () -> Unit,
     onAccountDeleted: () -> Unit = {},
     isAdminView: Boolean = false,
@@ -45,6 +47,7 @@ fun AccountSettingsScreen(
     onSwitchToAdmin: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val activeOrder by activeOrderViewModel.activeOrder.collectAsState()
 
     var showEditDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -52,6 +55,8 @@ fun AccountSettingsScreen(
     var showUpdateSuccessDialog by remember { mutableStateOf(false) }
 
     var currentSection by rememberSaveable { mutableStateOf(AccountSettingsSection.MENU) }
+    var previousSection by rememberSaveable { mutableStateOf(AccountSettingsSection.MENU) }
+
     var selectedOrder by remember { mutableStateOf<OrderDTO?>(null) }
 
     var selectedSavedOrder by remember { mutableStateOf<SavedOrderDto?>(null) }
@@ -62,6 +67,8 @@ fun AccountSettingsScreen(
     var showReorderSavedOrderDialog by remember { mutableStateOf(false) }
     var selectedReorderSavedOrder by remember { mutableStateOf<SavedOrderDto?>(null) }
     var selectedReorderOrder by remember { mutableStateOf<OrderDTO?>(null) }
+
+    var pendingReorderedOrder by remember { mutableStateOf<OrderDTO?>(null) }
 
     val savedOrdersViewModel: SavedOrdersViewModel = viewModel(
         factory = SavedOrdersViewModelFactory(
@@ -76,6 +83,14 @@ fun AccountSettingsScreen(
             authRepository = authRepository
         )
     )
+
+    LaunchedEffect(Unit) {
+        activeOrderViewModel.loadActiveOrder()
+    }
+
+    LaunchedEffect(activeOrder) {
+        savedOrdersViewModel.setHasActiveOrder(activeOrder != null)
+    }
 
     if (uiState.isLoading) {
         Column(
@@ -124,6 +139,7 @@ fun AccountSettingsScreen(
                                     title = "Order History",
                                     subtitle = "View your previous orders",
                                     onClick = {
+                                        orderHistoryViewModel.loadOrders()
                                         currentSection = AccountSettingsSection.ORDER_HISTORY
                                     }
                                 )
@@ -134,6 +150,7 @@ fun AccountSettingsScreen(
                                     title = "Saved Orders",
                                     subtitle = "View and reorder your saved orders",
                                     onClick = {
+                                        activeOrderViewModel.loadActiveOrder()
                                         savedOrdersViewModel.loadSavedOrders()
                                         currentSection = AccountSettingsSection.SAVED_ORDERS
                                     }
@@ -185,6 +202,7 @@ fun AccountSettingsScreen(
                     },
                     onOrderClick = { order ->
                         selectedOrder = order
+                        previousSection = AccountSettingsSection.ORDER_HISTORY
                         currentSection = AccountSettingsSection.ORDER_DETAILS
                     }
                 )
@@ -195,7 +213,7 @@ fun AccountSettingsScreen(
                     AccountOrderDetailsScreen(
                         order = order,
                         onBackClick = {
-                            currentSection = AccountSettingsSection.ORDER_HISTORY
+                            currentSection = previousSection
                         }
                     )
                 }
@@ -209,6 +227,19 @@ fun AccountSettingsScreen(
                     errorMessage = savedOrdersUiState.errorMessage,
                     isDeleting = savedOrdersUiState.isDeleting,
                     isReordering = savedOrdersUiState.isReordering,
+                    hasActiveOrder = savedOrdersUiState.hasActiveOrder,
+                    showReorderSuccessDialog = savedOrdersUiState.showReorderSuccessDialog,
+                    reorderSuccessMessage = savedOrdersUiState.reorderSuccessMessage,
+                    onDismissReorderSuccessDialog = {
+                        savedOrdersViewModel.dismissReorderSuccessDialog()
+
+                        pendingReorderedOrder?.let { reorderedOrder ->
+                            selectedOrder = reorderedOrder
+                            previousSection = AccountSettingsSection.SAVED_ORDERS
+                            currentSection = AccountSettingsSection.ORDER_DETAILS
+                            pendingReorderedOrder = null
+                        }
+                    },
                     onBackClick = {
                         currentSection = AccountSettingsSection.MENU
                     },
@@ -229,7 +260,6 @@ fun AccountSettingsScreen(
                 )
             }
 
-
             AccountSettingsSection.SAVED_ORDER_DETAILS -> {
                 val savedOrder = selectedSavedOrder
                 val order = selectedSavedOrderDetails
@@ -242,9 +272,9 @@ fun AccountSettingsScreen(
                             currentSection = AccountSettingsSection.SAVED_ORDERS
                         },
                         onReorderClick = {
-                            savedOrdersViewModel.reorderSavedOrder(savedOrder.id) {
-                                // Add navigation/success handling here if needed
-                            }
+                            selectedReorderSavedOrder = savedOrder
+                            selectedReorderOrder = order
+                            showReorderSavedOrderDialog = true
                         },
                         onDeleteClick = {
                             showDeleteSavedOrderDialog = true
@@ -295,9 +325,14 @@ fun AccountSettingsScreen(
                 showReorderSavedOrderDialog = false
                 savedOrdersViewModel.clearMessages()
             },
-            onConfirm = {
-                savedOrdersViewModel.reorderSavedOrder(selectedReorderSavedOrder!!.id) {
+            onConfirm = { pickupTime ->
+                savedOrdersViewModel.reorderSavedOrder(
+                    savedOrderId = selectedReorderSavedOrder!!.id,
+                    pickupTime = pickupTime
+                ) { reorderedOrder ->
+                    activeOrderViewModel.setActiveOrder(reorderedOrder)
                     showReorderSavedOrderDialog = false
+                    pendingReorderedOrder = reorderedOrder
                 }
             }
         )

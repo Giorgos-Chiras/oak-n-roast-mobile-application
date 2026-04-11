@@ -15,7 +15,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.model.SavedOrderDTOs.SavedOrderDto
 import com.oaknroast.frontend.repository.OrderRepository
-import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.*
 
 @Composable
@@ -25,6 +24,7 @@ fun SavedOrderCard(
     onViewClick: (OrderDTO) -> Unit,
     onReorderClick: (SavedOrderDto, OrderDTO) -> Unit,
     onDeleteClick: (SavedOrderDto) -> Unit,
+    hasActiveOrder: Boolean = false,
     isReordering: Boolean = false,
     isDeleting: Boolean = false,
     modifier: Modifier = Modifier
@@ -41,21 +41,24 @@ fun SavedOrderCard(
         isLoadingOrder = false
     }
 
+    val reorderEnabled = order != null && !isLoadingOrder && !isReordering && !hasActiveOrder
+    val canOpenDetails = order != null && !isLoadingOrder
+
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(enabled = order != null && !isLoadingOrder) {
+            .clickable(enabled = canOpenDetails) {
                 order?.let(onViewClick)
             },
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
-        border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.16f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.14f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .padding(horizontal = 18.dp, vertical = 16.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -64,12 +67,15 @@ fun SavedOrderCard(
                 Column(
                     modifier = Modifier.weight(1f)
                 ) {
-                    TitleText(
+                    Text(
                         text = savedOrder.name,
-                        color = OakOrange
+                        style = MaterialTheme.typography.titleMedium,
+                        color = OakOrange,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
 
                     Text(
                         text = when {
@@ -86,71 +92,130 @@ fun SavedOrderCard(
                     onClick = { onDeleteClick(savedOrder) },
                     enabled = !isDeleting
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "Delete saved order",
-                        tint = if (isDeleting) {
-                            OrderCancelled.copy(alpha = 0.4f)
-                        } else {
-                            OrderCancelled
-                        }
+                    if (isDeleting) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                            color = OrderCancelled
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Delete saved order",
+                            tint = OrderCancelled
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            when {
+                isLoadingOrder -> {
+                    Text(
+                        text = "Fetching order details...",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary
+                    )
+                }
+
+                order != null -> {
+                    Text(
+                        text = buildString {
+                            append(
+                                order!!.items.take(3).joinToString(" • ") {
+                                    "${it.quantity}x ${it.menuItemName ?: "Item"}"
+                                }
+                            )
+                            if (order!!.items.size > 3) {
+                                append(" • +${order!!.items.size - 3} more")
+                            }
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                else -> {
+                    Text(
+                        text = "This saved order can no longer be loaded.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary
                     )
                 }
             }
 
-            if (order != null) {
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = buildString {
-                        append(
-                            order!!.items.take(2).joinToString(" • ") {
-                                "${it.quantity}x ${it.menuItemName ?: "Item"}"
-                            }
-                        )
-                        if (order!!.items.size > 2) {
-                            append(" • +${order!!.items.size - 2} more")
-                        }
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextPrimary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Bottom
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Button(
-                    onClick = { onReorderClick(savedOrder, order!!)},
-                    enabled = !isReordering,
-                    modifier = Modifier.height(36.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = OakOrange,
-                        contentColor = SurfaceWhite,
-                        disabledContainerColor = OakOrange.copy(alpha = 0.45f),
-                        disabledContentColor = SurfaceWhite.copy(alpha = 0.75f)
-                    )
+                Column(
+                    modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = if (isReordering) "Reordering..." else "Reorder",
-                        style = MaterialTheme.typography.labelMedium
+                        text = order?.finalAmount?.let { "€${"%.2f".format(it)}" } ?: "—",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = OakOrange
                     )
+
+                    if (hasActiveOrder) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "You already have an active order",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                 }
 
-                Spacer(modifier = Modifier.weight(1f))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = { order?.let(onViewClick) },
+                        enabled = canOpenDetails,
+                        modifier = Modifier.height(40.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.35f)),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = OakOrange,
+                            disabledContentColor = OakOrange.copy(alpha = 0.45f)
+                        )
+                    ) {
+                        Text(
+                            text = "View",
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
 
-                Text(
-                    text = order?.finalAmount?.let { "€${"%.2f".format(it)}" } ?: "—",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = OakOrange
-                )
+                    Button(
+                        onClick = { order?.let { onReorderClick(savedOrder, it) } },
+                        enabled = reorderEnabled,
+                        modifier = Modifier.height(40.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = OakOrange,
+                            contentColor = SurfaceWhite,
+                            disabledContainerColor = OakOrange.copy(alpha = 0.45f),
+                            disabledContentColor = SurfaceWhite.copy(alpha = 0.75f)
+                        )
+                    ) {
+                        Text(
+                            text = when {
+                                isReordering -> "Reordering..."
+                                hasActiveOrder -> "Unavailable"
+                                else -> "Reorder"
+                            },
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                }
             }
         }
     }

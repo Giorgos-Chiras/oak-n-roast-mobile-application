@@ -8,7 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,7 +21,6 @@ import com.oaknroast.frontend.ui.theme.SurfaceWhite
 import com.oaknroast.frontend.ui.theme.TextSecondary
 import com.oaknroast.frontend.utils.formatPickupTime
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun OngoingOrderBanner(
     order: OrderDTO,
@@ -38,7 +37,9 @@ fun OngoingOrderBanner(
     val canSave = status.uppercase() != "CANCELLED" && !order.isSaved
 
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onViewOrderClick),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
         border = BorderStroke(1.5.dp, OakOrange.copy(alpha = 0.45f)),
@@ -102,19 +103,11 @@ fun OngoingOrderBanner(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onViewOrderClick)
-                    .padding(vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                SubtitleText(
-                    text = "Tap to view order details",
-                    color = TextSecondary,
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            SubtitleText(
+                text = "Tap anywhere to view order details",
+                color = TextSecondary,
+                modifier = Modifier.fillMaxWidth()
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
 

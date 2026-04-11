@@ -1,133 +1,137 @@
 package com.oaknroast.frontend.ui.components.savedOrder
 
 import OrderDTO
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
-import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
-import com.oaknroast.frontend.ui.components.text.SubtitleText
-import com.oaknroast.frontend.ui.components.text.TitleText
-import com.oaknroast.frontend.ui.theme.*
+import com.oaknroast.frontend.ui.components.checkout.PickupTimeSelector
+import com.oaknroast.frontend.ui.theme.OakOrange
+import com.oaknroast.frontend.ui.theme.SurfaceWhite
+import com.oaknroast.frontend.ui.theme.TextPrimary
+import com.oaknroast.frontend.ui.theme.TextSecondary
+import java.time.LocalDateTime
 
+
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun ReorderSavedOrderDialog(
     savedOrderName: String,
     order: OrderDTO,
     isSubmitting: Boolean,
     onDismiss: () -> Unit,
-    onConfirm: () -> Unit
+    onConfirm: (LocalDateTime?) -> Unit
 ) {
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = 460.dp),
-            shape = RoundedCornerShape(28.dp),
-            color = Color.White,
-            shadowElevation = 12.dp
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp)
+    val pickupOptions = remember {
+        listOf("ASAP", "In 15 min", "In 30 min", "In 45 min", "In 1 hour")
+    }
+
+    var selectedTime by remember { mutableStateOf("ASAP") }
+
+    AlertDialog(
+        onDismissRequest = {
+            if (!isSubmitting) onDismiss()
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    onConfirm(selectedTime.toPickupDateTime())
+                },
+                enabled = !isSubmitting,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = OakOrange,
+                    contentColor = SurfaceWhite
+                )
             ) {
-                TitleText(text = "Reorder Saved Order")
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                SubtitleText(
-                    text = savedOrderName
+                if (isSubmitting) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = SurfaceWhite
+                    )
+                } else {
+                    Text("Confirm Reorder")
+                }
+            }
+        },
+        dismissButton = {
+            OutlinedButton(
+                onClick = onDismiss,
+                enabled = !isSubmitting,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.35f)),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = OakOrange
+                )
+            ) {
+                Text("Cancel")
+            }
+        },
+        title = {
+            Text(
+                text = "Reorder \"$savedOrderName\"?",
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimary
+            )
+        },
+        text = {
+            Column {
+                Text(
+                    text = "Choose a pickup time before placing this saved order.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    text = "Are you sure you want to reorder these items?",
+                    text = buildString {
+                        append(
+                            order.items.take(3).joinToString(" • ") {
+                                "${it.quantity}x ${it.menuItemName ?: "Item"}"
+                            }
+                        )
+                        if (order.items.size > 3) {
+                            append(" • +${order.items.size - 3} more")
+                        }
+                    },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
+                    color = TextPrimary
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 260.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    order.items.forEach { item ->
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp),
-                            color = SurfaceWhite,
-                            border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.12f))
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(12.dp)
-                            ) {
-                                Text(
-                                    text = "${item.quantity}x ${item.menuItemName ?: "Item"}",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = TextPrimary
-                                )
-
-                                if (item.customizations.isNotEmpty()) {
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    item.customizations.forEach { customization ->
-                                        Text(
-                                            text = customization,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = TextSecondary
-                                        )
-                                    }
-                                }
-
-                                if (!item.note.isNullOrBlank()) {
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = "“${item.note}”",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = TextMuted
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(18.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    SecondaryButton(
-                        text = "Cancel",
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    PrimaryButton(
-                        text = if (isSubmitting) "Reordering..." else "Confirm",
-                        onClick = onConfirm,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                PickupTimeSelector(
+                    options = pickupOptions,
+                    selectedTime = selectedTime,
+                    onTimeSelected = { selectedTime = it }
+                )
             }
-        }
+        },
+        shape = RoundedCornerShape(20.dp),
+        containerColor = SurfaceWhite
+    )
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+private fun String.toPickupDateTime(): LocalDateTime? {
+    val now = LocalDateTime.now()
+
+    return when (this) {
+        "ASAP" -> now
+        "15 min" -> now.plusMinutes(15)
+        "30 min" -> now.plusMinutes(30)
+        "45 min" -> now.plusMinutes(45)
+        "1 hour" -> now.plusHours(1)
+        else -> null
     }
 }

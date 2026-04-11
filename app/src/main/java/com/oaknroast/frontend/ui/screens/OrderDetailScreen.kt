@@ -18,7 +18,6 @@ import com.oaknroast.frontend.ui.components.orders.OrderStatusCard
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.Background
 import com.oaknroast.frontend.ui.theme.TextPrimary
-import com.oaknroast.frontend.utils.formatPickupTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(Build.VERSION_CODES.O)
@@ -27,7 +26,6 @@ fun OrderDetailsScreen(
     order: OrderDTO,
     onBackClick: () -> Unit
 ) {
-    val formattedPickupTime = formatPickupTime(order.pickupTime)
 
     HandleBackPress(
         onBack = onBackClick
