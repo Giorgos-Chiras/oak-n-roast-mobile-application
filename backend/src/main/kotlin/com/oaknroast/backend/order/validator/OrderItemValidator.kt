@@ -7,6 +7,7 @@ import com.oaknroast.backend.menu.model.DrinkItem
 import com.oaknroast.backend.menu.service.MenuItemService
 import com.oaknroast.backend.order.DTO.OrderItemCreateDTO
 import com.oaknroast.backend.order.exception.InvalidOrderItemDataException
+import org.hibernate.Hibernate
 import org.springframework.stereotype.Service
 
 @Service
@@ -25,13 +26,21 @@ class OrderItemValidator(
     private fun validateMenuItemCustomisations(menuItemId: Long?, customisationIDs: List<Long>) {
         val menuItem = menuItemService.getEntityById(menuItemId)
 
+            println(
+                "MenuItem Debug -> " +
+                        "id=${menuItem.id}, " +
+                        "name='${menuItem.name}', " +
+                        "proxyType=${menuItem::class.simpleName}, " +
+                        "realType=${Hibernate.getClass(menuItem).simpleName}, " +
+                        "category=${menuItem.category}, " +
+                        "price=${menuItem.basePrice}, " +
+                        "active=${menuItem.activeStatus}"
+            )
+
         if (menuItem.activeStatus == false) {
             throw InactiveMenuItemException(menuItemId)
         }
 
-        if (customisationIDs.isNotEmpty() && menuItem !is DrinkItem) {
-            throw InvalidOrderItemDataException("Menu Item can't have customizations")
-        }
 
         if (menuItem !is DrinkItem) {
             return
