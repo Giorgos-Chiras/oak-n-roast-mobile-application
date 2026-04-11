@@ -40,6 +40,7 @@ import com.oaknroast.frontend.ui.screens.cashier.CashierActionScreen
 import com.oaknroast.frontend.ui.screens.cashier.CashierOrdersScreen
 import com.oaknroast.frontend.ui.screens.cashier.CashierPreviousOrdersTabScreen
 import com.oaknroast.frontend.ui.screens.cashier.CashierScanScreen
+import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
 import com.oaknroast.frontend.viewmodel.cashier.CashierOrdersViewModel
 import com.oaknroast.frontend.viewmodel.cashier.CashierOrdersViewModelFactory
 import com.oaknroast.frontend.viewmodel.cashier.CashierScanViewModel
@@ -57,6 +58,7 @@ fun CashierMainScreen(
     orderRepository: OrderRepository,
     userRepository: UserRepository,
     authRepository: AuthRepository,
+    activeOrderViewModel: ActiveOrderViewModel,
     cashierUserId: Long?,
     currentUserId: Long?,
     onLogout: () -> Unit,
@@ -79,6 +81,7 @@ fun CashierMainScreen(
                 couponRepository = couponRepository
             )
         )
+
 
         val accountSettingsViewModel: AccountSettingsViewModel = viewModel(
             key = "account_settings_$currentUserId",
@@ -358,6 +361,7 @@ fun CashierMainScreen(
                                 isAdminView = false,
                                 onSwitchToAdmin = onSwitchToAdmin,
                                 savedOrderRepository = savedOrderRepository,
+                                activeOrderViewModel = activeOrderViewModel
 
                             )
                         }

@@ -5,12 +5,9 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -18,9 +15,13 @@ import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.EmptyStateCard
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
+import com.oaknroast.frontend.ui.components.orders.CancelOrderDialog
 import com.oaknroast.frontend.ui.components.orders.OrderDetailsItemCard
 import com.oaknroast.frontend.ui.components.text.TitleText
-import com.oaknroast.frontend.ui.theme.*
+import com.oaknroast.frontend.ui.theme.OrderCancelled
+import com.oaknroast.frontend.ui.theme.OrderPreparing
+import com.oaknroast.frontend.ui.theme.OrderReady
+import com.oaknroast.frontend.ui.theme.TextPrimary
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -36,15 +37,6 @@ fun CashierOrderDetailsSheet(
     val status = order.orderStatus.orEmpty()
     var showCancelConfirmation by remember { mutableStateOf(false) }
 
-    val statusColor = when (status.uppercase()) {
-        "PENDING" -> OrderPending
-        "PREPARING" -> OrderPreparing
-        "READY" -> OrderReady
-        "CANCELLED" -> OrderCancelled
-        "COMPLETED" -> OrderCompleted
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
     val displayCustomerName = customerName
         ?: order.userName
         ?: "Customer"
@@ -56,47 +48,14 @@ fun CashierOrderDetailsSheet(
     }
 
     if (showCancelConfirmation) {
-        AlertDialog(
-            onDismissRequest = { showCancelConfirmation = false },
-            shape = RoundedCornerShape(24.dp),
-            containerColor = SurfaceWhite,
-            title = {
-                Text(
-                    text = "Cancel order?",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = TextPrimary
-                )
+        CancelOrderDialog(
+            onDismiss = { showCancelConfirmation = false },
+            onConfirm = {
+                showCancelConfirmation = false
+                onCancelClick()
             },
-            text = {
-                Text(
-                    text = "Are you sure you want to cancel Order #${order.id ?: "-"}? This action cannot be undone.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showCancelConfirmation = false
-                        onCancelClick()
-                    }
-                ) {
-                    Text(
-                        text = "Yes, cancel",
-                        color = OrderCancelled
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { showCancelConfirmation = false }
-                ) {
-                    Text(
-                        text = "Keep order",
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
+            title = "Cancel order",
+            message = "Are you sure you want to cancel this order?"
         )
     }
 
@@ -112,14 +71,11 @@ fun CashierOrderDetailsSheet(
             color = TextPrimary
         )
 
-
         Spacer(modifier = Modifier.height(16.dp))
 
-               CashierOrderListCard(
-                   order = order,
-               )
-
-
+        CashierOrderListCard(
+            order = order
+        )
 
         Spacer(modifier = Modifier.height(20.dp))
 
@@ -210,19 +166,16 @@ fun CashierOrderDetailsSheet(
 }
 
 fun formatPhoneNumber(phoneNumber: String?): String {
+    if (phoneNumber == null) return ""
 
-    if(phoneNumber == null) return ""
+    if (phoneNumber.startsWith("+357")) {
+        return phoneNumber.replace("+357", "")
+    }
 
-    if(phoneNumber.startsWith("+357")){
-
-            return phoneNumber.replace("+357","")
-        }
-
-    if(phoneNumber.startsWith("+30")){
+    if (phoneNumber.startsWith("+30")) {
         return phoneNumber.replace("+30", "+30 ")
     }
 
     return phoneNumber
 }
-
 

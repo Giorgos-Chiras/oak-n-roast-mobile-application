@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.components.savedOrder
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -76,19 +75,15 @@ fun SaveOrderDialog(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                ModernSavedOrderSectionCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        TextField(
-                            value = name,
-                            onValueChange = {
-                                name = it
-                                localValidationMessage = null
-                            },
-                            label = "Order Name",
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                }
+                TextField(
+                    value = name,
+                    onValueChange = {
+                        name = it
+                        localValidationMessage = null
+                    },
+                    label = "Order Name",
+                    modifier = Modifier.fillMaxWidth()
+                )
 
                 val combinedError = localValidationMessage ?: errorMessage
                 if (!combinedError.isNullOrBlank()) {
@@ -134,25 +129,5 @@ fun SaveOrderDialog(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ModernSavedOrderSectionCard(
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        color = Color.White,
-        shadowElevation = 4.dp,
-        border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.28f))
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            content = content
-        )
     }
 }

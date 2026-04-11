@@ -333,7 +333,8 @@ fun OakNRoastApp() {
                             currentScreen = AppScreen.AdminMain
                         }
                     },
-                    savedOrderRepository = savedOrderRepository
+                    savedOrderRepository = savedOrderRepository,
+                    activeOrderViewModel = activeOrderViewModel
                 )
             }
 
@@ -352,7 +353,8 @@ fun OakNRoastApp() {
                     onSwitchToCashier = {
                         currentScreen = AppScreen.CashierMain
                     },
-                    savedOrderRepository = savedOrderRepository
+                    savedOrderRepository = savedOrderRepository,
+                    activeOrderViewModel = activeOrderViewModel
                 )
             }
 

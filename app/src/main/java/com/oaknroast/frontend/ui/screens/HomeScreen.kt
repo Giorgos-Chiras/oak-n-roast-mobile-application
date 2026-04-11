@@ -79,12 +79,18 @@ fun HomeScreen(
                 onRetry = onRetryCashback
             )
 
+
+            CouponEntryCard(
+                onClick = onCouponsClick
+            )
+
+
             when {
                 isLoadingActiveOrder -> {
                     ShimmerOrderBanner()
                 }
 
-                hasActiveOrder && activeOrder != null -> {
+                hasActiveOrder -> {
                     OngoingOrderBanner(
                         order = activeOrder,
                         onViewOrderClick = onViewOrderClick,
@@ -98,12 +104,6 @@ fun HomeScreen(
                     )
                 }
             }
-
-            CouponEntryCard(
-                onClick = onCouponsClick
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
         }
     }
 

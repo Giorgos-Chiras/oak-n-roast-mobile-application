@@ -33,9 +33,7 @@ import com.oaknroast.frontend.repository.SavedOrderRepository
 import com.oaknroast.frontend.repository.UserRepository
 import com.oaknroast.frontend.ui.OrdersFlowScreen
 import com.oaknroast.frontend.ui.components.AppBackground
-import com.oaknroast.frontend.ui.components.text.BodyText
-import com.oaknroast.frontend.ui.components.text.SubtitleText
-import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.components.orders.CancelOrderDialog
 import com.oaknroast.frontend.ui.navigation.MainTab
 import com.oaknroast.frontend.ui.screens.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.HomeScreen
@@ -94,9 +92,6 @@ fun CustomerMainScreen(
                 repository = savedOrderRepository
             )
         )
-
-        val savedOrdersUiState by savedOrdersViewModel.uiState.collectAsState()
-
 
         val handleBack = {
             when {
@@ -325,7 +320,8 @@ fun CustomerMainScreen(
                                 onAccountDeleted = onLogout,
                                 orderRepository = orderRepository,
                                 authRepository = authRepository,
-                                savedOrderRepository = savedOrderRepository
+                                savedOrderRepository = savedOrderRepository,
+                                activeOrderViewModel = activeOrderViewModel,
                             )
                         }
                     }
@@ -334,67 +330,19 @@ fun CustomerMainScreen(
         }
 
         if (showCancelDialog) {
-            AlertDialog(
-                onDismissRequest = {
-                    if (!isCancelling) showCancelDialog = false
-                },
-                title = {
-                    TitleText(text = "Cancel Order?")
-                },
-                text = {
-                    Column {
-                        SubtitleText(
-                            text = "Are you sure you want to cancel your current order?",
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        BodyText(
-                            text = "This action cannot be undone.",
-                            color = Color(0xFF880808)
-                        )
+            CancelOrderDialog(
+                onDismiss = {
+                    if (!isCancelling) {
+                        showCancelDialog = false
                     }
                 },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            activeOrderViewModel.cancelActiveOrder()
-                            showCancelDialog = false
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF880808),
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        ),
-                        enabled = !isCancelling
-                    ) {
-                        if (isCancelling) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.onPrimary
-                            )
-                        } else {
-                            SubtitleText(
-                                text = "Yes, Cancel",
-                                color = MaterialTheme.colorScheme.onPrimary
-                            )
-                        }
-                    }
+                onConfirm = {
+                    activeOrderViewModel.cancelActiveOrder()
+                    showCancelDialog = false
                 },
-                dismissButton = {
-                    TextButton(
-                        onClick = {
-                            showCancelDialog = false
-                        },
-                        enabled = !isCancelling
-                    ) {
-                        SubtitleText(
-                            text = "Keep Order",
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                    }
-                }
+                title = "Cancel order",
+                message = "Are you sure you want to cancel this order?",
+                isSubmitting = isCancelling
             )
         }
     }

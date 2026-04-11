@@ -42,6 +42,12 @@ class SavedOrdersViewModel(
         }
     }
 
+    fun setHasActiveOrder(hasActiveOrder: Boolean) {
+        _uiState.value = _uiState.value.copy(
+            hasActiveOrder = hasActiveOrder
+        )
+    }
+
     fun saveOrder(
         orderId: Long,
         name: String,
@@ -110,17 +116,28 @@ class SavedOrdersViewModel(
         onSuccess: (OrderDTO) -> Unit
     ) {
         viewModelScope.launch {
+            if (_uiState.value.hasActiveOrder) {
+                _uiState.value = _uiState.value.copy(
+                    errorMessage = "You already have an active order."
+                )
+                return@launch
+            }
+
             _uiState.value = _uiState.value.copy(
                 isReordering = true,
                 errorMessage = null,
-                successMessage = null
+                successMessage = null,
+                showReorderSuccessDialog = false
             )
 
             repository.reorderSavedOrder(savedOrderId, pickupTime)
                 .onSuccess { order ->
                     _uiState.value = _uiState.value.copy(
                         isReordering = false,
-                        successMessage = "Order reordered successfully."
+                        successMessage = "Order reordered successfully.",
+                        showReorderSuccessDialog = true,
+                        reorderSuccessMessage = "Order reordered successfully.",
+                        hasActiveOrder = true
                     )
                     onSuccess(order)
                 }
@@ -131,6 +148,12 @@ class SavedOrdersViewModel(
                     )
                 }
         }
+    }
+
+    fun dismissReorderSuccessDialog() {
+        _uiState.value = _uiState.value.copy(
+            showReorderSuccessDialog = false
+        )
     }
 
     fun clearMessages() {

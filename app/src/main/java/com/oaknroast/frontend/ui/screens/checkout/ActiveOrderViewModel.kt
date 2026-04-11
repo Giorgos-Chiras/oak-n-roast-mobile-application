@@ -44,11 +44,22 @@ class ActiveOrderViewModel(
                     val active = orders.firstOrNull { order ->
                         order.orderStatus?.uppercase() !in setOf("COMPLETED", "CANCELLED")
                     }
+
                     _activeOrder.value = active
-                    if (active != null) startPolling()
+
+                    if (active != null) {
+                        startPolling()
+                    } else {
+                        pollingJob?.cancel()
+                        pollingJob = null
+                        cancelledAtMillis = null
+                    }
                 }
                 .onFailure {
                     _activeOrder.value = null
+                    pollingJob?.cancel()
+                    pollingJob = null
+                    cancelledAtMillis = null
                 }
 
             _isLoading.value = false
@@ -57,6 +68,7 @@ class ActiveOrderViewModel(
 
     fun setActiveOrder(order: OrderDTO) {
         _activeOrder.value = order
+        cancelledAtMillis = null
         startPolling()
     }
 
@@ -129,6 +141,8 @@ class ActiveOrderViewModel(
                                 cancelledAtMillis = null
                             }
                         }
+                    }
+                    .onFailure {
                     }
 
                 delay(5000)

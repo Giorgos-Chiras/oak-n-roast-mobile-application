@@ -8,13 +8,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-
 class OrderHistoryViewModel(
     private val orderRepository: OrderRepository,
     private val authRepository: AuthRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(OrderHistoryUiState(isLoading = true))
+    private val _uiState = MutableStateFlow(OrderHistoryUiState())
     val uiState: StateFlow<OrderHistoryUiState> = _uiState.asStateFlow()
 
     init {
@@ -32,24 +31,54 @@ class OrderHistoryViewModel(
                 .onSuccess { user ->
                     orderRepository.getOrdersByUserId(user.id)
                         .onSuccess { orders ->
-                            _uiState.value = OrderHistoryUiState(
+                            val filteredOrders = orders
+                                .filter {
+                                    it.orderStatus?.uppercase() in setOf("COMPLETED", "CANCELLED")
+                                }
+
+                            _uiState.value = _uiState.value.copy(
                                 isLoading = false,
-                                orders = orders.sortedByDescending { it.createdAt }
+                                orders = filteredOrders,
+                                errorMessage = null
                             )
                         }
-                        .onFailure {
-                            _uiState.value = OrderHistoryUiState(
+                        .onFailure { error ->
+                            _uiState.value = _uiState.value.copy(
                                 isLoading = false,
-                                errorMessage = "Failed to load order history."
+                                errorMessage = error.message ?: "Failed to load orders."
                             )
                         }
                 }
-                .onFailure {
-                    _uiState.value = OrderHistoryUiState(
+                .onFailure { error ->
+                    _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        errorMessage = "Failed to load account information."
+                        errorMessage = error.message ?: "Failed to load user."
                     )
                 }
         }
+    }
+
+    fun setFromDate(date: String) {
+        _uiState.value = _uiState.value.copy(
+            selectedFromDate = date
+        )
+    }
+
+    fun setToDate(date: String) {
+        _uiState.value = _uiState.value.copy(
+            selectedToDate = date
+        )
+    }
+
+    fun clearFromDate() {
+        _uiState.value = _uiState.value.copy(
+            selectedFromDate = ""
+        )
+    }
+
+    fun clearToDate() {
+        _uiState.value = _uiState.value.copy(
+            selectedToDate = ""
+        )
     }
 }

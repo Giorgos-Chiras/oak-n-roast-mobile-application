@@ -31,6 +31,7 @@ import com.oaknroast.frontend.ui.screens.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.AdminNewsFeedScreen
 import com.oaknroast.frontend.ui.screens.AnalyticsScreen
 import com.oaknroast.frontend.ui.screens.admin.dataManagement.DataManagementScreen
+import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
 
@@ -45,9 +46,11 @@ fun AdminMainScreen(
     authRepository: AuthRepository,
     orderRepository: OrderRepository,
     savedOrderRepository: SavedOrderRepository,
+    activeOrderViewModel : ActiveOrderViewModel,
     currentUserId: Long?,
     onLogout: () -> Unit,
     onSwitchToCashier: () -> Unit,
+
 ) {
     AppBackground {
         var selectedTab by remember { mutableStateOf(AdminTab.NEWS_POST) }
@@ -60,6 +63,7 @@ fun AdminMainScreen(
                 authRepository = authRepository
             )
         )
+
 
         val handleBack = {
             when {
@@ -188,7 +192,8 @@ fun AdminMainScreen(
                                 authRepository = authRepository,
                                 isAdminView = true,
                                 onSwitchToCashier = onSwitchToCashier,
-                                savedOrderRepository = savedOrderRepository
+                                savedOrderRepository = savedOrderRepository,
+                                activeOrderViewModel = activeOrderViewModel,
                             )
                         }
                     }
