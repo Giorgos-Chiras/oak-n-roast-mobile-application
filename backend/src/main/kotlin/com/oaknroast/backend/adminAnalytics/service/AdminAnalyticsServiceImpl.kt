@@ -53,8 +53,8 @@ class AdminAnalyticsServiceImpl(
         for (orderItem in orderItemRepository.findAll()) {
             val sanitized = OrderedItemSanitized(
                 menuItem = orderItem.menuItem,
-                customizations = orderItem.customizations.sortedBy { it.id },
-                quantity = orderItem.quantity
+                customizations = emptyList(),
+                quantity = 0
             )
 
             counts[sanitized] = (counts[sanitized] ?: 0L) + orderItem.quantity.toLong()
