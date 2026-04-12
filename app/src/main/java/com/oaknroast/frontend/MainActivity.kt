@@ -28,6 +28,8 @@ import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
 import com.oaknroast.frontend.ui.screens.checkout.CheckoutViewModel
 import com.oaknroast.frontend.ui.screens.couponScreens.CouponsScreen
 import com.oaknroast.frontend.ui.screens.menu.MenuViewModel
+import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedViewModel
+import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedViewModelFactory
 import com.oaknroast.frontend.ui.theme.OakNRoastTheme
 import com.oaknroast.frontend.viewmodel.coupon.CouponViewModel
 import com.oaknroast.frontend.viewmodel.coupon.CouponViewModelFactory
@@ -106,6 +108,10 @@ fun OakNRoastApp() {
 
     val cashbackViewModel: CashbackViewModel = viewModel(
         factory = CashbackViewModelFactory(cashbackRepository)
+    )
+
+    val newsFeedViewModel: NewsFeedViewModel = viewModel(
+        factory = NewsFeedViewModelFactory(newsFeedRepository)
     )
 
     val authState = authViewModel.uiState
@@ -311,7 +317,9 @@ fun OakNRoastApp() {
                         authRepository = authRepository,
                         orderRepository = orderRepository,
                         savedOrderRepository = savedOrderRepository,
-                        couponRepository = couponRepository
+                        couponRepository = couponRepository,
+                        newsFeedRepository = newsFeedRepository,
+                        newsFeedViewModel = newsFeedViewModel
                     )
                 } else {
                     performLogout()

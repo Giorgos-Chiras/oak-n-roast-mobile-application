@@ -85,7 +85,7 @@ fun NewsFeedEntry(
                     contentAlignment = Alignment.Center
                 ) {
                     AsyncImage(
-                        model = mediaURL,
+                        model = mediaURL, // TODO: Append the mediaURL to the database's web location
                         contentDescription = "Content image",
                         imageLoader = imageLoaderAllowGifPlayback,
                         modifier = Modifier
