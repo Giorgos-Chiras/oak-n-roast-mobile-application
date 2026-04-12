@@ -37,15 +37,6 @@ fun CashierOrderDetailsSheet(
     val status = order.orderStatus.orEmpty()
     var showCancelConfirmation by remember { mutableStateOf(false) }
 
-    val displayCustomerName = customerName
-        ?: order.userName
-        ?: "Customer"
-
-    val displayPhoneNumber = if (order.phoneNumber != null) {
-        formatPhoneNumber(order.phoneNumber)
-    } else {
-        "No Phone Number"
-    }
 
     if (showCancelConfirmation) {
         CancelOrderDialog(

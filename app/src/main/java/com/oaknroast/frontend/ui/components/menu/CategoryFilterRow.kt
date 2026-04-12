@@ -27,7 +27,7 @@ fun CategoryFilterBar(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp), // less padding → wider feel
+            .padding(horizontal = 16.dp),
         shape = RoundedCornerShape(28.dp),
         tonalElevation = 0.dp,
         shadowElevation = 3.dp,
@@ -38,7 +38,7 @@ fun CategoryFilterBar(
             modifier = Modifier
                 .horizontalScroll(rememberScrollState())
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp), // taller bar
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             categories.forEach { category ->

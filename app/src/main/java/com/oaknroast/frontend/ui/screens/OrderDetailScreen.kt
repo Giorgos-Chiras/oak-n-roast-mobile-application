@@ -71,4 +71,6 @@ fun OrderDetailsScreen(
             }
         }
     }
+    Spacer(modifier = Modifier.height(12.dp))
+
 }

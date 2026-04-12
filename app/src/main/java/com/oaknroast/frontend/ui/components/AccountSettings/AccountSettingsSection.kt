@@ -6,5 +6,6 @@ enum class AccountSettingsSection {
     ORDER_DETAILS,
     SAVED_ORDERS,
     SAVED_ORDER_DETAILS,
-    FAQ
+    FAQ,
+    REDEEMED_COUPONS
 }

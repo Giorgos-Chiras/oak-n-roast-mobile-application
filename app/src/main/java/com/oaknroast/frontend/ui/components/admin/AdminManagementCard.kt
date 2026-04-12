@@ -21,11 +21,13 @@ data class AdminManagementCardItem(
 fun AdminManagementCard(
     item: AdminManagementCardItem
 ) {
+
+    val cardShape = MaterialTheme.shapes.large
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = item.onClick),
-        shape = MaterialTheme.shapes.large,
+        shape = cardShape,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),

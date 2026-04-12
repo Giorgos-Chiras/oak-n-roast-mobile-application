@@ -22,8 +22,8 @@ import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.utils.getCouponPriority
 import com.oaknroast.frontend.utils.getCouponStatus
+import com.oaknroast.frontend.utils.isCouponExpired
 import com.oaknroast.frontend.viewmodel.coupon.CouponUiState
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CouponsScreen(
@@ -84,20 +84,31 @@ fun CouponsScreen(
                 }
 
                 is CouponUiState.Success -> {
-                    val sortedCoupons = couponUiState.userCoupons.sortedBy { userCoupon ->
-                        val couponDetails = couponUiState.allCoupons.find {
-                            it.id == userCoupon.couponId
-                        }
-                        getCouponPriority(userCoupon, couponDetails)
-                    }
+                    val validCoupons = couponUiState.userCoupons
+                        .filter { userCoupon ->
+                            val couponDetails = couponUiState.allCoupons.find {
+                                it.id == userCoupon.couponId
+                            }
 
-                    if (sortedCoupons.isEmpty()) {
-                        BodyText("You do not have any coupons yet.")
+                            couponDetails != null &&
+                                    !userCoupon.redeemed &&
+                                    couponDetails.valid &&
+                                    !isCouponExpired(couponDetails.expiryDate)
+                        }
+                        .sortedBy { userCoupon ->
+                            val couponDetails = couponUiState.allCoupons.find {
+                                it.id == userCoupon.couponId
+                            }
+                            getCouponPriority(userCoupon, couponDetails)
+                        }
+
+                    if (validCoupons.isEmpty()) {
+                        BodyText("You do not have any valid coupons right now.")
                     } else {
                         LazyColumn(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            items(sortedCoupons) { userCoupon ->
+                            items(validCoupons) { userCoupon ->
                                 val couponDetails = couponUiState.allCoupons.find {
                                     it.id == userCoupon.couponId
                                 }

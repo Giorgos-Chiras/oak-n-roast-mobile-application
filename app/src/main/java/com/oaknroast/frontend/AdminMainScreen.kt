@@ -221,6 +221,7 @@ fun AdminMainScreen(
                                 onAccountDeleted = onLogout,
                                 orderRepository = orderRepository,
                                 authRepository = authRepository,
+                                couponRepository = couponRepository,
                                 isAdminView = true,
                                 onSwitchToCashier = onSwitchToCashier,
                                 savedOrderRepository = savedOrderRepository,

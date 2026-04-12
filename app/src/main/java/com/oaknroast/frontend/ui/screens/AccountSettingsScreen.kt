@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.oaknroast.frontend.model.SavedOrderDTOs.SavedOrderDto
 import com.oaknroast.frontend.repository.AuthRepository
+import com.oaknroast.frontend.repository.CouponRepository
 import com.oaknroast.frontend.repository.OrderRepository
 import com.oaknroast.frontend.repository.SavedOrderRepository
 import com.oaknroast.frontend.ui.components.AccountSettings.*
@@ -25,7 +26,10 @@ import com.oaknroast.frontend.ui.components.AccountSettingsOptionButton
 import com.oaknroast.frontend.ui.components.admin.SuccessDialog
 import com.oaknroast.frontend.ui.components.savedOrder.DeleteSavedOrderDialog
 import com.oaknroast.frontend.ui.components.savedOrder.ReorderSavedOrderDialog
+import com.oaknroast.frontend.ui.screens.account.AccountRedeemedCouponsScreen
 import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
+import com.oaknroast.frontend.viewmodel.coupon.CouponViewModel
+import com.oaknroast.frontend.viewmodel.coupon.CouponViewModelFactory
 import com.oaknroast.frontend.viewmodel.order.OrderHistoryViewModel
 import com.oaknroast.frontend.viewmodel.order.OrderHistoryViewModelFactory
 import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModel
@@ -39,6 +43,7 @@ fun AccountSettingsScreen(
     savedOrderRepository: SavedOrderRepository,
     orderRepository: OrderRepository,
     authRepository: AuthRepository,
+    couponRepository: CouponRepository,
     activeOrderViewModel: ActiveOrderViewModel,
     onLogout: () -> Unit,
     onAccountDeleted: () -> Unit = {},
@@ -83,6 +88,13 @@ fun AccountSettingsScreen(
             authRepository = authRepository
         )
     )
+
+    val couponsViewModel: CouponViewModel = viewModel(
+        factory = CouponViewModelFactory(
+            repository = couponRepository,
+        )
+    )
+    val couponUiState by couponsViewModel.uiState.collectAsState()
 
     LaunchedEffect(Unit) {
         activeOrderViewModel.loadActiveOrder()
@@ -153,6 +165,17 @@ fun AccountSettingsScreen(
                                         activeOrderViewModel.loadActiveOrder()
                                         savedOrdersViewModel.loadSavedOrders()
                                         currentSection = AccountSettingsSection.SAVED_ORDERS
+                                    }
+                                )
+
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                AccountSettingsOptionButton(
+                                    title = "Redeemed Coupons",
+                                    subtitle = "View coupons you have already used",
+                                    onClick = {
+                                        couponsViewModel.loadCoupons(userId = user.id, redeemed = true)
+                                        currentSection = AccountSettingsSection.REDEEMED_COUPONS
                                     }
                                 )
 
@@ -303,7 +326,18 @@ fun AccountSettingsScreen(
                     }
                 )
             }
-        }
+
+            AccountSettingsSection.REDEEMED_COUPONS -> {
+                AccountRedeemedCouponsScreen(
+                    couponUiState = couponUiState,
+                    onBackClick = {
+                        currentSection = AccountSettingsSection.MENU
+                    },
+                    onRetry = {
+                        couponsViewModel.loadCoupons(userId = uiState.user?.id!!, redeemed = true)
+                    }
+                )
+            }        }
 
         val user = uiState.user
 
@@ -400,6 +434,8 @@ fun AccountSettingsScreen(
                 }
             )
         }
+
+
 
         LaunchedEffect(uiState.accountDeleted) {
             if (uiState.accountDeleted) {
