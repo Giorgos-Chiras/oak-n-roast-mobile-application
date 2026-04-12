@@ -1,4 +1,4 @@
-package com.oaknroast.frontend.ui.components.admin
+package com.oaknroast.frontend.ui.components.admin.dataManagement.menuItem
 
 
 import androidx.compose.foundation.BorderStroke

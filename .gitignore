@@ -19,3 +19,6 @@ backend/src/main/resources/firebase-service-account.json
 
 /backend/uploads/
 /uploads
+/app/src/main/secrets.properties
+/app/secrets.properties
+/secrets.properties

@@ -1,4 +1,4 @@
-package com.oaknroast.frontend.ui.components.admin
+package com.oaknroast.frontend.ui.components.admin.dataManagement.menuItem
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -23,6 +23,7 @@ import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
 import com.oaknroast.frontend.ui.components.EnumSelectionField
 import com.oaknroast.frontend.ui.components.ModernSectionCard
+import com.oaknroast.frontend.ui.components.admin.dataManagement.customization.CustomizationsSelectionSection
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 import com.oaknroast.frontend.ui.components.text.NumberTextField
