@@ -309,6 +309,7 @@ fun OakNRoastApp() {
                         authRepository = authRepository,
                         orderRepository = orderRepository,
                         savedOrderRepository = savedOrderRepository,
+                        couponRepository = couponRepository
                     )
                 } else {
                     performLogout()

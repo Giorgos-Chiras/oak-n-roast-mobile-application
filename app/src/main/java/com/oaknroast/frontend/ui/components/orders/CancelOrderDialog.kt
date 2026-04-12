@@ -25,11 +25,13 @@ fun CancelOrderDialog(
     dismissText: String = "Keep order",
     isSubmitting: Boolean = false
 ) {
-    Dialog(onDismissRequest = { if (!isSubmitting) onDismiss() }) {
+    Dialog(
+        onDismissRequest = { if (!isSubmitting) onDismiss() }
+    ) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = 520.dp),
+                .fillMaxWidth(0.9f)
+                .widthIn(max = 420.dp),
             shape = RoundedCornerShape(28.dp),
             color = SurfaceWhite,
             tonalElevation = 0.dp,
@@ -44,7 +46,9 @@ fun CancelOrderDialog(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Top
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Text(
                             text = title,
                             style = MaterialTheme.typography.titleLarge,

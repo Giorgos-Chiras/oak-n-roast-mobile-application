@@ -22,7 +22,6 @@ import com.oaknroast.frontend.model.CouponDTOs.DTO.CouponDTO
 import com.oaknroast.frontend.model.CouponType
 import com.oaknroast.frontend.repository.CouponRepository
 import com.oaknroast.frontend.repository.UserRepository
-import com.oaknroast.frontend.ui.components.EnumSelectionField
 import com.oaknroast.frontend.ui.components.admin.SuccessDialog
 import com.oaknroast.frontend.ui.components.admin.dataManagement.coupon.AssignCouponToSelectedUsersDialog
 import com.oaknroast.frontend.ui.components.admin.dataManagement.coupon.CouponAssignDialog
@@ -30,6 +29,7 @@ import com.oaknroast.frontend.ui.components.admin.dataManagement.coupon.CouponEd
 import com.oaknroast.frontend.ui.components.admin.dataManagement.coupon.CouponManagementCard
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
+import com.oaknroast.frontend.ui.components.menu.CategoryFilterBar
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
@@ -142,6 +142,14 @@ fun CouponsManagementScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
+            CategoryFilterBar(
+                categories = CouponVisibilityFilter.entries.map { it.name },
+                selectedCategory = selectedFilter.name,
+                onCategorySelected = { selectedFilter = CouponVisibilityFilter.valueOf(it) }
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             TextField(
                 value = uiState.searchQuery,
                 onValueChange = viewModel::updateSearchQuery,
@@ -151,15 +159,6 @@ fun CouponsManagementScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            EnumSelectionField(
-                label = "Filter",
-                selectedValue = selectedFilter.name,
-                options = CouponVisibilityFilter.entries.map { it.name },
-                onValueSelected = { selectedFilter = CouponVisibilityFilter.valueOf(it) },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

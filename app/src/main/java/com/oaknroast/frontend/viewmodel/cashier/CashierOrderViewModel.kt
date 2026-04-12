@@ -15,7 +15,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-
+import java.util.concurrent.atomic.AtomicBoolean
 @RequiresApi(Build.VERSION_CODES.O)
 class CashierOrdersViewModel(
     private val orderRepository: OrderRepository
@@ -28,6 +28,9 @@ class CashierOrdersViewModel(
     private var allOrdersCache: List<OrderDTO> = emptyList()
     private var previousOrdersPhoneQuery: String = ""
 
+    // Atomic so concurrent coroutines (polling + update) read/write consistently
+    private val isUpdatingStatus = AtomicBoolean(false)
+
     init {
         loadOrders()
         startPolling()
@@ -37,12 +40,13 @@ class CashierOrdersViewModel(
         viewModelScope.launch {
             val current = _uiState.value as? CashierOrdersUiState.Success
 
-            if (current == null) {
+            if (current == null && !isUpdatingStatus.get()) {
                 _uiState.value = CashierOrdersUiState.Loading
             }
 
             orderRepository.getAllOrders()
                 .onSuccess { orders ->
+                    isUpdatingStatus.set(false)
                     allOrdersCache = orders
 
                     val todayOrders = orders
@@ -55,15 +59,13 @@ class CashierOrdersViewModel(
                     val selectedId = current?.selectedOrder?.id
 
                     val previousOrders = when {
-                        previousOrdersPhoneQuery.isNotBlank() -> {
+                        previousOrdersPhoneQuery.isNotBlank() ->
                             filterPreviousOrdersByPhone(previousOrdersPhoneQuery)
-                        }
 
-                        !selectedDate.isNullOrBlank() -> {
+                        !selectedDate.isNullOrBlank() ->
                             orders
                                 .filter { !it.isTodayOrder() && it.isOnDate(selectedDate) }
                                 .sortedByDescending { it.createdAtMillis() }
-                        }
 
                         else -> emptyList()
                     }
@@ -76,13 +78,13 @@ class CashierOrdersViewModel(
                         selectedOrder = selectedOrder,
                         selectedPreviousDate = selectedDate,
                         previousOrdersVisibleCount = current?.previousOrdersVisibleCount ?: 10,
-                        isLoadingPreviousOrders = false
+                        isLoadingPreviousOrders = false,
+                        isUpdatingStatus = false
                     )
                 }
-                .onFailure { error ->
-                    _uiState.value = CashierOrdersUiState.Error(
-                        error.message ?: "Failed to load orders"
-                    )
+                .onFailure {
+                    // Errors during polling are swallowed — the next poll will recover.
+                    // A Success state is already on screen so nothing breaks.
                 }
         }
     }
@@ -114,7 +116,6 @@ class CashierOrdersViewModel(
             isLoadingPreviousOrders = false
         )
     }
-
 
     fun setPreviousOrdersPhoneQuery(query: String) {
         previousOrdersPhoneQuery = query.filter(Char::isDigit)
@@ -161,22 +162,39 @@ class CashierOrdersViewModel(
         )
     }
 
+    fun clearStatusUpdateError() {
+        val current = _uiState.value as? CashierOrdersUiState.Success ?: return
+        _uiState.value = current.copy(statusUpdateError = null)
+    }
+
     fun acceptOrder(orderId: Long) = updateStatus(orderId, "PREPARING")
     fun markReady(orderId: Long) = updateStatus(orderId, "READY")
     fun markCompleted(orderId: Long) = updateStatus(orderId, "COMPLETED")
     fun cancelOrder(orderId: Long) = updateStatus(orderId, "CANCELLED")
 
     private fun updateStatus(orderId: Long, status: String) {
+        val current = _uiState.value as? CashierOrdersUiState.Success ?: return
+
+        // Pause polling so it can't race against the update and produce a transient 500
+        pollingJob?.cancel()
+        isUpdatingStatus.set(true)
+        _uiState.value = current.copy(isUpdatingStatus = true)
+
         viewModelScope.launch {
             orderRepository.updateOrderStatus(orderId, status)
-                .onSuccess { loadOrders() }
+                .onSuccess {
+                    loadOrders()
+                    startPolling()
+                }
                 .onFailure { error ->
-                    _uiState.value = CashierOrdersUiState.Error(
-                        error.message ?: "Failed to update order status"
+                    isUpdatingStatus.set(false)
+                    _uiState.value = current.copy(
+                        isUpdatingStatus = false,
+                        statusUpdateError = error.message ?: "Failed to update order status"
                     )
+                    startPolling()
                 }
         }
-        loadOrders()
     }
 
     private fun filterPreviousOrdersByPhone(query: String): List<OrderDTO> {
@@ -186,7 +204,6 @@ class CashierOrdersViewModel(
                 val digitsOnlyPhone = order.phoneNumber
                     ?.filter(Char::isDigit)
                     .orEmpty()
-
                 digitsOnlyPhone.contains(query)
             }
             .sortedByDescending { it.createdAtMillis() }

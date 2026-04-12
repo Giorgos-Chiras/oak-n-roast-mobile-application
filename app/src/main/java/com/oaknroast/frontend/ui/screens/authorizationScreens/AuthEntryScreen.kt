@@ -1,22 +1,41 @@
 package com.oaknroast.frontend.ui.screens.authorizationScreens
 
+import android.Manifest
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
+import com.google.accompanist.permissions.shouldShowRationale
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 import com.oaknroast.frontend.ui.components.images.OakDrinkLogo
 import com.oaknroast.frontend.ui.components.images.OakOrangeText
 import com.oaknroast.frontend.ui.theme.Background
-
+@OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun AuthEntryScreen(
     onLoginClick: () -> Unit,
     onRegisterClick: () -> Unit
 ) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val permissionState = rememberPermissionState(
+            permission = Manifest.permission.POST_NOTIFICATIONS
+        )
+
+        LaunchedEffect(Unit) {
+            if (!permissionState.status.isGranted && !permissionState.status.shouldShowRationale) {
+                permissionState.launchPermissionRequest()
+            }
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()

@@ -7,27 +7,23 @@ import com.oaknroast.backend.cashback.repository.CashbackTransactionRepository
 import com.oaknroast.backend.coupons.model.Coupon
 import com.oaknroast.backend.coupons.repository.CouponTransactionRepository
 import com.oaknroast.backend.menu.model.MenuItem
-import com.oaknroast.backend.order.model.Order
-import com.oaknroast.backend.order.model.OrderItem
-import com.oaknroast.backend.order.repository.OrderItemRepository
+import com.oaknroast.backend.order.enums.OrderStatus
 import com.oaknroast.backend.order.repository.OrderRepository
 import com.oaknroast.backend.user.exception.UserNotFoundException
 import com.oaknroast.backend.user.repository.UserRepository
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 
-
 @Service
 class AdminAnalyticsServiceImpl(
     private val orderRepository: OrderRepository,
-    private val orderItemRepository: OrderItemRepository,
     private val couponTransactionRepository: CouponTransactionRepository,
     private val cashbackTransactionRepository: CashbackTransactionRepository,
     private val userRepository: UserRepository
 ) : AdminAnalyticsService {
 
     override fun getTotalSpending(): BigDecimal {
-        return orderRepository.findAll()
+        return orderRepository.findByOrderStatus(OrderStatus.COMPLETED)
             .fold(BigDecimal.ZERO) { acc, order -> acc + order.finalAmount }
     }
 
@@ -40,8 +36,10 @@ class AdminAnalyticsServiceImpl(
     override fun getOverallMostOrderedItem(): MenuItem? {
         val counts = mutableMapOf<MenuItem, Long>()
 
-        for (orderItem in orderItemRepository.findAll()) {
-            counts[orderItem.menuItem] = (counts[orderItem.menuItem] ?: 0L) + orderItem.quantity.toLong()
+        for (order in orderRepository.findByOrderStatus(OrderStatus.COMPLETED)) {
+            for (orderItem in order.items) {
+                counts[orderItem.menuItem] = (counts[orderItem.menuItem] ?: 0L) + orderItem.quantity.toLong()
+            }
         }
 
         return counts.maxByOrNull { it.value }?.key
@@ -50,14 +48,15 @@ class AdminAnalyticsServiceImpl(
     override fun getOrderItemCountInAllOrders(): List<Pair<OrderedItemSanitized, Long>> {
         val counts = mutableMapOf<OrderedItemSanitized, Long>()
 
-        for (orderItem in orderItemRepository.findAll()) {
-            val sanitized = OrderedItemSanitized(
-                menuItem = orderItem.menuItem,
-                customizations = emptyList(),
-                quantity = 0
-            )
-
-            counts[sanitized] = (counts[sanitized] ?: 0L) + orderItem.quantity.toLong()
+        for (order in orderRepository.findByOrderStatus(OrderStatus.COMPLETED)) {
+            for (orderItem in order.items) {
+                val sanitized = OrderedItemSanitized(
+                    menuItem = orderItem.menuItem,
+                    customizations = emptyList(),
+                    quantity = 0
+                )
+                counts[sanitized] = (counts[sanitized] ?: 0L) + orderItem.quantity.toLong()
+            }
         }
 
         return counts.entries
@@ -80,7 +79,7 @@ class AdminAnalyticsServiceImpl(
     override fun getOverallMostCommonOrder(): List<OrderedItemSanitized>? {
         val counts = mutableMapOf<List<OrderedItemSanitized>, Long>()
 
-        for (order in orderRepository.findAll()) {
+        for (order in orderRepository.findByOrderStatus(OrderStatus.COMPLETED)) {
             val normalizedOrder = order.items
                 .map {
                     OrderedItemSanitized(
@@ -104,7 +103,7 @@ class AdminAnalyticsServiceImpl(
     override fun getUserSpending(userId: Long): BigDecimal {
         validateUserExists(userId)
 
-        return orderRepository.findOrderByUserId(userId)
+        return orderRepository.findByOrderStatusAndUserId(OrderStatus.COMPLETED, userId)
             .fold(BigDecimal.ZERO) { acc, order -> acc + order.finalAmount }
     }
 
@@ -120,10 +119,11 @@ class AdminAnalyticsServiceImpl(
         validateUserExists(userId)
 
         val counts = mutableMapOf<MenuItem, Long>()
-        val userOrderItems = getOrderItemsByUserId(userId)
 
-        for (orderItem in userOrderItems) {
-            counts[orderItem.menuItem] = (counts[orderItem.menuItem] ?: 0L) + orderItem.quantity.toLong()
+        for (order in orderRepository.findByOrderStatusAndUserId(OrderStatus.COMPLETED, userId)) {
+            for (orderItem in order.items) {
+                counts[orderItem.menuItem] = (counts[orderItem.menuItem] ?: 0L) + orderItem.quantity.toLong()
+            }
         }
 
         return counts.maxByOrNull { it.value }?.key
@@ -143,17 +143,8 @@ class AdminAnalyticsServiceImpl(
             .map { it.key to it.value }
     }
 
-    private fun getOrderItemsByUserId(userId: Long): List<OrderItem> {
-        val orders: List<Order> = orderRepository.findOrderByUserId(userId)
-
-        return orders.flatMap { order ->
-            orderItemRepository.findOrderItemsByOrderId(order.id!!)
-        }
-    }
-
     private fun validateUserExists(userId: Long) {
-        val exists = userRepository.existsById(userId)
-        if (!exists) {
+        if (!userRepository.existsById(userId)) {
             throw UserNotFoundException(userId)
         }
     }

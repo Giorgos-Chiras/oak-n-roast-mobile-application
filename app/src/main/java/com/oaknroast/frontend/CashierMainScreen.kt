@@ -338,10 +338,7 @@ fun CashierMainScreen(
 
                         CashierTab.ORDERS -> {
                             CashierOrdersScreen(
-                                viewModel = cashierOrdersViewModel,
-                                onFindPreviousOrdersClick = {
-                                    selectedTab = CashierTab.PREVIOUS_ORDERS
-                                }
+                                viewModel = cashierOrdersViewModel
                             )
                         }
 
@@ -361,7 +358,8 @@ fun CashierMainScreen(
                                 isAdminView = false,
                                 onSwitchToAdmin = onSwitchToAdmin,
                                 savedOrderRepository = savedOrderRepository,
-                                activeOrderViewModel = activeOrderViewModel
+                                activeOrderViewModel = activeOrderViewModel,
+                                couponRepository = couponRepository
 
                             )
                         }

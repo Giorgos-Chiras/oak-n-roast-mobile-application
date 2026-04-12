@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
@@ -36,15 +37,21 @@ fun OngoingOrderBanner(
     val canCancel = status.uppercase() in setOf("PENDING", "PREPARING")
     val canSave = status.uppercase() != "CANCELLED" && !order.isSaved
 
+    val cardShape = RoundedCornerShape(24.dp)
+
     Card(
         modifier = modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                shape = cardShape
+                clip = true
+            }
             .clickable(onClick = onViewOrderClick),
-        shape = RoundedCornerShape(24.dp),
+        shape = cardShape,
         colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
         border = BorderStroke(1.5.dp, OakOrange.copy(alpha = 0.45f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
+    ){
         Column(
             modifier = Modifier.padding(18.dp)
         ) {
