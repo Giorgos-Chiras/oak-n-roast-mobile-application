@@ -15,13 +15,6 @@ fun NewsFeedScreen() {
     }
 }
 
-@Composable
-fun StoreInfoScreen() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Store Info", style = MaterialTheme.typography.headlineMedium)
-    }
-}
-
 
 @Composable
 fun AdminNewsFeedScreen() {

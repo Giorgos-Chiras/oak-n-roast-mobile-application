@@ -31,9 +31,11 @@ import com.oaknroast.frontend.repository.*
 import com.oaknroast.frontend.ui.OrdersFlowScreen
 import com.oaknroast.frontend.ui.components.AppBackground
 import com.oaknroast.frontend.ui.components.orders.CancelOrderDialog
+import com.oaknroast.frontend.ui.components.storeInfo.StoreInfoScreen
 import com.oaknroast.frontend.ui.navigation.MainTab
-import com.oaknroast.frontend.ui.screens.AccountSettingsScreen
+import com.oaknroast.frontend.ui.screens.account.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.HomeScreen
+import com.oaknroast.frontend.ui.screens.NewsFeedScreen
 //import com.oaknroast.frontend.ui.screens.NewsFeedScreen
 import com.oaknroast.frontend.ui.screens.StoreInfoScreen
 import com.oaknroast.frontend.ui.screens.cashbackScreens.CashbackViewModel
@@ -45,6 +47,8 @@ import com.oaknroast.frontend.ui.screens.menu.MenuScreen
 import com.oaknroast.frontend.ui.screens.menu.MenuViewModel
 import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModel
 import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModelFactory
+import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModel
+import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModelFactory
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
 import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedScreen
@@ -64,6 +68,7 @@ fun CustomerMainScreen(
     authRepository: AuthRepository,
     couponRepository: CouponRepository,
     savedOrderRepository: SavedOrderRepository,
+    storeInfoRepository: StoreInfoRepository,
     newsFeedRepository: NewsFeedRepository,
     userId: Long,
     onViewOrderDetails: (OrderDTO) -> Unit,
@@ -92,6 +97,12 @@ fun CustomerMainScreen(
         val savedOrdersViewModel: SavedOrdersViewModel = viewModel(
             factory = SavedOrdersViewModelFactory(
                 repository = savedOrderRepository
+            )
+        )
+
+        val storeInfoViewModel: StoreInfoViewModel = viewModel(
+            factory = StoreInfoViewModelFactory(
+                repository = storeInfoRepository
             )
         )
 
@@ -251,7 +262,9 @@ fun CustomerMainScreen(
                             )
                         }
 
-                        MainTab.STORE_INFO -> StoreInfoScreen()
+                        MainTab.STORE_INFO -> StoreInfoScreen(
+                            viewModel = storeInfoViewModel,
+                        )
 
                         MainTab.HOME -> {
                             val savedOrdersUiState by savedOrdersViewModel.uiState.collectAsState()

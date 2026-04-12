@@ -65,6 +65,7 @@ fun OakNRoastApp() {
     val couponApi = remember { retrofit.create(CouponApiService::class.java) }
     val savedOrdersApi = remember { retrofit.create(SavedOrderApiService::class.java) }
     val analyticsApi = remember { retrofit.create(AdminAnalyticsApiService::class.java) }
+    val storeInfoApi = remember { retrofit.create(StoreInfoApiService::class.java) }
     val newsFeedApi = remember { retrofit.create(NewsFeedApiService::class.java) }
 
     val authRepository = remember { AuthRepository(authApi) }
@@ -77,6 +78,7 @@ fun OakNRoastApp() {
     val couponRepository = remember { CouponRepository(couponApi) }
     val savedOrderRepository = remember { SavedOrderRepository(savedOrdersApi) }
     val analyticsRepository = remember { AdminAnalyticsRepository(analyticsApi) }
+    val storeInfoRepository = remember { StoreInfoRepository(storeInfoApi) }
     val newsFeedRepository = remember { NewsFeedRepository(newsFeedApi) }
 
     val authViewModel = remember {
@@ -318,6 +320,8 @@ fun OakNRoastApp() {
                         orderRepository = orderRepository,
                         savedOrderRepository = savedOrderRepository,
                         couponRepository = couponRepository,
+                        storeInfoRepository = storeInfoRepository
+                        couponRepository = couponRepository,
                         newsFeedRepository = newsFeedRepository,
                         newsFeedViewModel = newsFeedViewModel
                     )
@@ -368,7 +372,8 @@ fun OakNRoastApp() {
                     },
                     savedOrderRepository = savedOrderRepository,
                     activeOrderViewModel = activeOrderViewModel,
-                    analyticsRepository = analyticsRepository
+                    analyticsRepository = analyticsRepository,
+                    storeInfoRepository = storeInfoRepository
                 )
             }
 

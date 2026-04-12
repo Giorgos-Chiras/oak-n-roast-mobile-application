@@ -88,6 +88,17 @@ class StoreInfoController(
     }
 
     @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/{id}/toggle-closed")
+    fun toggleStoreClosed(@PathVariable id: Long): ResponseEntity<StoreInfoDTO> {
+        return try {
+            val updated = storeInfoService.toggleStoreClosed(id)
+            ResponseEntity.ok(updated)
+        } catch (e: StoreInfoNotFoundException) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND).build()
+        }
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     fun deleteStoreInfo(@PathVariable id: Long): ResponseEntity<Void> {
         return try {

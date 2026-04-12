@@ -1,4 +1,4 @@
-package com.oaknroast.frontend.ui.screens
+package com.oaknroast.frontend.ui.screens.account
 
 import OakHeader
 import OrderDTO
@@ -26,7 +26,6 @@ import com.oaknroast.frontend.ui.components.AccountSettingsOptionButton
 import com.oaknroast.frontend.ui.components.admin.SuccessDialog
 import com.oaknroast.frontend.ui.components.savedOrder.DeleteSavedOrderDialog
 import com.oaknroast.frontend.ui.components.savedOrder.ReorderSavedOrderDialog
-import com.oaknroast.frontend.ui.screens.account.AccountRedeemedCouponsScreen
 import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
 import com.oaknroast.frontend.viewmodel.coupon.CouponViewModel
 import com.oaknroast.frontend.viewmodel.coupon.CouponViewModelFactory

@@ -1,9 +1,23 @@
+import java.util.*
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.gms.google-services")
 }
+
+
+val secretsProperties = Properties().apply {
+    val secretsFile = rootProject.file("secrets.properties")
+    if (secretsFile.exists()) {
+        secretsFile.inputStream().use { load(it) }
+    }
+
+}
+
+val mapsApiKey = secretsProperties.getProperty("MAPS_API_KEY", "")
+println("MAPS_API_KEY loaded: ${mapsApiKey.isNotBlank()}")
 
 android {
     namespace = "com.oaknroast.frontend"
@@ -17,7 +31,12 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+
     }
+
+
 
     buildTypes {
         release {
@@ -100,7 +119,7 @@ dependencies {
 
     implementation("com.google.mlkit:barcode-scanning:17.2.0")
     implementation("com.google.accompanist:accompanist-permissions:0.34.0")
-
+    implementation("com.google.maps.android:maps-compose:6.4.4")
 
 
 

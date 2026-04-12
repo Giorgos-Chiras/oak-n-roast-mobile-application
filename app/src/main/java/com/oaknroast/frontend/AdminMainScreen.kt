@@ -28,8 +28,8 @@ import com.oaknroast.frontend.repository.*
 import com.oaknroast.frontend.ui.AdminTab
 import com.oaknroast.frontend.ui.components.AccountSettings.AccountSettingsSection
 import com.oaknroast.frontend.ui.components.AppBackground
-import com.oaknroast.frontend.ui.screens.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.AdminNewsFeedScreen
+import com.oaknroast.frontend.ui.screens.account.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.admin.analytics.AnalyticsScreen
 import com.oaknroast.frontend.ui.screens.admin.dataManagement.DataManagementScreen
 import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
@@ -50,6 +50,7 @@ fun AdminMainScreen(
     orderRepository: OrderRepository,
     savedOrderRepository: SavedOrderRepository,
     analyticsRepository: AdminAnalyticsRepository,
+    storeInfoRepository: StoreInfoRepository,
     activeOrderViewModel: ActiveOrderViewModel,
     currentUserId: Long?,
     onLogout: () -> Unit,
@@ -210,7 +211,8 @@ fun AdminMainScreen(
                                 menuItemRepository = menuItemRepository,
                                 customizationRepository = customizationRepository,
                                 couponRepository = couponRepository,
-                                userRepository = userRepository
+                                userRepository = userRepository,
+                                storeInfoRepository = storeInfoRepository
                             )
                         }
 

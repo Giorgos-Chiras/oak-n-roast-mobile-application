@@ -21,8 +21,8 @@ import com.oaknroast.frontend.model.MenuItemCategory
 import com.oaknroast.frontend.model.MenuItemDTOs.MenuItemDTO
 import com.oaknroast.frontend.model.MenuItemTypes
 import com.oaknroast.frontend.repository.MenuItemRepository
-import com.oaknroast.frontend.ui.components.admin.MenuItemEditorDialog
-import com.oaknroast.frontend.ui.components.admin.MenuItemManagementCard
+import com.oaknroast.frontend.ui.components.admin.dataManagement.menuItem.MenuItemEditorDialog
+import com.oaknroast.frontend.ui.components.admin.dataManagement.menuItem.MenuItemManagementCard
 import com.oaknroast.frontend.ui.components.admin.SuccessDialog
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton

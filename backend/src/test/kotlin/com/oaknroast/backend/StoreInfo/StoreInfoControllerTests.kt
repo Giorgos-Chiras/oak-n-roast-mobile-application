@@ -83,6 +83,7 @@ class StoreInfoControllerTests {
         assertThat(storeInfoDTO.address).isEqualTo("Archiepiskopou Makariou III")
         assertThat(storeInfoDTO.openingHours).isEqualTo("Mon-Fri 06:00-17:00, Sat 07:00-17:00, Sun 08:00-14:00")
         assertThat(storeInfoDTO.cashbackRate).isEqualByComparingTo("5.0")
+        assertThat(storeInfoDTO.isClosed).isTrue()
     }
 
     @Test
@@ -99,6 +100,7 @@ class StoreInfoControllerTests {
         assertThat(storeInfoDTO).isNotNull
         assertThat(storeInfoDTO!!.id).isEqualTo(1)
         assertThat(storeInfoDTO.name).isEqualTo("Oak n Roast")
+        assertThat(storeInfoDTO.isClosed).isTrue()
     }
 
     @Test
@@ -150,7 +152,8 @@ class StoreInfoControllerTests {
             name = "New Coffee Shop",
             address = "456 Oak Ave",
             openingHours = "Mon-Sun 7am-10pm",
-            cashbackRate = BigDecimal("3.0")
+            cashbackRate = BigDecimal("3.0"),
+            isClosed = true
         )
 
         val response = restTemplate.exchange(
@@ -168,6 +171,7 @@ class StoreInfoControllerTests {
         assertThat(created.address).isEqualTo("456 Oak Ave")
         assertThat(created.openingHours).isEqualTo("Mon-Sun 7am-10pm")
         assertThat(created.cashbackRate).isEqualByComparingTo("3.0")
+        assertThat(created.isClosed).isTrue()
 
         val count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM store_info", Int::class.java)
         if (count != null) {
@@ -182,7 +186,8 @@ class StoreInfoControllerTests {
             name = "New Coffee Shop",
             address = "456 Oak Ave",
             openingHours = "Mon-Sun 7am-10pm",
-            cashbackRate = BigDecimal("3.0")
+            cashbackRate = BigDecimal("3.0"),
+            isClosed = true
         )
 
         val response = restTemplate.exchange(
@@ -202,7 +207,8 @@ class StoreInfoControllerTests {
             name = "Another Shop",
             address = "456 Oak Ave",
             openingHours = "Mon-Sun 7am-10pm",
-            cashbackRate = BigDecimal("3.0")
+            cashbackRate = BigDecimal("3.0"),
+            isClosed = true
         )
 
         val response = restTemplate.exchange(
@@ -222,7 +228,7 @@ class StoreInfoControllerTests {
             name = "Updated Name",
             address = "Updated Address",
             openingHours = "Mon-Sun 24/7",
-            cashbackRate = BigDecimal("10.0")
+            cashbackRate = BigDecimal("10.0"),
         )
 
         val response = restTemplate.exchange(
@@ -248,7 +254,7 @@ class StoreInfoControllerTests {
             name = "New Name Only",
             address = null,
             openingHours = null,
-            cashbackRate = null
+            cashbackRate = null,
         )
 
         val response = restTemplate.exchange(
@@ -265,6 +271,7 @@ class StoreInfoControllerTests {
         assertThat(updated.address).isEqualTo("Archiepiskopou Makariou III")
         assertThat(updated.openingHours).isEqualTo("Mon-Fri 06:00-17:00, Sat 07:00-17:00, Sun 08:00-14:00")
         assertThat(updated.cashbackRate).isEqualByComparingTo("5.0")
+        assertThat(updated.isClosed).isTrue()
     }
 
     @Test
@@ -274,7 +281,7 @@ class StoreInfoControllerTests {
             name = "New Name Only",
             address = null,
             openingHours = null,
-            cashbackRate = null
+            cashbackRate = null,
         )
 
         val response = restTemplate.exchange(
@@ -294,7 +301,7 @@ class StoreInfoControllerTests {
             name = "",
             address = null,
             openingHours = null,
-            cashbackRate = null
+            cashbackRate = null,
         )
 
         val response = restTemplate.exchange(
@@ -314,7 +321,7 @@ class StoreInfoControllerTests {
             name = null,
             address = null,
             openingHours = null,
-            cashbackRate = BigDecimal("150.0")
+            cashbackRate = BigDecimal("150.0"),
         )
 
         val response = restTemplate.exchange(
@@ -334,7 +341,7 @@ class StoreInfoControllerTests {
             name = "Test",
             address = null,
             openingHours = null,
-            cashbackRate = null
+            cashbackRate = null,
         )
 
         val response = restTemplate.exchange(
@@ -345,6 +352,57 @@ class StoreInfoControllerTests {
         )
 
         assertEquals(HttpStatus.NOT_FOUND, response.statusCode)
+    }
+
+    @Test
+    fun shouldToggleStoreClosedStatus() {
+        val toggleResponse = restTemplate.exchange(
+            "/store-info/1/toggle-closed",
+            HttpMethod.PUT,
+            adminEntity(),
+            StoreInfoDTO::class.java
+        )
+
+        assertThat(toggleResponse.statusCode).isEqualTo(HttpStatus.OK)
+        val toggled = toggleResponse.body
+        assertThat(toggled).isNotNull
+        assertThat(toggled!!.id).isEqualTo(1)
+        assertThat(toggled.isClosed).isFalse()
+
+        val getResponse = restTemplate.exchange(
+            "/store-info/1",
+            HttpMethod.GET,
+            customerEntity(),
+            StoreInfoDTO::class.java
+        )
+
+        assertThat(getResponse.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(getResponse.body).isNotNull
+        assertThat(getResponse.body!!.isClosed).isFalse()
+    }
+
+    @Test
+    fun customerShouldNotToggleStoreClosedStatus() {
+        val response = restTemplate.exchange(
+            "/store-info/1/toggle-closed",
+            HttpMethod.PUT,
+            customerEntity(),
+            String::class.java
+        )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+    }
+
+    @Test
+    fun shouldReturnNotFoundWhenTogglingNonExistentStore() {
+        val response = restTemplate.exchange(
+            "/store-info/999/toggle-closed",
+            HttpMethod.PUT,
+            adminEntity(),
+            String::class.java
+        )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
     }
 
     @Test

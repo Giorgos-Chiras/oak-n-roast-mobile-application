@@ -7,10 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import com.oaknroast.frontend.repository.CouponRepository
-import com.oaknroast.frontend.repository.CustomizationRepository
-import com.oaknroast.frontend.repository.MenuItemRepository
-import com.oaknroast.frontend.repository.UserRepository
+import com.oaknroast.frontend.repository.*
 import com.oaknroast.frontend.ui.screens.admin.dataManagement.customization.CustomizationsManagementScreen
 import com.oaknroast.frontend.ui.screens.admin.dataManagement.user.UsersDataManagementScreen
 
@@ -20,6 +17,7 @@ fun DataManagementScreen(
     menuItemRepository: MenuItemRepository,
     customizationRepository: CustomizationRepository,
     couponRepository: CouponRepository,
+    storeInfoRepository: StoreInfoRepository,
     userRepository: UserRepository
 ) {
     var currentSection by remember { mutableStateOf(AdminDataManagementSection.HOME) }
@@ -72,7 +70,8 @@ fun DataManagementScreen(
 
             AdminDataManagementSection.STORE_INFO -> {
                 StoreInfoManagementScreen(
-                    onBackClick = { currentSection = AdminDataManagementSection.HOME }
+                    onBackClick = { currentSection = AdminDataManagementSection.HOME },
+                    storeInfoRepository = storeInfoRepository
                 )
             }
         }

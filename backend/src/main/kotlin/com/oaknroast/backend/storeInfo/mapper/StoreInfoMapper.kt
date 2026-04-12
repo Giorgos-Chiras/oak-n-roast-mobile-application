@@ -1,30 +1,31 @@
 package com.oaknroast.backend.storeInfo.mapper
 
-import com.oaknroast.backend.storeInfo.DTO.StoreInfoUpdateDTO
 import com.oaknroast.backend.storeInfo.DTO.StoreInfoDTO
 import com.oaknroast.backend.storeInfo.model.StoreInfo
 import org.springframework.stereotype.Service
-import java.math.BigDecimal
 
 @Service
 class StoreInfoMapper {
+
     fun toDTO(storeInfo: StoreInfo): StoreInfoDTO {
-        val id: Long? = storeInfo.id
-        val name: String? = storeInfo.name
-        val address: String? = storeInfo.address
-        val openingHours: String? = storeInfo.openingHours
-        val cashbackRate: BigDecimal = storeInfo.cashbackRate
-        return StoreInfoDTO(id, name, address, openingHours, cashbackRate)
+        return StoreInfoDTO(
+            id = storeInfo.id,
+            name = storeInfo.name,
+            address = storeInfo.address,
+            openingHours = storeInfo.openingHours,
+            cashbackRate = storeInfo.cashbackRate,
+            isClosed = storeInfo.isClosed
+        )
     }
 
     fun toEntity(dto: StoreInfoDTO): StoreInfo {
         return StoreInfo(
-            id = null,
+            id = dto.id,
             name = dto.name,
             address = dto.address,
             openingHours = dto.openingHours,
-            cashbackRate = dto.cashbackRate
-
+            cashbackRate = dto.cashbackRate,
+            isClosed = dto.isClosed
         )
     }
 }

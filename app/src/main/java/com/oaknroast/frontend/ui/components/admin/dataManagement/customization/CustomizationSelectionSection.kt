@@ -1,4 +1,4 @@
-package com.oaknroast.frontend.ui.components.admin
+package com.oaknroast.frontend.ui.components.admin.dataManagement.customization
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.oaknroast.frontend.ui.components.admin.dataManagement.menuItem.formatEnumLabel
 import com.oaknroast.frontend.ui.theme.OakOrange
 
 
@@ -30,7 +31,7 @@ fun CustomizationsSelectionSection(
                 selected = selected,
                 onClick = { onToggle(customization) },
                 label = {
-                    Text(text = com.oaknroast.frontend.ui.components.admin.formatEnumLabel(customization))
+                    Text(text = formatEnumLabel(customization))
                 },
                 shape = RoundedCornerShape(16.dp),
                 colors = FilterChipDefaults.filterChipColors(
