@@ -2,7 +2,6 @@ package com.oaknroast.backend.storeInfo.service
 
 import com.oaknroast.backend.storeInfo.DTO.StoreInfoDTO
 import com.oaknroast.backend.storeInfo.DTO.StoreInfoUpdateDTO
-import com.oaknroast.backend.storeInfo.model.StoreInfo
 import java.math.BigDecimal
 
 interface StoreInfoService {
@@ -19,4 +18,5 @@ interface StoreInfoService {
 
     fun getCashbackRate(): BigDecimal
 
+    fun toggleStoreClosed(id: Long): StoreInfoDTO
 }

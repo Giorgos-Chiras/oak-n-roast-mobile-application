@@ -15,5 +15,6 @@ class StoreInfo (
     var name: String?,
     var address: String?,
     var openingHours: String?,
-    var cashbackRate: BigDecimal
+    var cashbackRate: BigDecimal,
+    var isClosed: Boolean = true,
 )

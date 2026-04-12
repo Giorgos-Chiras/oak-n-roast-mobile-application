@@ -6,5 +6,5 @@ class StoreInfoUpdateDTO(
     val name: String?,
     val address: String?,
     val openingHours: String?,
-    var cashbackRate: BigDecimal?
+    var cashbackRate: BigDecimal?,
 )

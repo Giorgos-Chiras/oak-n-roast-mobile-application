@@ -5,7 +5,6 @@ import com.oaknroast.backend.storeInfo.DTO.StoreInfoUpdateDTO
 import com.oaknroast.backend.storeInfo.exception.InvalidStoreDataException
 import com.oaknroast.backend.storeInfo.exception.StoreInfoNotFoundException
 import com.oaknroast.backend.storeInfo.mapper.StoreInfoMapper
-import com.oaknroast.backend.storeInfo.model.StoreInfo
 import com.oaknroast.backend.storeInfo.repository.StoreInfoRepository
 import com.oaknroast.backend.storeInfo.validator.StoreInfoValidator
 import org.springframework.stereotype.Service
@@ -24,7 +23,7 @@ class StoreInfoServiceImpl(
         return mapper.toDTO(storeInfo)
     }
 
-     fun findStoreInfoById(id: Long): StoreInfoDTO {
+    fun findStoreInfoById(id: Long): StoreInfoDTO {
         val storeInfo = repository.findStoreInfoById(id)
             .orElseThrow { StoreInfoNotFoundException(id) }
         return mapper.toDTO(storeInfo)
@@ -61,6 +60,16 @@ class StoreInfoServiceImpl(
         dto.address?.let { existing.address = it }
         dto.openingHours?.let { existing.openingHours = it }
         dto.cashbackRate?.let { existing.cashbackRate = it }
+
+        val saved = repository.save(existing)
+        return mapper.toDTO(saved)
+    }
+
+    override fun toggleStoreClosed(id: Long): StoreInfoDTO {
+        val existing = repository.findStoreInfoById(id)
+            .orElseThrow { StoreInfoNotFoundException(id) }
+
+        existing.isClosed = !existing.isClosed
 
         val saved = repository.save(existing)
         return mapper.toDTO(saved)
