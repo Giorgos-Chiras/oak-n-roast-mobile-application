@@ -1,4 +1,4 @@
-package com.oaknroast.frontend.ui.screens
+package com.oaknroast.frontend.ui.screens.account
 
 import OakHeader
 import androidx.compose.foundation.background

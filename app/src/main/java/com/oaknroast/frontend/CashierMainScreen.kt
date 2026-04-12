@@ -35,7 +35,7 @@ import com.oaknroast.frontend.ui.CashierScanFlowScreen
 import com.oaknroast.frontend.ui.components.AccountSettings.AccountSettingsSection
 import com.oaknroast.frontend.ui.components.AppBackground
 import com.oaknroast.frontend.ui.navigation.CashierTab
-import com.oaknroast.frontend.ui.screens.AccountSettingsScreen
+import com.oaknroast.frontend.ui.screens.account.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.cashier.CashierActionScreen
 import com.oaknroast.frontend.ui.screens.cashier.CashierOrdersScreen
 import com.oaknroast.frontend.ui.screens.cashier.CashierPreviousOrdersTabScreen
