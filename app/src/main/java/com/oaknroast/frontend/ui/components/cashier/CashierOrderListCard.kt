@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.orders.OrderStatusChip
 import com.oaknroast.frontend.ui.components.text.SubtitleText
@@ -29,6 +30,9 @@ fun CashierOrderListCard(
     onClick: (() -> Unit)? = null
 ) {
     val status = order.orderStatus.orEmpty()
+
+    val cardShape = RoundedCornerShape(28.dp)
+
 
     val statusColor = when (status.uppercase()) {
         "PENDING" -> OrderPending
@@ -49,7 +53,11 @@ fun CashierOrderListCard(
 
     val cardModifier = if (onClick != null) {
         Modifier
-            .fillMaxWidth()
+            .fillMaxWidth().
+                graphicsLayer {
+                    shape = cardShape
+                    clip = true
+                }
             .clickable(onClick = onClick)
     } else {
         Modifier.fillMaxWidth()
@@ -57,7 +65,7 @@ fun CashierOrderListCard(
 
     Card(
         modifier = cardModifier,
-        shape = RoundedCornerShape(28.dp),
+        shape = cardShape,
         colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
         border = BorderStroke(1.dp, statusColor.copy(alpha = 0.18f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)

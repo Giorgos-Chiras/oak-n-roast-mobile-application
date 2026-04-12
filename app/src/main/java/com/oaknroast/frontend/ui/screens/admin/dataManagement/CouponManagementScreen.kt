@@ -29,12 +29,19 @@ import com.oaknroast.frontend.ui.components.admin.dataManagement.coupon.CouponEd
 import com.oaknroast.frontend.ui.components.admin.dataManagement.coupon.CouponManagementCard
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
+import com.oaknroast.frontend.ui.components.menu.CategoryFilterBar
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.viewmodel.coupon.CouponsManagementViewModel
 import com.oaknroast.frontend.viewmodel.coupon.CouponsManagementViewModelFactory
 import java.time.LocalDate
+
+enum class CouponVisibilityFilter {
+    VALID,
+    EXPIRED_OR_INVALID,
+    ALL
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(Build.VERSION_CODES.O)
@@ -44,7 +51,6 @@ fun CouponsManagementScreen(
     userRepository: UserRepository,
     onBackClick: (() -> Unit)? = null
 ) {
-
     val viewModel: CouponsManagementViewModel = viewModel(
         factory = CouponsManagementViewModelFactory(couponRepository, userRepository)
     )
@@ -64,10 +70,13 @@ fun CouponsManagementScreen(
     var successDialogTitle by remember { mutableStateOf("") }
     var successDialogMessage by remember { mutableStateOf("") }
 
+    var selectedFilter by remember { mutableStateOf(CouponVisibilityFilter.VALID) }
+
     val filteredItems = uiState.items
         .filter { item ->
             val query = uiState.searchQuery.trim().lowercase()
-            if (query.isBlank()) {
+
+            val matchesSearch = if (query.isBlank()) {
                 true
             } else {
                 item.name.lowercase().contains(query) ||
@@ -75,21 +84,30 @@ fun CouponsManagementScreen(
                         item.redemptionDescription.lowercase().contains(query) ||
                         (item.description?.lowercase()?.contains(query) == true)
             }
+
+            val isExpired = item.expiryDate
+                ?.takeIf { it.isNotBlank() }
+                ?.let {
+                    try {
+                        LocalDate.parse(it).isBefore(LocalDate.now())
+                    } catch (_: Exception) {
+                        false
+                    }
+                } ?: false
+
+            val isValidAndNotExpired = item.valid && !isExpired
+            val isExpiredOrInvalid = !item.valid || isExpired
+
+            val matchesFilter = when (selectedFilter) {
+                CouponVisibilityFilter.VALID -> isValidAndNotExpired
+                CouponVisibilityFilter.EXPIRED_OR_INVALID -> isExpiredOrInvalid
+                CouponVisibilityFilter.ALL -> true
+            }
+
+            matchesSearch && matchesFilter
         }
         .sortedWith(
-            compareByDescending<CouponDTO> { item ->
-                val notExpired = item.expiryDate
-                    ?.takeIf { it.isNotBlank() }
-                    ?.let {
-                        try {
-                            !LocalDate.parse(it).isBefore(LocalDate.now())
-                        } catch (_: Exception) {
-                            false
-                        }
-                    } ?: true
-
-                item.valid && notExpired
-            }.thenBy { item ->
+            compareBy<CouponDTO> { item ->
                 item.expiryDate
                     ?.takeIf { it.isNotBlank() }
                     ?.let {
@@ -124,6 +142,14 @@ fun CouponsManagementScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
+            CategoryFilterBar(
+                categories = CouponVisibilityFilter.entries.map { it.name },
+                selectedCategory = selectedFilter.name,
+                onCategorySelected = { selectedFilter = CouponVisibilityFilter.valueOf(it) }
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             TextField(
                 value = uiState.searchQuery,
                 onValueChange = viewModel::updateSearchQuery,
@@ -132,6 +158,7 @@ fun CouponsManagementScreen(
             )
 
             Spacer(modifier = Modifier.height(16.dp))
+
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -175,7 +202,13 @@ fun CouponsManagementScreen(
                             .padding(top = 24.dp),
                         contentAlignment = Alignment.TopStart
                     ) {
-                        SubtitleText(text = "No coupons found")
+                        SubtitleText(
+                            text = when (selectedFilter) {
+                                CouponVisibilityFilter.VALID -> "No valid coupons found"
+                                CouponVisibilityFilter.EXPIRED_OR_INVALID -> "No expired or invalid coupons found"
+                                CouponVisibilityFilter.ALL -> "No coupons found"
+                            }
+                        )
                     }
                 }
 

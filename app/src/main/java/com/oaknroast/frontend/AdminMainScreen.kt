@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.oaknroast.frontend.BackHandler.HandleBackPress
 import com.oaknroast.frontend.repository.*
@@ -29,9 +30,11 @@ import com.oaknroast.frontend.ui.components.AccountSettings.AccountSettingsSecti
 import com.oaknroast.frontend.ui.components.AppBackground
 import com.oaknroast.frontend.ui.screens.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.AdminNewsFeedScreen
-import com.oaknroast.frontend.ui.screens.AnalyticsScreen
+import com.oaknroast.frontend.ui.screens.admin.analytics.AnalyticsScreen
 import com.oaknroast.frontend.ui.screens.admin.dataManagement.DataManagementScreen
 import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
+import com.oaknroast.frontend.viewmodel.Analytics.AnalyticsViewModel
+import com.oaknroast.frontend.viewmodel.Analytics.AnalyticsViewModelFactory
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
 
@@ -46,11 +49,11 @@ fun AdminMainScreen(
     authRepository: AuthRepository,
     orderRepository: OrderRepository,
     savedOrderRepository: SavedOrderRepository,
-    activeOrderViewModel : ActiveOrderViewModel,
+    analyticsRepository: AdminAnalyticsRepository,
+    activeOrderViewModel: ActiveOrderViewModel,
     currentUserId: Long?,
     onLogout: () -> Unit,
     onSwitchToCashier: () -> Unit,
-
 ) {
     AppBackground {
         var selectedTab by remember { mutableStateOf(AdminTab.NEWS_POST) }
@@ -64,6 +67,15 @@ fun AdminMainScreen(
             )
         )
 
+        val analyticsViewModel: AnalyticsViewModel = viewModel(
+            key = "analytics_$currentUserId",
+            factory = AnalyticsViewModelFactory(
+                analyticsRepository = analyticsRepository,
+                userRepository = userRepository
+            )
+        )
+
+        val analyticsUiState by analyticsViewModel.uiState.collectAsStateWithLifecycle()
 
         val handleBack = {
             when {
@@ -96,7 +108,7 @@ fun AdminMainScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         ModernNavIcon(
@@ -111,7 +123,15 @@ fun AdminMainScreen(
                             icon = Icons.Default.Analytics,
                             contentDescription = "Analytics",
                             selected = selectedTab == AdminTab.ANALYTICS,
-                            onClick = { selectedTab = AdminTab.ANALYTICS },
+                            onClick = {
+                                selectedTab = AdminTab.ANALYTICS
+                                if (analyticsUiState.allAnalytics == null &&
+                                    analyticsUiState.userAnalytics == null &&
+                                    !analyticsUiState.isLoading
+                                ) {
+                                    analyticsViewModel.loadAllAnalytics()
+                                }
+                            },
                             tint = MaterialTheme.colorScheme.onPrimary
                         )
 
@@ -171,7 +191,18 @@ fun AdminMainScreen(
                         }
 
                         AdminTab.ANALYTICS -> {
-                            AnalyticsScreen()
+                            AnalyticsScreen(
+                                uiState = analyticsUiState,
+                                onPhoneNumberChange = analyticsViewModel::onPhoneNumberChange,
+                                onCountryChange = analyticsViewModel::onCountryChange,
+                                onLoadAllAnalytics = analyticsViewModel::loadAllAnalytics,
+                                onLoadUserAnalytics = analyticsViewModel::loadUserAnalytics,
+                                onHideWidget = analyticsViewModel::hideWidget,
+                                onUnhideWidget = analyticsViewModel::unhideWidget,
+                                onDismissError = analyticsViewModel::dismissError,
+                                onDismissReportMessage = analyticsViewModel::dismissReportMessage,
+                                onCreateReport = analyticsViewModel::createReport
+                            )
                         }
 
                         AdminTab.DATA_MANAGEMENT -> {
@@ -190,6 +221,7 @@ fun AdminMainScreen(
                                 onAccountDeleted = onLogout,
                                 orderRepository = orderRepository,
                                 authRepository = authRepository,
+                                couponRepository = couponRepository,
                                 isAdminView = true,
                                 onSwitchToCashier = onSwitchToCashier,
                                 savedOrderRepository = savedOrderRepository,

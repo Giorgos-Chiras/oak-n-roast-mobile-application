@@ -1,11 +1,12 @@
 package com.oaknroast.backend.adminAnalytics.DTO
 
+import com.oaknroast.backend.menu.DTO.MenuItemDTO
 import java.math.BigDecimal
-import com.oaknroast.backend.menu.model.MenuItem
 
-class UserAnalyticsDTO(
-    val totalSpending: BigDecimal?,
-    val redeemedCashbackTotal: BigDecimal?,
-    val mostOrderedItem: MenuItem?,
-    val individualCouponUsage: List<CouponUsage>
+
+data class UserAnalyticsDTO(
+    val totalSpending: BigDecimal,
+    val redeemedCashbackTotal: BigDecimal,
+    val mostOrderedItem: MenuItemDTO?,
+    val individualCouponUsage: List<CouponUsageDTO>
 )

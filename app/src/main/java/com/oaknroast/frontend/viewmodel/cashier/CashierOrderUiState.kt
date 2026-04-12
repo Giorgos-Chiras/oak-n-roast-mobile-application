@@ -14,7 +14,9 @@ sealed class CashierOrdersUiState {
         val selectedOrder: OrderDTO? = null,
         val selectedPreviousDate: String? = LocalDate.now().toString(),
         val previousOrdersVisibleCount: Int = 10,
-        val isLoadingPreviousOrders: Boolean = false
+        val isLoadingPreviousOrders: Boolean = false,
+        val isUpdatingStatus: Boolean = false,
+        val statusUpdateError: String? = null
     ) : CashierOrdersUiState()
 
     data class Error(val message: String) : CashierOrdersUiState()

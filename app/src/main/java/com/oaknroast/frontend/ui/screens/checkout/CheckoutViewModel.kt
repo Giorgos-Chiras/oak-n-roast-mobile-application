@@ -33,6 +33,18 @@ class CheckoutViewModel(
         _uiState.value = _uiState.value.copy(error = null)
     }
 
+    fun showPlaceOrderConfirmation() {
+        _uiState.value = _uiState.value.copy(
+            showPlaceOrderConfirmationDialog = true
+        )
+    }
+
+    fun hidePlaceOrderConfirmation() {
+        _uiState.value = _uiState.value.copy(
+            showPlaceOrderConfirmationDialog = false
+        )
+    }
+
     fun dismissConfirmation() {
         _uiState.value = _uiState.value.copy(
             showConfirmationDialog = false,
@@ -48,28 +60,41 @@ class CheckoutViewModel(
         onSuccess: (OrderDTO) -> Unit
     ) {
         if (hasActiveOrder) {
-            _uiState.update { it.copy(error = "You already have an active order. Cancel it before placing a new one.") }
+            _uiState.update {
+                it.copy(
+                    error = "You already have an active order. Cancel it before placing a new one.",
+                    showPlaceOrderConfirmationDialog = false
+                )
+            }
             return
         }
+
         val pickupTime = _uiState.value.selectedPickupTime
+
         Log.d("Pickup Time", pickupTime.toString())
         Log.d("Current Pickup Time", LocalDateTime.now().toString())
 
-
         if (cartItems.isEmpty()) {
-            _uiState.value = _uiState.value.copy(error = "Your cart is empty.")
+            _uiState.value = _uiState.value.copy(
+                error = "Your cart is empty.",
+                showPlaceOrderConfirmationDialog = false
+            )
             return
         }
 
         if (pickupTime.isNullOrBlank()) {
-            _uiState.value = _uiState.value.copy(error = "Please select a pickup time.")
+            _uiState.value = _uiState.value.copy(
+                error = "Please select a pickup time.",
+                showPlaceOrderConfirmationDialog = false
+            )
             return
         }
 
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
                 isPlacingOrder = true,
-                error = null
+                error = null,
+                showPlaceOrderConfirmationDialog = false
             )
 
             val actualPickupTime = mapPickupOptionToDateTime(pickupTime)

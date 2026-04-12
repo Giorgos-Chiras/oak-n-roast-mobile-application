@@ -195,9 +195,13 @@ class CouponServiceImpl(
             throw InvalidCouponException("Coupon has expired")
         }
 
+        val cyprusTime = java.time.ZonedDateTime.now(
+            java.time.ZoneId.of("Europe/Nicosia")
+        )
+
         // Mark redeemed
         userCoupon.redeemed = true
-        userCoupon.redeemedAt = LocalDateTime.now()
+        userCoupon.redeemedAt = cyprusTime.toLocalDateTime()
         val savedCoupon = userCouponRepository.save(userCoupon)
 
         recordTransaction(coupon, userCoupon.user)

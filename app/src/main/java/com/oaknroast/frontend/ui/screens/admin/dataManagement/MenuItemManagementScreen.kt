@@ -30,6 +30,7 @@ import com.oaknroast.frontend.ui.components.menu.CategoryFilterBar
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.theme.Background
 import com.oaknroast.frontend.utils.uriToFile
 import com.oaknroast.frontend.viewmodel.menuItems.MenuItemsManagementViewModel
 import com.oaknroast.frontend.viewmodel.menuItems.MenuItemsManagementViewModelFactory
@@ -308,6 +309,7 @@ fun MenuItemsManagementScreen(
         AlertDialog(
             onDismissRequest = { deletingItem = null },
             title = { Text("Delete Menu Item") },
+            containerColor = Background,
             text = {
                 Text("Are you sure you want to delete ${item.name}? If this item already exists in orders, it may be marked inactive instead.")
             },

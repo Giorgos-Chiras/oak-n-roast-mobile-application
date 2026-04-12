@@ -27,10 +27,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.oaknroast.frontend.BackHandler.HandleBackPress
-import com.oaknroast.frontend.repository.AuthRepository
-import com.oaknroast.frontend.repository.OrderRepository
-import com.oaknroast.frontend.repository.SavedOrderRepository
-import com.oaknroast.frontend.repository.UserRepository
+import com.oaknroast.frontend.repository.*
 import com.oaknroast.frontend.ui.OrdersFlowScreen
 import com.oaknroast.frontend.ui.components.AppBackground
 import com.oaknroast.frontend.ui.components.orders.CancelOrderDialog
@@ -62,6 +59,7 @@ fun CustomerMainScreen(
     userRepository: UserRepository,
     orderRepository: OrderRepository,
     authRepository: AuthRepository,
+    couponRepository: CouponRepository,
     savedOrderRepository: SavedOrderRepository,
     userId: Long,
     onViewOrderDetails: (OrderDTO) -> Unit,
@@ -322,6 +320,7 @@ fun CustomerMainScreen(
                                 authRepository = authRepository,
                                 savedOrderRepository = savedOrderRepository,
                                 activeOrderViewModel = activeOrderViewModel,
+                                couponRepository = couponRepository
                             )
                         }
                     }

@@ -2,76 +2,69 @@ package com.oaknroast.backend.adminAnalytics.controller
 
 import com.oaknroast.backend.adminAnalytics.DTO.AllAnalyticsDTO
 import com.oaknroast.backend.adminAnalytics.DTO.UserAnalyticsDTO
+import com.oaknroast.backend.adminAnalytics.mapper.AdminAnalyticsMapper
 import com.oaknroast.backend.adminAnalytics.service.AdminAnalyticsService
 import com.oaknroast.backend.order.exception.InvalidOrderDataException
 import com.oaknroast.backend.order.exception.InvalidOrderItemDataException
 import com.oaknroast.backend.order.exception.OrderItemNotFoundException
 import com.oaknroast.backend.order.exception.OrderNotFoundException
-import com.oaknroast.backend.order.mapper.OrderMapper
+import com.oaknroast.backend.user.exception.UserNotFoundException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
-import java.math.BigDecimal
+
 
 @RestController
+@RequestMapping("/adminAnalytics")
 class AdminAnalyticsController(
     private val service: AdminAnalyticsService,
-    private val mapper: OrderMapper,
+    private val mapper: AdminAnalyticsMapper
 ) {
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/adminAnalytics/all")
+    @GetMapping("/all")
     fun generateAnalytics(): ResponseEntity<AllAnalyticsDTO> {
-        val totSpending = service.getTotalSpending()
-        val totCashbackRedeem: BigDecimal = service.getAllSpentCashback()
-        val moi = service.getOverallMostOrderedItem()
-        val itemOrderPop = service.getOrderItemCountInAllOrders()
-        val couponUsageStats = service.getOverallCouponUsage()
-        val mco = service.getOverallMostCommonOrder()
-
-        val AllAnalDTO = AllAnalyticsDTO(
-            totSpending,
-            totCashbackRedeem,
-            moi,
-            itemOrderPop,
-            couponUsageStats,
-            mco
+        val dto = mapper.toAllAnalyticsDTO(
+            totalSpending = service.getTotalSpending(),
+            totalCashbackRedeem = service.getAllSpentCashback(),
+            mostOrderedItem = service.getOverallMostOrderedItem(),
+            itemOrderPopularity = service.getOrderItemCountInAllOrders(),
+            eachCouponUsage = service.getOverallCouponUsage(),
+            mostCommonOrder = service.getOverallMostCommonOrder()
         )
 
-        return ResponseEntity.ok(AllAnalDTO)
+        return ResponseEntity.ok(dto)
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/adminAnalytics/{userID}")
-    fun generateUserAnalytics(@PathVariable("userID") userID: String): ResponseEntity<UserAnalyticsDTO> {
-        val totSpending = service.getUserSpending(userID.toLong())
-        val cashbackRedeemed = service.getUserRedeemTotal(userID.toLong())
-        val moi = service.getUserMostOrderedItem(userID.toLong())
-        val individualCouponSavings = service.getUserCouponUsage(userID.toLong())
-
-        val userAnalDTO = UserAnalyticsDTO(
-            totSpending,
-            cashbackRedeemed,
-            moi,
-            individualCouponSavings
+    @GetMapping("/{userId}")
+    fun generateUserAnalytics(
+        @PathVariable userId: Long
+    ): ResponseEntity<UserAnalyticsDTO> {
+        val dto = mapper.toUserAnalyticsDTO(
+            totalSpending = service.getUserSpending(userId),
+            redeemedCashbackTotal = service.getUserRedeemTotal(userId),
+            mostOrderedItem = service.getUserMostOrderedItem(userId),
+            individualCouponUsage = service.getUserCouponUsage(userId)
         )
-        return ResponseEntity.ok(userAnalDTO)
+
+        return ResponseEntity.ok(dto)
     }
 
     @ControllerAdvice
-    class TaskExceptionHandler {
+    class AdminAnalyticsExceptionHandler {
+
+        @ExceptionHandler(UserNotFoundException::class)
+        fun handleUserNotFound(ex: UserNotFoundException): ResponseEntity<String> {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ex.message ?: "User not found")
+        }
 
         @ExceptionHandler(OrderNotFoundException::class)
         fun handleOrderNotFound(ex: OrderNotFoundException): ResponseEntity<String> {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ex.message ?: "Order not found")
-        }
-
-        @ExceptionHandler(InvalidOrderDataException::class)
-        fun handleInvalidOrderDataException(ex: InvalidOrderDataException): ResponseEntity<String> {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ex.message ?: "Invalid order data")
         }
 
         @ExceptionHandler(OrderItemNotFoundException::class)
@@ -80,11 +73,22 @@ class AdminAnalyticsController(
                 .body(ex.message ?: "Order item not found")
         }
 
+        @ExceptionHandler(InvalidOrderDataException::class)
+        fun handleInvalidOrderDataException(ex: InvalidOrderDataException): ResponseEntity<String> {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ex.message ?: "Invalid order data")
+        }
+
         @ExceptionHandler(InvalidOrderItemDataException::class)
         fun handleInvalidOrderItemDataException(ex: InvalidOrderItemDataException): ResponseEntity<String> {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ex.message ?: "Invalid order item data")
         }
 
+        @ExceptionHandler(AccessDeniedException::class)
+        fun handleAccessDenied(ex: AccessDeniedException): ResponseEntity<String> {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body("Access denied")
+        }
     }
 }

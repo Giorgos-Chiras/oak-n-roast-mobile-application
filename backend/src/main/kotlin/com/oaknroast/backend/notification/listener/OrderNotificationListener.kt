@@ -18,8 +18,8 @@ class OrderNotificationListener(
         val order = event.order
 
         notificationService.sendToStaff(
-            title = "New Order",
-            body = "A new order has been placed!",
+            title = "New Order #${order.id}",
+            body = "${order.items.size} item(s) • €${order.finalAmount} • Tap to view",
             data = mapOf("orderId" to order.id.toString(), "type" to "new_order")
         )
     }
@@ -29,11 +29,19 @@ class OrderNotificationListener(
         val order = event.order
         val userId = order.user.id!!
 
+        val statusMessage = when (order.orderStatus.name.uppercase()) {
+            "PENDING" -> "Your order has been received and is waiting to be started."
+            "PREPARING" -> "Your order is currently being prepared."
+            "READY" -> "Your order is ready for pickup."
+            "COMPLETED" -> "Order completed. Enjoy!"
+            "CANCELLED" -> "Your order has been canceled."
+            else -> "Order status updated."
+        }
 
         notificationService.sendToUser(
             userId = userId,
             title = "Order Status Updated",
-            body = "Your order is now ${order.orderStatus.toString().lowercase().replaceFirstChar { it.uppercase() }}!.",
+            body = statusMessage,
             data = mapOf(
                 "orderId" to order.id.toString(),
                 "status" to order.orderStatus.name,
@@ -41,10 +49,11 @@ class OrderNotificationListener(
             )
         )
 
-        if(order.orderStatus != OrderStatus.CANCELLED)
+        if (order.orderStatus != OrderStatus.CANCELLED) {
             return
+        }
 
-            notificationService.sendToStaff(
+        notificationService.sendToStaff(
             title = "Order Status Changed",
             body = "Order #${order.id} is now ${order.orderStatus}.",
             data = mapOf(

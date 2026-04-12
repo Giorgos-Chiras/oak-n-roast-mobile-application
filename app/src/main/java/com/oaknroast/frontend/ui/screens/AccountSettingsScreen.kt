@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.oaknroast.frontend.model.SavedOrderDTOs.SavedOrderDto
 import com.oaknroast.frontend.repository.AuthRepository
+import com.oaknroast.frontend.repository.CouponRepository
 import com.oaknroast.frontend.repository.OrderRepository
 import com.oaknroast.frontend.repository.SavedOrderRepository
 import com.oaknroast.frontend.ui.components.AccountSettings.*
@@ -25,7 +26,10 @@ import com.oaknroast.frontend.ui.components.AccountSettingsOptionButton
 import com.oaknroast.frontend.ui.components.admin.SuccessDialog
 import com.oaknroast.frontend.ui.components.savedOrder.DeleteSavedOrderDialog
 import com.oaknroast.frontend.ui.components.savedOrder.ReorderSavedOrderDialog
+import com.oaknroast.frontend.ui.screens.account.AccountRedeemedCouponsScreen
 import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
+import com.oaknroast.frontend.viewmodel.coupon.CouponViewModel
+import com.oaknroast.frontend.viewmodel.coupon.CouponViewModelFactory
 import com.oaknroast.frontend.viewmodel.order.OrderHistoryViewModel
 import com.oaknroast.frontend.viewmodel.order.OrderHistoryViewModelFactory
 import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModel
@@ -39,6 +43,7 @@ fun AccountSettingsScreen(
     savedOrderRepository: SavedOrderRepository,
     orderRepository: OrderRepository,
     authRepository: AuthRepository,
+    couponRepository: CouponRepository,
     activeOrderViewModel: ActiveOrderViewModel,
     onLogout: () -> Unit,
     onAccountDeleted: () -> Unit = {},
@@ -83,6 +88,13 @@ fun AccountSettingsScreen(
             authRepository = authRepository
         )
     )
+
+    val couponsViewModel: CouponViewModel = viewModel(
+        factory = CouponViewModelFactory(
+            repository = couponRepository,
+        )
+    )
+    val couponUiState by couponsViewModel.uiState.collectAsState()
 
     LaunchedEffect(Unit) {
         activeOrderViewModel.loadActiveOrder()
@@ -157,6 +169,28 @@ fun AccountSettingsScreen(
                                 )
 
                                 Spacer(modifier = Modifier.height(12.dp))
+
+                                AccountSettingsOptionButton(
+                                    title = "Redeemed Coupons",
+                                    subtitle = "View coupons you have already used",
+                                    onClick = {
+                                        couponsViewModel.loadCoupons(userId = user.id, redeemed = true)
+                                        currentSection = AccountSettingsSection.REDEEMED_COUPONS
+                                    }
+                                )
+
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                AccountSettingsOptionButton(
+                                    title = "FAQ",
+                                    subtitle = "Get help with common questions",
+                                    onClick = {
+                                        currentSection = AccountSettingsSection.FAQ
+                                    }
+                                )
+
+                                Spacer(modifier = Modifier.height(12.dp))
+
                             }
 
                             if (user.role.equals("ADMIN", ignoreCase = true)) {
@@ -284,137 +318,158 @@ fun AccountSettingsScreen(
                     )
                 }
             }
-        }
-    }
 
-    val user = uiState.user
-
-    if (showEditDialog && user != null) {
-        EditProfileDialog(
-            user = user,
-            isSaving = uiState.isSaving,
-            onDismiss = {
-                showEditDialog = false
-                viewModel.clearMessage()
-            },
-            onSave = { fullName, email ->
-                viewModel.updateProfile(fullName, email)
+            AccountSettingsSection.FAQ -> {
+                AccountFaqScreen(
+                    onBackClick = {
+                        currentSection = AccountSettingsSection.MENU
+                    }
+                )
             }
-        )
-    }
 
-    if (showDeleteDialog) {
-        DeleteAccountDialog(
-            isDeleting = uiState.isDeleting,
-            onDismiss = {
-                showDeleteDialog = false
-                viewModel.clearMessage()
-            },
-            onConfirmDelete = {
-                viewModel.deleteAccount()
-            }
-        )
-    }
+            AccountSettingsSection.REDEEMED_COUPONS -> {
+                AccountRedeemedCouponsScreen(
+                    couponUiState = couponUiState,
+                    onBackClick = {
+                        currentSection = AccountSettingsSection.MENU
+                    },
+                    onRetry = {
+                        couponsViewModel.loadCoupons(userId = uiState.user?.id!!, redeemed = true)
+                    }
+                )
+            }        }
 
-    if (showReorderSavedOrderDialog && selectedReorderSavedOrder != null && selectedReorderOrder != null) {
-        ReorderSavedOrderDialog(
-            savedOrderName = selectedReorderSavedOrder!!.name,
-            order = selectedReorderOrder!!,
-            isSubmitting = savedOrdersUiState.isReordering,
-            onDismiss = {
-                showReorderSavedOrderDialog = false
-                savedOrdersViewModel.clearMessages()
-            },
-            onConfirm = { pickupTime ->
-                savedOrdersViewModel.reorderSavedOrder(
-                    savedOrderId = selectedReorderSavedOrder!!.id,
-                    pickupTime = pickupTime
-                ) { reorderedOrder ->
-                    activeOrderViewModel.setActiveOrder(reorderedOrder)
-                    showReorderSavedOrderDialog = false
-                    pendingReorderedOrder = reorderedOrder
+        val user = uiState.user
+
+        if (showEditDialog && user != null) {
+            EditProfileDialog(
+                user = user,
+                isSaving = uiState.isSaving,
+                onDismiss = {
+                    showEditDialog = false
+                    viewModel.clearMessage()
+                },
+                onSave = { fullName, email ->
+                    viewModel.updateProfile(fullName, email)
                 }
-            }
-        )
-    }
+            )
+        }
 
-    if (showLogoutDialog) {
-        LogoutDialog(
-            onDismiss = { showLogoutDialog = false },
-            onConfirm = {
-                showLogoutDialog = false
-                onLogout()
-            }
-        )
-    }
+        if (showDeleteDialog) {
+            DeleteAccountDialog(
+                isDeleting = uiState.isDeleting,
+                onDismiss = {
+                    showDeleteDialog = false
+                    viewModel.clearMessage()
+                },
+                onConfirmDelete = {
+                    viewModel.deleteAccount()
+                }
+            )
+        }
 
-    if (showUpdateSuccessDialog) {
-        SuccessDialog(
-            title = "Profile Updated",
-            message = "Your account information was updated successfully.",
-            onDismiss = {
-                showUpdateSuccessDialog = false
-                viewModel.clearMessage()
-            }
-        )
-    }
+        if (showReorderSavedOrderDialog && selectedReorderSavedOrder != null && selectedReorderOrder != null) {
+            ReorderSavedOrderDialog(
+                savedOrderName = selectedReorderSavedOrder!!.name,
+                order = selectedReorderOrder!!,
+                isSubmitting = savedOrdersUiState.isReordering,
+                onDismiss = {
+                    showReorderSavedOrderDialog = false
+                    savedOrdersViewModel.clearMessages()
+                },
+                onConfirm = { pickupTime ->
+                    savedOrdersViewModel.reorderSavedOrder(
+                        savedOrderId = selectedReorderSavedOrder!!.id,
+                        pickupTime = pickupTime
+                    ) { reorderedOrder ->
+                        activeOrderViewModel.setActiveOrder(reorderedOrder)
+                        showReorderSavedOrderDialog = false
+                        pendingReorderedOrder = reorderedOrder
+                    }
+                }
+            )
+        }
 
-    if (showDeleteSavedOrderDialog && selectedSavedOrder != null) {
-        DeleteSavedOrderDialog(
-            isDeleting = savedOrdersUiState.isDeleting,
-            onDismiss = {
+        if (showLogoutDialog) {
+            LogoutDialog(
+                onDismiss = { showLogoutDialog = false },
+                onConfirm = {
+                    showLogoutDialog = false
+                    onLogout()
+                }
+            )
+        }
+
+        if (showUpdateSuccessDialog) {
+            SuccessDialog(
+                title = "Profile Updated",
+                message = "Your account information was updated successfully.",
+                onDismiss = {
+                    showUpdateSuccessDialog = false
+                    viewModel.clearMessage()
+                }
+            )
+        }
+
+        if (showDeleteSavedOrderDialog && selectedSavedOrder != null) {
+            DeleteSavedOrderDialog(
+                isDeleting = savedOrdersUiState.isDeleting,
+                onDismiss = {
+                    showDeleteSavedOrderDialog = false
+                    savedOrdersViewModel.clearMessages()
+                },
+                onConfirmDelete = {
+                    savedOrdersViewModel.deleteSavedOrder(selectedSavedOrder!!.id)
+                }
+            )
+        }
+
+        if (showSavedOrderDeletedSuccessDialog) {
+            SuccessDialog(
+                title = "Saved Order Deleted",
+                message = "The saved order was deleted successfully.",
+                onDismiss = {
+                    showSavedOrderDeletedSuccessDialog = false
+                    savedOrdersViewModel.clearMessages()
+                }
+            )
+        }
+
+
+
+        LaunchedEffect(uiState.accountDeleted) {
+            if (uiState.accountDeleted) {
+                onAccountDeleted()
+            }
+        }
+
+        LaunchedEffect(uiState.isDeleting, uiState.successMessage) {
+            if (
+                !uiState.isDeleting &&
+                uiState.successMessage?.contains("scheduled for deletion", ignoreCase = true) == true
+            ) {
+                showDeleteDialog = false
+            }
+        }
+
+        LaunchedEffect(uiState.isSaving, uiState.successMessage) {
+            if (!uiState.isSaving && uiState.successMessage == "Profile updated successfully.") {
+                showEditDialog = false
+                showUpdateSuccessDialog = true
+            }
+        }
+
+        LaunchedEffect(savedOrdersUiState.successMessage) {
+            if (savedOrdersUiState.successMessage == "Saved order deleted.") {
                 showDeleteSavedOrderDialog = false
-                savedOrdersViewModel.clearMessages()
-            },
-            onConfirmDelete = {
-                savedOrdersViewModel.deleteSavedOrder(selectedSavedOrder!!.id)
+                showSavedOrderDeletedSuccessDialog = true
+
+                if (currentSection == AccountSettingsSection.SAVED_ORDER_DETAILS) {
+                    currentSection = AccountSettingsSection.SAVED_ORDERS
+                }
+
+                savedOrdersViewModel.loadSavedOrders()
             }
-        )
-    }
-
-    if (showSavedOrderDeletedSuccessDialog) {
-        SuccessDialog(
-            title = "Saved Order Deleted",
-            message = "The saved order was deleted successfully.",
-            onDismiss = {
-                showSavedOrderDeletedSuccessDialog = false
-                savedOrdersViewModel.clearMessages()
-            }
-        )
-    }
-
-    LaunchedEffect(uiState.accountDeleted) {
-        if (uiState.accountDeleted) {
-            onAccountDeleted()
-        }
-    }
-
-    LaunchedEffect(uiState.isDeleting, uiState.successMessage) {
-        if (
-            !uiState.isDeleting &&
-            uiState.successMessage?.contains("scheduled for deletion", ignoreCase = true) == true
-        ) {
-            showDeleteDialog = false
-        }
-    }
-
-    LaunchedEffect(uiState.isSaving, uiState.successMessage) {
-        if (!uiState.isSaving && uiState.successMessage == "Profile updated successfully.") {
-            showEditDialog = false
-            showUpdateSuccessDialog = true
-        }
-    }
-
-    LaunchedEffect(savedOrdersUiState.successMessage) {
-        if (savedOrdersUiState.successMessage == "Saved order deleted.") {
-            showDeleteSavedOrderDialog = false
-            showSavedOrderDeletedSuccessDialog = true
-
-            if (currentSection == AccountSettingsSection.SAVED_ORDER_DETAILS) {
-                currentSection = AccountSettingsSection.SAVED_ORDERS
-            }
-
-            savedOrdersViewModel.loadSavedOrders()
         }
     }
 }

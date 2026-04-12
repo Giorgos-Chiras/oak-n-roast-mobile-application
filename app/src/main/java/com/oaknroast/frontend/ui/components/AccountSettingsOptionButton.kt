@@ -54,7 +54,9 @@ fun AccountSettingsOptionButton(
                 TitleText(
                     text = title,
                     color = titleColor,
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontSize = MaterialTheme.typography.headlineLarge.fontSize * 0.7
+                    )
                 )
                 if (!subtitle.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(4.dp))
