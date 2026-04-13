@@ -350,7 +350,8 @@ fun OakNRoastApp() {
                         }
                     },
                     savedOrderRepository = savedOrderRepository,
-                    activeOrderViewModel = activeOrderViewModel
+                    activeOrderViewModel = activeOrderViewModel,
+                    storeInfoRepository = storeInfoRepository
                 )
             }
 

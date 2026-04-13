@@ -32,8 +32,14 @@ fun AccountSavedOrderDetailsScreen(
     onReorderClick: () -> Unit,
     onDeleteClick: () -> Unit,
     isReordering: Boolean = false,
-    isDeleting: Boolean = false
+    isDeleting: Boolean = false,
+    hasActiveOrder: Boolean = false,
+    isStoreClosed: Boolean = false
 ) {
+    val actionsAvailable = !hasActiveOrder && !isStoreClosed
+    val reorderEnabled = actionsAvailable && !isReordering
+    val deleteEnabled = actionsAvailable && !isDeleting
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -103,14 +109,19 @@ fun AccountSavedOrderDetailsScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 SecondaryButton(
-                    text = if (isDeleting) "Deleting..." else "Delete",
+                    text = if (isDeleting) "Deleting..."
+                    else "Delete",
                     onClick = onDeleteClick,
+                    enabled = deleteEnabled,
                     modifier = Modifier.weight(1f)
                 )
 
                 PrimaryButton(
-                    text = if (isReordering) "Reordering..." else "Reorder",
+                    text = if (isReordering) "Reordering..."
+                    else if (!actionsAvailable) "Unavailable"
+                    else "Reorder",
                     onClick = onReorderClick,
+                    enabled = reorderEnabled,
                     modifier = Modifier.weight(1f)
                 )
             }

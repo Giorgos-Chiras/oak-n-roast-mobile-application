@@ -238,6 +238,7 @@ fun AdminMainScreen(
                                 onSwitchToCashier = onSwitchToCashier,
                                 savedOrderRepository = savedOrderRepository,
                                 activeOrderViewModel = activeOrderViewModel,
+                                storeInfoRepository = storeInfoRepository
                             )
                         }
                     }
