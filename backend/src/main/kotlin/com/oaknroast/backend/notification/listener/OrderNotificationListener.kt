@@ -7,6 +7,7 @@ import com.oaknroast.backend.order.events.OrderPlacedEvent
 import com.oaknroast.backend.order.events.OrderStatusChangedEvent
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
 
 @Component
 class OrderNotificationListener(
@@ -14,6 +15,7 @@ class OrderNotificationListener(
 ) {
 
     @EventListener
+    @Transactional
     fun handleOrderPlaced(event: OrderPlacedEvent) {
         val order = event.order
 
