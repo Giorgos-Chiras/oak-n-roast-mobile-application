@@ -320,8 +320,7 @@ fun OakNRoastApp() {
                         orderRepository = orderRepository,
                         savedOrderRepository = savedOrderRepository,
                         couponRepository = couponRepository,
-                        storeInfoRepository = storeInfoRepository
-                        couponRepository = couponRepository,
+                        storeInfoRepository = storeInfoRepository,
                         newsFeedRepository = newsFeedRepository,
                         newsFeedViewModel = newsFeedViewModel
                     )

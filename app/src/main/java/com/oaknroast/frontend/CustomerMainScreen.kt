@@ -35,9 +35,6 @@ import com.oaknroast.frontend.ui.components.storeInfo.StoreInfoScreen
 import com.oaknroast.frontend.ui.navigation.MainTab
 import com.oaknroast.frontend.ui.screens.account.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.HomeScreen
-import com.oaknroast.frontend.ui.screens.NewsFeedScreen
-//import com.oaknroast.frontend.ui.screens.NewsFeedScreen
-import com.oaknroast.frontend.ui.screens.StoreInfoScreen
 import com.oaknroast.frontend.ui.screens.cashbackScreens.CashbackViewModel
 import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
 import com.oaknroast.frontend.ui.screens.checkout.CartViewModel

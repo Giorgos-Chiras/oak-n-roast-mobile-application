@@ -22,7 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.newsFeed.NewsFeedEntry
 import java.time.LocalDate
-import com.oaknroast.frontend.model.NewsFeedDTOs.NewsPostResponse
+import com.oaknroast.frontend.model.NewsFeedDTOs.NewsPostDTO
 
 @Composable
 fun NewsFeedScreen(
@@ -88,7 +88,7 @@ fun NewsFeedScreen(
 @Composable
 fun NewsFeedScreenPreview() {
     val sampleNews = listOf(
-        NewsPostResponse(
+        NewsPostDTO(
             id = 3,
             title = "New Menu Launch!",
             content = "We're excited to introduce our new seasonal drinks. Come try them today!",
@@ -96,7 +96,7 @@ fun NewsFeedScreenPreview() {
             createdAt = LocalDate.of(2026, 4, 2),
             lastEditedAt = null
         ),
-        NewsPostResponse(
+        NewsPostDTO(
             id = 2,
             title = "Holiday Hours",
             content = "Our hours will change during the upcoming holiday. Please plan accordingly.\n\nWe apologize for any inconvenience.",
@@ -104,7 +104,7 @@ fun NewsFeedScreenPreview() {
             createdAt = LocalDate.of(2026, 4, 5),
             lastEditedAt = LocalDate.of(2026, 4, 7)
         ),
-        NewsPostResponse(
+        NewsPostDTO(
             id = 1,
             title = "Weekly Special",
             content = "Get 20% off all cold brews this week only!",

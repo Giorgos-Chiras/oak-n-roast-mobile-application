@@ -2,7 +2,7 @@ package com.oaknroast.frontend.ui.screens.newsFeed
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.oaknroast.frontend.model.NewsFeedDTOs.NewsPostResponse
+import com.oaknroast.frontend.model.NewsFeedDTOs.NewsPostDTO
 import com.oaknroast.frontend.repository.NewsFeedRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -41,6 +41,6 @@ class NewsFeedViewModel(
 
 sealed class NewsFeedUiState {
     data object Loading : NewsFeedUiState()
-    data class Success(val posts: List<NewsPostResponse>) : NewsFeedUiState()
+    data class Success(val posts: List<NewsPostDTO>) : NewsFeedUiState()
     data class Error(val message: String) : NewsFeedUiState()
 }

@@ -5,9 +5,9 @@ import java.time.LocalDate
 
 class PostDTO (
     val id: Long,
-    val title: String?,
+    val title: String,
     val content: String?,
     val mediaURI: String?, // link to URI
-    val publishDate: LocalDate?,
+    val publishDate: LocalDate,
     val lastEditDate: LocalDate?
 )
