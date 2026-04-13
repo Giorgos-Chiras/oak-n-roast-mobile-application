@@ -2,7 +2,6 @@ package com.oaknroast.frontend.viewmodel.storeInfo
 
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.oaknroast.frontend.repository.StoreInfoRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +15,8 @@ class StoreInfoViewModel(
 
     private val _uiState = MutableStateFlow<StoreInfoUiState>(StoreInfoUiState.Loading)
     val uiState: StateFlow<StoreInfoUiState> = _uiState.asStateFlow()
+
+
 
     init {
         loadStoreInfo()

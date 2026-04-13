@@ -33,9 +33,9 @@ import com.oaknroast.frontend.ui.components.AppBackground
 import com.oaknroast.frontend.ui.components.orders.CancelOrderDialog
 import com.oaknroast.frontend.ui.components.storeInfo.StoreInfoScreen
 import com.oaknroast.frontend.ui.navigation.MainTab
-import com.oaknroast.frontend.ui.screens.account.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.HomeScreen
 import com.oaknroast.frontend.ui.screens.NewsFeedScreen
+import com.oaknroast.frontend.ui.screens.account.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.cashbackScreens.CashbackViewModel
 import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
 import com.oaknroast.frontend.ui.screens.checkout.CartViewModel
@@ -45,6 +45,7 @@ import com.oaknroast.frontend.ui.screens.menu.MenuScreen
 import com.oaknroast.frontend.ui.screens.menu.MenuViewModel
 import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModel
 import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModelFactory
+import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoUiState
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModel
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModelFactory
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
@@ -99,6 +100,13 @@ fun CustomerMainScreen(
                 repository = storeInfoRepository
             )
         )
+
+        val storeUiState by storeInfoViewModel.uiState.collectAsState()
+
+        val isStoreClosed = when (storeUiState) {
+            is StoreInfoUiState.Success -> (storeUiState as StoreInfoUiState.Success).storeInfo.isClosed == true
+            else -> true
+        }
 
         val handleBack = {
             when {
@@ -308,6 +316,7 @@ fun CustomerMainScreen(
                                         cartViewModel = cartViewModel,
                                         hasActiveOrder = activeOrderViewModel.activeOrder.collectAsState().value
                                             ?.orderStatus?.uppercase() !in setOf("COMPLETED", "CANCELLED", null),
+                                        isStoreClosed = isStoreClosed,
                                         onBackClick = {
                                             ordersFlowScreen = OrdersFlowScreen.Menu
                                         },
@@ -331,7 +340,8 @@ fun CustomerMainScreen(
                                 authRepository = authRepository,
                                 savedOrderRepository = savedOrderRepository,
                                 activeOrderViewModel = activeOrderViewModel,
-                                couponRepository = couponRepository
+                                couponRepository = couponRepository,
+                                storeInfoRepository = storeInfoRepository
                             )
                         }
                     }

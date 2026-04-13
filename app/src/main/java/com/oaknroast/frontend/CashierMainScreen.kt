@@ -59,6 +59,7 @@ fun CashierMainScreen(
     userRepository: UserRepository,
     authRepository: AuthRepository,
     activeOrderViewModel: ActiveOrderViewModel,
+    storeInfoRepository: StoreInfoRepository,
     cashierUserId: Long?,
     currentUserId: Long?,
     onLogout: () -> Unit,
@@ -359,7 +360,9 @@ fun CashierMainScreen(
                                 onSwitchToAdmin = onSwitchToAdmin,
                                 savedOrderRepository = savedOrderRepository,
                                 activeOrderViewModel = activeOrderViewModel,
-                                couponRepository = couponRepository
+                                couponRepository = couponRepository,
+                                storeInfoRepository = storeInfoRepository
+
 
                             )
                         }

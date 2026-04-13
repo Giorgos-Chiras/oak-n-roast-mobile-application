@@ -16,7 +16,6 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-
 @RequiresApi(Build.VERSION_CODES.O)
 class CheckoutViewModel(
     private val orderRepository: OrderRepository
@@ -56,6 +55,7 @@ class CheckoutViewModel(
     fun placeOrder(
         cartItems: List<CartItem>,
         hasActiveOrder: Boolean,
+        isStoreClosed: Boolean
     ) {
         if (_uiState.value.isPlacingOrder) return
 
@@ -69,6 +69,13 @@ class CheckoutViewModel(
         if (hasActiveOrder) {
             _uiState.value = _uiState.value.copy(
                 error = "You already have an active order."
+            )
+            return
+        }
+
+        if (isStoreClosed) {
+            _uiState.value = _uiState.value.copy(
+                error = "The store is currently closed."
             )
             return
         }
@@ -88,7 +95,7 @@ class CheckoutViewModel(
                         menuItemId = item.menuItemId,
                         quantity = item.quantity,
                         customizations = item.selectedCustomizations.map { it.id!! },
-                        note = if (item.note != null) item.note else null
+                        note = item.note
                     )
                 }
             )
@@ -103,7 +110,6 @@ class CheckoutViewModel(
                         placedOrder = order,
                         showPlaceOrderConfirmationDialog = false
                     )
-
                 }
                 .onFailure { throwable ->
                     _uiState.value = _uiState.value.copy(
