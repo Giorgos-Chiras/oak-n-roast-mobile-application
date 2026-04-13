@@ -13,5 +13,6 @@ interface OrderRepository : JpaRepository<Order, Long> {
     fun findOrderByUserId(userId: Long): MutableList<Order>;
     fun findByOrderStatus(status: OrderStatus): MutableList<Order>;
     fun findByOrderStatusAndUserId(orderStatus: OrderStatus, userId: Long): MutableList<Order>;
+    fun existsByUserIdAndOrderStatusNotIn(userId: Long, statuses: Collection<OrderStatus>): Boolean
 
 }

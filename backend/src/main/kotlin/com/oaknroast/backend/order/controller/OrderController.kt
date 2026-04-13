@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
+import org.springframework.web.server.ResponseStatusException
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder
 
 
@@ -89,7 +90,7 @@ class OrderController(
     }
 
     @PostMapping("/orders")
-    @PreAuthorize("hasRole('CUSTOMER')")
+    @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER', 'ADMIN')")
     fun createOrder(@RequestBody orderDTO: OrderCreateDTO): ResponseEntity<OrderDTO> {
         val savedOrder = service.createOrder(orderDTO)
         val uri = ServletUriComponentsBuilder
@@ -99,6 +100,7 @@ class OrderController(
             .toUri()
         return ResponseEntity.created(uri).body(savedOrder)
     }
+
 
     @PutMapping("/orders/{id}/{orderStatus}")
     @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER', 'ADMIN')")
@@ -181,4 +183,11 @@ class OrderExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
             .body(ex.message)
     }
+
+    @ExceptionHandler(ResponseStatusException::class)
+    fun handleResponseStatusException(ex: ResponseStatusException): ResponseEntity<String> {
+        return ResponseEntity.status(ex.statusCode)
+            .body(ex.reason ?: ex.message)
+    }
+
 }

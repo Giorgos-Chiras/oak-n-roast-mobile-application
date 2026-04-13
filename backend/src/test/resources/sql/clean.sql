@@ -35,3 +35,4 @@ ALTER TABLE cashback_accounts AUTO_INCREMENT = 1;
 ALTER TABLE cashback_transactions AUTO_INCREMENT = 1;
 
 ALTER TABLE store_info AUTO_INCREMENT = 1;
+
