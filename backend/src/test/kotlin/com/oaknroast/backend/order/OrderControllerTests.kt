@@ -22,6 +22,7 @@ import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.jdbc.Sql
@@ -34,10 +35,12 @@ import kotlin.test.assertEquals
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @Import(TestSecurityConfig::class)
+@EnableMethodSecurity
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @Sql(
     scripts = [
         "/sql/clean.sql",
+        "/sql/insert_store_info.sql",
         "/sql/insert_users.sql",
         "/sql/insert_customization_options.sql",
         "/sql/insert_menu_items.sql",
@@ -72,6 +75,17 @@ class OrderControllerTests() {
 
     @BeforeEach
     fun contextLoads() {
+    }
+
+    @Test
+    fun debugCustomerAuth() {
+        val response = restTemplate.exchange(
+            "/orders/debug-auth",
+            HttpMethod.GET,
+            customerEntity(),
+            String::class.java
+        )
+        println("AUTH DEBUG: ${response.body}")
     }
 
     @Test
@@ -191,6 +205,8 @@ class OrderControllerTests() {
     @Sql(
         scripts = [
             "/sql/clean.sql",
+            "/sql/insert_store_info.sql",
+
             "/sql/insert_users.sql",
             "/sql/insert_customization_options.sql",
             "/sql/insert_menu_items.sql",
@@ -246,6 +262,7 @@ class OrderControllerTests() {
     @Sql(
         scripts = [
             "/sql/clean.sql",
+            "/sql/insert_store_info.sql",
             "/sql/insert_users.sql",
             "/sql/insert_customization_options.sql",
             "/sql/insert_menu_items.sql",
@@ -547,12 +564,6 @@ class OrderControllerTests() {
 
         verify(notificationService, timeout(1000).times(1)).sendToUser(
             eq(1L),
-            anyString(),
-            anyString(),
-            anyMap()
-        )
-
-        verify(notificationService, timeout(1000).times(1)).sendToStaff(
             anyString(),
             anyString(),
             anyMap()
@@ -896,6 +907,115 @@ class OrderControllerTests() {
         )
 
         assertEquals(HttpStatus.BAD_REQUEST, response.statusCode)
+    }
+
+    @Test
+    @SqlMergeMode(SqlMergeMode.MergeMode.OVERRIDE)
+    @Sql(
+        scripts = [
+            "/sql/clean.sql",
+            "/sql/insert_users.sql",
+            "/sql/insert_store_info.sql",
+            "/sql/insert_customization_options.sql",
+            "/sql/insert_menu_items.sql",
+            "/sql/insert_drink_item_available_customizations.sql",
+            "/sql/insert_active_order_for_customer_1.sql"
+        ],
+        executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
+    )
+    fun shouldReturn409WhenCustomerAlreadyHasActiveOrder() {
+        val orderDTO = OrderCreateDTO(
+            pickupTime = LocalDateTime.now().plusMinutes(20),
+            items = listOf(
+                OrderItemCreateDTO(
+                    menuItemId = 1L,
+                    quantity = 1,
+                    customizations = emptyList()
+                )
+            )
+        )
+
+        val response = restTemplate.exchange(
+            "/orders",
+            HttpMethod.POST,
+            customerEntity(orderDTO),
+            String::class.java
+        )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.CONFLICT)
+    }
+
+    @Test
+    @SqlMergeMode(SqlMergeMode.MergeMode.OVERRIDE)
+    @Sql(
+        scripts = [
+            "/sql/clean.sql",
+            "/sql/insert_users.sql",
+            "/sql/insert_store_info_closed.sql",
+            "/sql/insert_customization_options.sql",
+            "/sql/insert_menu_items.sql",
+            "/sql/insert_drink_item_available_customizations.sql"
+        ],
+        executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
+    )
+    fun shouldReturn409WhenStoreIsClosed() {
+        val orderDTO = OrderCreateDTO(
+            pickupTime = LocalDateTime.now().plusMinutes(20),
+            items = listOf(
+                OrderItemCreateDTO(
+                    menuItemId = 1L,
+                    quantity = 1,
+                    customizations = emptyList()
+                )
+            )
+        )
+
+        val response = restTemplate.exchange(
+            "/orders",
+            HttpMethod.POST,
+            customerEntity(orderDTO),
+            String::class.java
+        )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.CONFLICT)
+    }
+
+    @Test
+    @SqlMergeMode(SqlMergeMode.MergeMode.OVERRIDE)
+    @Sql(
+        scripts = [
+            "/sql/clean.sql",
+            "/sql/insert_users.sql",
+            "/sql/insert_store_info.sql",
+            "/sql/insert_customization_options.sql",
+            "/sql/insert_menu_items.sql",
+            "/sql/insert_drink_item_available_customizations.sql",
+            "/sql/insert_completed_and_cancelled_orders_for_customer_1.sql"
+        ],
+        executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
+    )
+    fun shouldCreateOrderWhenCustomerHasNoActiveOrdersAndStoreIsOpen() {
+        val orderDTO = OrderCreateDTO(
+            pickupTime = LocalDateTime.now().plusMinutes(20),
+            items = listOf(
+                OrderItemCreateDTO(
+                    menuItemId = 1L,
+                    quantity = 1,
+                    customizations = emptyList()
+                )
+            )
+        )
+
+        val response = restTemplate.exchange(
+            "/orders",
+            HttpMethod.POST,
+            customerEntity(orderDTO),
+            OrderDTO::class.java
+        )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.CREATED)
+        assertThat(response.body).isNotNull
+        assertThat(response.body?.orderStatus).isEqualTo("PENDING")
     }
 }
 

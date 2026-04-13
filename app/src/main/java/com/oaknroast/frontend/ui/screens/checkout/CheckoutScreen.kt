@@ -233,8 +233,7 @@ fun CheckoutScreen(
                         checkoutViewModel.hidePlaceOrderConfirmation()
                         checkoutViewModel.placeOrder(
                             cartItems = cartItems,
-                            hasActiveOrder = hasActiveOrder,
-                            onSuccess = { order -> onOrderPlaced(order) }
+                            hasActiveOrder = hasActiveOrder
                         )
                     },
                     enabled = !uiState.isPlacingOrder,

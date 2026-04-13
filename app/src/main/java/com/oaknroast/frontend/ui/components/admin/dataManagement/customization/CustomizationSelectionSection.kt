@@ -1,6 +1,7 @@
 package com.oaknroast.frontend.ui.components.admin.dataManagement.customization
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
@@ -14,6 +15,7 @@ import com.oaknroast.frontend.ui.components.admin.dataManagement.menuItem.format
 import com.oaknroast.frontend.ui.theme.OakOrange
 
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CustomizationsSelectionSection(
     availableCustomizations: List<String>,

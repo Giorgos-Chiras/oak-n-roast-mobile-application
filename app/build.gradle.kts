@@ -7,7 +7,6 @@ plugins {
     id("com.google.gms.google-services")
 }
 
-
 val secretsProperties = Properties().apply {
     val secretsFile = rootProject.file("secrets.properties")
     if (secretsFile.exists()) {
@@ -17,7 +16,6 @@ val secretsProperties = Properties().apply {
 }
 
 val mapsApiKey = secretsProperties.getProperty("MAPS_API_KEY", "")
-println("MAPS_API_KEY loaded: ${mapsApiKey.isNotBlank()}")
 
 android {
     namespace = "com.oaknroast.frontend"
@@ -35,8 +33,6 @@ android {
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
 
     }
-
-
 
     buildTypes {
         release {
@@ -67,26 +63,19 @@ android {
 }
 
 dependencies {
-    // ---------- Compose (BOM manages versions) ----------
     implementation(platform("androidx.compose:compose-bom:2024.11.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.9.3")
-    implementation(libs.material3)
-    testImplementation(libs.junit)
 
-    // Core AndroidX testing libraries
+    testImplementation(libs.junit)
     androidTestImplementation("androidx.test:runner:1.5.2")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
-
-    // Compose testing
     androidTestImplementation(platform("androidx.compose:compose-bom:2024.11.00"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
-
-    // Debug dependencies
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 
@@ -94,9 +83,11 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("com.google.android.material:material:1.11.0")
 
-    implementation(platform("com.google.firebase:firebase-bom:34.10.0"))
+    implementation(platform("com.google.firebase:firebase-bom:33.1.0"))
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-messaging")
+
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.navigation:navigation-compose:2.8.3")
     implementation("androidx.compose.material:material-icons-extended")
@@ -109,7 +100,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
     implementation("io.coil-kt:coil-compose:2.7.0")
-    implementation("com.google.firebase:firebase-messaging:24.0.0")
+
+    implementation("com.google.maps.android:maps-compose:6.4.4")
 
     implementation("androidx.camera:camera-core:1.3.4")
     implementation("androidx.camera:camera-camera2:1.3.4")
@@ -118,8 +110,4 @@ dependencies {
 
     implementation("com.google.mlkit:barcode-scanning:17.2.0")
     implementation("com.google.accompanist:accompanist-permissions:0.34.0")
-    implementation("com.google.maps.android:maps-compose:6.4.4")
-
-
-
 }
