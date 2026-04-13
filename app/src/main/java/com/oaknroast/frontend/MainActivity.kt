@@ -113,7 +113,7 @@ fun OakNRoastApp() {
     )
 
     val newsFeedViewModel: NewsFeedViewModel = viewModel(
-        factory = NewsFeedViewModelFactory(newsFeedRepository)
+        factory = NewsFeedViewModelFactory(newsFeedRepository, context)
     )
 
     val authState = authViewModel.uiState
@@ -371,6 +371,7 @@ fun OakNRoastApp() {
                     },
                     savedOrderRepository = savedOrderRepository,
                     activeOrderViewModel = activeOrderViewModel,
+                    newsFeedViewModel = newsFeedViewModel,
                     analyticsRepository = analyticsRepository,
                     storeInfoRepository = storeInfoRepository
                 )

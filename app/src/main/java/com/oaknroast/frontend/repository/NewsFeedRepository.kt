@@ -1,5 +1,7 @@
 package com.oaknroast.frontend.repository
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import com.google.gson.Gson
 import com.oaknroast.frontend.model.NewsFeedDTOs.CreateNewsPostDTO
 import com.oaknroast.frontend.model.NewsFeedDTOs.EditNewsPostDTO
@@ -17,6 +19,7 @@ import java.io.File
 import java.time.LocalDate
 
 
+@RequiresApi(Build.VERSION_CODES.O)
 class NewsFeedRepository(
     private val api: NewsFeedApiService
 ) {
@@ -106,7 +109,7 @@ class NewsFeedRepository(
         }
     }
 
-    suspend fun updateMenuItem(
+    suspend fun editNewsFeedPost(
         id: Long,
         dto: EditNewsPostDTO,
         file: File? = null
@@ -145,7 +148,7 @@ class NewsFeedRepository(
         }
     }
 
-    suspend fun deleteMenuItem(id: Long): Result<Unit> =
+    suspend fun deleteNewsFeedPost(id: Long): Result<Unit> =
         safeApiCallUnit { api.deletePost(id) }
 
 }

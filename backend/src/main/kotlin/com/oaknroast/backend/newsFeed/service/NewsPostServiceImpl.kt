@@ -9,7 +9,6 @@ import com.oaknroast.backend.newsFeed.mapper.NewsPostMapper
 import com.oaknroast.backend.newsFeed.model.NewsPost
 import com.oaknroast.backend.newsFeed.repository.NewsPostRepository
 import org.springframework.stereotype.Service
-import org.springframework.web.multipart.MultipartFile
 import java.time.LocalDate
 
 @Service
@@ -25,15 +24,16 @@ class NewsPostServiceImpl(
     }
 
     override fun editNewsPost(id: Long, dto: EditPostDTO, uri: String?): PostDTO {
-
-        if (postRepo.findNewsPostById(id).isPresent) {
+        val postLookupResult = postRepo.findNewsPostById(id)
+        if (postLookupResult.isPresent) {
             if(dto.title !== null){
                 postRepo.updateNewsPostTitleById(id, dto.title)
             }
             if(dto.content !== null){
                 postRepo.updateNewsPostContentById(id, dto.content)
             }
-            if(uri !== null){
+            if(dto.removeUri) postRepo.updateNewsPostMediaURIById(id, null)
+            else if (uri !== null){
                 postRepo.updateNewsPostMediaURIById(id, uri)
             }
 

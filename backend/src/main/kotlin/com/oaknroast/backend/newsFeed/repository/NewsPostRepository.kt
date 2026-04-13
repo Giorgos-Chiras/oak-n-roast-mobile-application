@@ -37,7 +37,7 @@ interface NewsPostRepository : JpaRepository<NewsPost, Long> {
     @Query("UPDATE NewsPost n SET n.mediaURI = :mediaURI WHERE n.id = :id")
     fun updateNewsPostMediaURIById(
         @Param("id") id: Long,
-        @Param("mediaURI") newsPostMediaURI: String
+        @Param("mediaURI") newsPostMediaURI: String?
     ): Int
     @Modifying
     @Query("UPDATE NewsPost n SET n.lastEditDate = :lastEditDate WHERE n.id = :id")
