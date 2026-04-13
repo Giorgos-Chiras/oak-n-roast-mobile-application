@@ -8,6 +8,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.R
 import com.oaknroast.frontend.ui.components.buttons.BackButton
@@ -43,4 +44,10 @@ fun OakHeader(
             color = MaterialTheme.colorScheme.primary,
         )
     }
+}
+
+@Preview
+@Composable
+fun OakHeaderPreview() {
+    OakHeader()
 }

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.theme.OakOrange
 
@@ -23,7 +24,7 @@ fun SecondaryButton(
     enabled: Boolean = true,
     containerColor: Color = Color.Transparent,
     contentColor: Color = OakOrange,
-    borderColor: Color = OakOrange,
+    borderColor: Color = OakOrange
 ) {
     OutlinedButton(
         onClick = onClick,
@@ -45,4 +46,10 @@ fun SecondaryButton(
             overflow = TextOverflow.Ellipsis
         )
     }
+}
+
+@Preview
+@Composable
+fun SecondaryButtonPreview() {
+    SecondaryButton(text = "test", onClick = { })
 }

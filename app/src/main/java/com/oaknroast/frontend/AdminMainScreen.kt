@@ -33,6 +33,9 @@ import com.oaknroast.frontend.ui.screens.account.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.admin.analytics.AnalyticsScreen
 import com.oaknroast.frontend.ui.screens.admin.dataManagement.DataManagementScreen
 import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
+import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedScreen
+import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedScreenAdmin
+import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedViewModel
 import com.oaknroast.frontend.viewmodel.Analytics.AnalyticsViewModel
 import com.oaknroast.frontend.viewmodel.Analytics.AnalyticsViewModelFactory
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
@@ -52,6 +55,7 @@ fun AdminMainScreen(
     analyticsRepository: AdminAnalyticsRepository,
     storeInfoRepository: StoreInfoRepository,
     activeOrderViewModel: ActiveOrderViewModel,
+    newsFeedViewModel: NewsFeedViewModel,
     currentUserId: Long?,
     onLogout: () -> Unit,
     onSwitchToCashier: () -> Unit,
@@ -188,7 +192,13 @@ fun AdminMainScreen(
                 ) { tab ->
                     when (tab) {
                         AdminTab.NEWS_POST -> {
-                            AdminNewsFeedScreen()
+                            val uiState by newsFeedViewModel.uiState.collectAsState()
+                            NewsFeedScreenAdmin(
+                                uiState = uiState,
+                                onRefresh = { newsFeedViewModel.refresh() },
+                                viewModel = newsFeedViewModel
+                            )
+
                         }
 
                         AdminTab.ANALYTICS -> {

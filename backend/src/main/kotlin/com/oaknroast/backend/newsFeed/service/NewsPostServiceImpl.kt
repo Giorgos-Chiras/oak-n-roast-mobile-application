@@ -23,17 +23,18 @@ class NewsPostServiceImpl(
         return postMapper.toDTO(saidPost)
     }
 
-    override fun editNewsPost(id: Long, dto: EditPostDTO): PostDTO {
-
-        if (postRepo.findNewsPostById(id).isPresent) {
+    override fun editNewsPost(id: Long, dto: EditPostDTO, uri: String?): PostDTO {
+        val postLookupResult = postRepo.findNewsPostById(id)
+        if (postLookupResult.isPresent) {
             if(dto.title !== null){
                 postRepo.updateNewsPostTitleById(id, dto.title)
             }
             if(dto.content !== null){
                 postRepo.updateNewsPostContentById(id, dto.content)
             }
-            if(dto.mediaURI !== null){
-                postRepo.updateNewsPostMediaURIById(id, dto.mediaURI)
+            if(dto.removeUri) postRepo.updateNewsPostMediaURIById(id, null)
+            else if (uri !== null){
+                postRepo.updateNewsPostMediaURIById(id, uri)
             }
 
             val lastEditDate: LocalDate = LocalDate.now()

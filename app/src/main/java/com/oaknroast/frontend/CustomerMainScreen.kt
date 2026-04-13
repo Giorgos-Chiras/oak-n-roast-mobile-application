@@ -34,7 +34,6 @@ import com.oaknroast.frontend.ui.components.orders.CancelOrderDialog
 import com.oaknroast.frontend.ui.components.storeInfo.StoreInfoScreen
 import com.oaknroast.frontend.ui.navigation.MainTab
 import com.oaknroast.frontend.ui.screens.HomeScreen
-import com.oaknroast.frontend.ui.screens.NewsFeedScreen
 import com.oaknroast.frontend.ui.screens.account.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.cashbackScreens.CashbackViewModel
 import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
@@ -50,6 +49,8 @@ import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModel
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModelFactory
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
+import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedScreen
+import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
@@ -59,12 +60,14 @@ fun CustomerMainScreen(
     menuViewModel: MenuViewModel,
     checkoutViewModel: CheckoutViewModel,
     cashbackViewModel: CashbackViewModel,
+    newsFeedViewModel: NewsFeedViewModel,
     userRepository: UserRepository,
     orderRepository: OrderRepository,
     authRepository: AuthRepository,
     couponRepository: CouponRepository,
     savedOrderRepository: SavedOrderRepository,
     storeInfoRepository: StoreInfoRepository,
+    newsFeedRepository: NewsFeedRepository,
     userId: Long,
     onViewOrderDetails: (OrderDTO) -> Unit,
     onCashbackClick: () -> Unit,
@@ -256,7 +259,13 @@ fun CustomerMainScreen(
                     label = "tabAnimation"
                 ) { tab ->
                     when (tab) {
-                        MainTab.NEWS_FEED -> NewsFeedScreen()
+                        MainTab.NEWS_FEED -> {
+                            val uiState by newsFeedViewModel.uiState.collectAsState()
+                            NewsFeedScreen(
+                                uiState = uiState,
+                                onRefresh = { newsFeedViewModel.refresh() }
+                            )
+                        }
 
                         MainTab.STORE_INFO -> StoreInfoScreen(
                             viewModel = storeInfoViewModel,

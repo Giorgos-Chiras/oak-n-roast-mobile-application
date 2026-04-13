@@ -28,7 +28,7 @@ class NewsFeedController(
         return ResponseEntity.ok(newsPostService.getNewsPost(id))
     }
 
-    @PreAuthorize("hasRole('CUSTOMER')")
+    @PreAuthorize("hasRole('CUSTOMER') OR hasRole('ADMIN')")
     @GetMapping("/newsFeed/all")
     fun getAllNews(): ResponseEntity<List<PostDTO>> {
         return ResponseEntity.ok(newsPostService.getNewsPosts())
@@ -52,18 +52,20 @@ class NewsFeedController(
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/newsFeed/{id}")
-    fun updateMenuItem(
+    fun updatePost(
         @PathVariable id: Long,
-        @RequestBody dto: EditPostDTO
+        @RequestBody dto: EditPostDTO,
+        @RequestPart("file", required = false) media: MultipartFile?
     ): ResponseEntity<PostDTO> {
-
-        val updatedMenuItem = newsPostService.editNewsPost(id, dto)
-        return ResponseEntity.ok(updatedMenuItem)
+        // Abomination created by yours truly (because "simple" oneliners == good)
+        // (if null, mediaURI gets null, otherwise do the other)
+        val mediaURI: String? = media?.let{ fileStorageService.storeFile(it, "newsFeed") }
+        return ResponseEntity.ok(newsPostService.editNewsPost(id, dto, mediaURI))
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/newsFeed/{id}")
-    fun deletePost(@PathVariable id: Long): ResponseEntity<Void> {
+    fun deletePost(@PathVariable id: Long): ResponseEntity<Unit> {
         newsPostService.deleteNewsPost(id)
         return ResponseEntity.noContent().build()
     }
