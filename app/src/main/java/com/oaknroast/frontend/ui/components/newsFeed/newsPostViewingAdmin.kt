@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.ui.components.text.TitleText
 import java.io.File
 
 @Composable
@@ -56,7 +57,10 @@ fun NewsFeedEntryAdmin(
 
     var showEditDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
-
+    /* TODO: Steal ideas from other parts of the code:
+        SuccessDialog.kt for success message (CouponManagementScreen.kt elaborates more)
+        CouponManagementScreen.kt for more inspiration in UI (notably "Delete Coupon" )
+    */
     // Store original values for change detection
     val initialTitle = remember(title) { title }
     val initialContent = remember(content) { content }
@@ -71,42 +75,35 @@ fun NewsFeedEntryAdmin(
             containerColor = MaterialTheme.colorScheme.surface
         )
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            SubtitleText(
-                text = title,
-            )
-            Row {
-                IconButton(onClick = { /* show edit dialog */ }) {
-                    Icon(Icons.Default.Edit, contentDescription = "Edit")
-                }
-                IconButton(onClick = { /* show delete dialog */ }) {
-                    Icon(Icons.Default.Delete, contentDescription = "Delete")
-                }
-            }
-        }
-
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            // Title using theme typography
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TitleText(
+                    text = title
+                )
+                Row {
+                    IconButton(onClick = { /* show edit dialog */ }) {
+                        Icon(Icons.Default.Edit, contentDescription = "Edit")
+                    }
+                    IconButton(onClick = { /* show delete dialog */ }) {
+                        Icon(Icons.Default.Delete, contentDescription = "Delete")
+                    }
+                }
+            }
+
             Spacer(modifier = Modifier.height(8.dp))
 
             if (content != null) {
-                Text(
-                    text = content,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                SubtitleText(
+                    text = content
                 )
                 Spacer(modifier = Modifier.height(12.dp))
             }
