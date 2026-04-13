@@ -17,10 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.oaknroast.frontend.model.SavedOrderDTOs.SavedOrderDto
-import com.oaknroast.frontend.repository.AuthRepository
-import com.oaknroast.frontend.repository.CouponRepository
-import com.oaknroast.frontend.repository.OrderRepository
-import com.oaknroast.frontend.repository.SavedOrderRepository
+import com.oaknroast.frontend.repository.*
 import com.oaknroast.frontend.ui.components.AccountSettings.*
 import com.oaknroast.frontend.ui.components.AccountSettingsOptionButton
 import com.oaknroast.frontend.ui.components.admin.SuccessDialog
@@ -33,6 +30,9 @@ import com.oaknroast.frontend.viewmodel.order.OrderHistoryViewModel
 import com.oaknroast.frontend.viewmodel.order.OrderHistoryViewModelFactory
 import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModel
 import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModelFactory
+import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoUiState
+import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModel
+import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModelFactory
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -44,6 +44,7 @@ fun AccountSettingsScreen(
     authRepository: AuthRepository,
     couponRepository: CouponRepository,
     activeOrderViewModel: ActiveOrderViewModel,
+    storeInfoRepository: StoreInfoRepository,
     onLogout: () -> Unit,
     onAccountDeleted: () -> Unit = {},
     isAdminView: Boolean = false,
@@ -79,7 +80,20 @@ fun AccountSettingsScreen(
             repository = savedOrderRepository
         )
     )
+
+    val storeInfoViewModel: StoreInfoViewModel = viewModel(
+        factory = StoreInfoViewModelFactory(
+        repository = storeInfoRepository
+        )
+    )
     val savedOrdersUiState by savedOrdersViewModel.uiState.collectAsState()
+
+    val storeUiState by storeInfoViewModel.uiState.collectAsState()
+
+    val isStoreClosed = when (storeUiState) {
+        is StoreInfoUiState.Success -> (storeUiState as StoreInfoUiState.Success).storeInfo.isClosed == true
+        else -> true
+    }
 
     val orderHistoryViewModel: OrderHistoryViewModel = viewModel(
         factory = OrderHistoryViewModelFactory(
@@ -289,7 +303,8 @@ fun AccountSettingsScreen(
                     onDeleteClick = { savedOrder ->
                         selectedSavedOrder = savedOrder
                         showDeleteSavedOrderDialog = true
-                    }
+                    },
+                    isStoreClosed = isStoreClosed
                 )
             }
 

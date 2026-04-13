@@ -42,6 +42,7 @@ fun CheckoutScreen(
     checkoutViewModel: CheckoutViewModel,
     cartViewModel: CartViewModel,
     hasActiveOrder: Boolean,
+    isStoreClosed: Boolean,
     onBackClick: () -> Unit,
     onOrderPlaced: (OrderDTO) -> Unit
 ) {
@@ -192,118 +193,128 @@ fun CheckoutScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                     }
 
-                    PrimaryButton(
-                        text = "Place Order",
-                        onClick = {
-                            checkoutViewModel.showPlaceOrderConfirmation()
-                        },
-                        enabled = cartItems.isNotEmpty() && !uiState.isPlacingOrder && !hasActiveOrder,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    if (isStoreClosed) {
+                        InlineErrorBanner(
+                            message = "The store is currently closed. Ordering is unavailable.",
+                            onDismiss = {}
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+
+
+                        PrimaryButton(
+                            text = "Place Order",
+                            onClick = {
+                                checkoutViewModel.showPlaceOrderConfirmation()
+                            },
+                            enabled = cartItems.isNotEmpty() && !uiState.isPlacingOrder && !hasActiveOrder && !isStoreClosed,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
             }
         }
-    }
 
-    if (uiState.showPlaceOrderConfirmationDialog) {
-        AlertDialog(
-            onDismissRequest = { checkoutViewModel.hidePlaceOrderConfirmation() },
-            containerColor = SurfaceWhite,
-            shape = RoundedCornerShape(28.dp),
-            title = {
-                TitleText(text = "Confirm Order")
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SubtitleText(
-                        text = "Are you sure you want to place this order?",
-                        color = TextPrimary
-                    )
-
-                    BodyText(
-                        text = "* Orders are pickup only and paid in store.",
-                        color = TextSecondary
-                    )
-                }
-            },
-            confirmButton = {
-                PrimaryButton(
-                    text = if (uiState.isPlacingOrder) "Placing..." else "Confirm",
-                    onClick = {
-                        checkoutViewModel.hidePlaceOrderConfirmation()
-                        checkoutViewModel.placeOrder(
-                            cartItems = cartItems,
-                            hasActiveOrder = hasActiveOrder
+        if (uiState.showPlaceOrderConfirmationDialog) {
+            AlertDialog(
+                onDismissRequest = { checkoutViewModel.hidePlaceOrderConfirmation() },
+                containerColor = SurfaceWhite,
+                shape = RoundedCornerShape(28.dp),
+                title = {
+                    TitleText(text = "Confirm Order")
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        SubtitleText(
+                            text = "Are you sure you want to place this order?",
+                            color = TextPrimary
                         )
-                    },
-                    enabled = !uiState.isPlacingOrder,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            },
-            dismissButton = {
-                SecondaryButton(
-                    text = "Cancel",
-                    onClick = { checkoutViewModel.hidePlaceOrderConfirmation() }
-                )
-            }
-        )
-    }
 
-    if (uiState.showConfirmationDialog) {
-        AlertDialog(
-            onDismissRequest = { },
-            containerColor = SurfaceWhite,
-            shape = RoundedCornerShape(28.dp),
-            title = {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    TitleText(text = "Order Confirmed!")
-                }
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SubtitleText(
-                        text = "Your order has been placed successfully.",
-                        color = TextSecondary
+                        BodyText(
+                            text = "* Orders are pickup only and paid in store.",
+                            color = TextSecondary
+                        )
+                    }
+                },
+                confirmButton = {
+                    PrimaryButton(
+                        text = if (uiState.isPlacingOrder) "Placing..." else "Confirm",
+                        onClick = {
+                            checkoutViewModel.hidePlaceOrderConfirmation()
+                            checkoutViewModel.placeOrder(
+                                cartItems = cartItems,
+                                hasActiveOrder = hasActiveOrder,
+                                isStoreClosed = isStoreClosed,
+                            )
+                        },
+                        enabled = !uiState.isPlacingOrder,
+                        modifier = Modifier.fillMaxWidth()
                     )
+                },
+                dismissButton = {
+                    SecondaryButton(
+                        text = "Cancel",
+                        onClick = { checkoutViewModel.hidePlaceOrderConfirmation() }
+                    )
+                }
+            )
+        }
 
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = Background,
+        if (uiState.showConfirmationDialog) {
+            AlertDialog(
+                onDismissRequest = { },
+                containerColor = SurfaceWhite,
+                shape = RoundedCornerShape(28.dp),
+                title = {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        TitleText(text = "Order Confirmed!")
+                    }
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SubtitleText(
+                            text = "Your order has been placed successfully.",
+                            color = TextSecondary
+                        )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = Background,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            TitleText(
-                                text = formatPickupTime(uiState.confirmedPickupTime) ?: "—",
-                                color = OakOrange
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(14.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                TitleText(
+                                    text = formatPickupTime(uiState.confirmedPickupTime) ?: "—",
+                                    color = OakOrange
+                                )
+                            }
                         }
                     }
+                },
+                confirmButton = {
+                    PrimaryButton(
+                        text = "Done",
+                        onClick = {
+                            val placedOrder = uiState.placedOrder ?: return@PrimaryButton
+                            cartViewModel.clearCart()
+                            checkoutViewModel.dismissConfirmation()
+                            onOrderPlaced(placedOrder)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
-            },
-            confirmButton = {
-                PrimaryButton(
-                    text = "Done",
-                    onClick = {
-                        val placedOrder = uiState.placedOrder ?: return@PrimaryButton
-                        cartViewModel.clearCart()
-                        checkoutViewModel.dismissConfirmation()
-                        onOrderPlaced(placedOrder)
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        )
+            )
+        }
     }
 }
 

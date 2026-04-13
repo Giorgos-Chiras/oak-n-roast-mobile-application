@@ -8,14 +8,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.text.BodyText
-import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.screens.cashbackScreens.CashbackUiState
 import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
+import com.oaknroast.frontend.ui.theme.TextPrimary
 import com.oaknroast.frontend.ui.theme.TextSecondary
 import java.math.BigDecimal
 import java.text.DecimalFormat
@@ -26,114 +26,50 @@ fun CashbackCard(
     onClick: () -> Unit,
     onRetry: () -> Unit = {}
 ) {
+    val cardShape = RoundedCornerShape(22.dp)
 
-    val cardShape = RoundedCornerShape(30.dp)
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .graphicsLayer {
-                shape = cardShape
-                clip = true
-            }
+            .clip(cardShape)
             .clickable { onClick() },
         shape = cardShape,
         colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
-        border = BorderStroke(1.5.dp, OakOrange.copy(alpha = 0.45f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        border = BorderStroke(1.5.dp, OakOrange.copy(alpha = 0.18f)),
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
-        Box(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 22.dp),
-            contentAlignment = Alignment.Center
+                .padding(horizontal = 22.dp, vertical = 20.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            Column {
+                TitleText(text = "Cashback Balance", color = TextPrimary)
+                Spacer(modifier = Modifier.height(2.dp))
+                BodyText(text = "Tap to view details", color = TextSecondary)
+            }
+
             when (cashbackUiState) {
-                CashbackUiState.Idle,
-                CashbackUiState.Loading -> {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        TitleText(
-                            text = "Cashback Balance",
-                            color = OakOrange.copy(alpha = 0.75f)
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        TitleText(
-                            text = "€0.00",
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        BodyText(
-                            text = "Tap to view details",
-                            color = TextSecondary.copy(alpha = 0.75f)
-                        )
-                    }
+                CashbackUiState.Idle, CashbackUiState.Loading -> {
+                    TitleText(text = "€0.00", color = OakOrange.copy(alpha = 0.35f))
                 }
-
                 is CashbackUiState.Success -> {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        TitleText(
-                            text = "Cashback Balance",
-                            color = OakOrange
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        TitleText(
-                            text = formatEuro(cashbackUiState.account.balance),
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        BodyText(
-                            text = "Tap to view details",
-                            color = TextSecondary
-                        )
-                    }
+                    TitleText(
+                        text = formatEuro(cashbackUiState.account.balance),
+                        color = OakOrange
+                    )
                 }
-
                 is CashbackUiState.Error -> {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        SubtitleText(
-                            text = "Cashback Balance",
-                            color = TextSecondary
-                        )
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
+                    Column(horizontalAlignment = Alignment.End) {
                         Text(
                             text = cashbackUiState.message,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error
                         )
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        TextButton(
-                            onClick = onRetry,
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(
-                                1.dp,
-                                MaterialTheme.colorScheme.error.copy(alpha = 0.24f)
-                            ),
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
-                        ) {
-                            Text(
-                                text = "Retry",
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.labelLarge
-                            )
+                        TextButton(onClick = onRetry) {
+                            Text("Retry", color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }

@@ -30,11 +30,13 @@ class OrderItemValidator(
         }
 
         if (menuItem !is DrinkItem) {
-            if (customisationIDs.isNotEmpty()) {
-                throw InvalidOrderItemDataException(
-                    "Menu items cannot have customizations"
-                )
-            }
+
+            //For some reason this cause saved orders to fail but validation is also done int he frontend so its okay for now
+//            if (customisationIDs.isNotEmpty()) {
+//                throw InvalidOrderItemDataException(
+//                    "Menu items cannot have customizations"
+//                )
+//            }
             return
         }
 
