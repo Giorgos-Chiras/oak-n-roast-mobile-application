@@ -8,12 +8,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-
 class StoreInfoManagementViewModel(
     private val repository: StoreInfoRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(StoreInfoManagementUiState())
+    private val _uiState = MutableStateFlow(StoreInfoManagementUiState(isLoading = true))
     val uiState: StateFlow<StoreInfoManagementUiState> = _uiState.asStateFlow()
 
     init {
@@ -28,25 +27,23 @@ class StoreInfoManagementViewModel(
             )
 
             repository.getStoreInfo()
-                .onSuccess { store ->
+                .onSuccess { storeInfo ->
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        storeInfo = store
+                        storeInfo = storeInfo,
+                        errorMessage = null
                     )
                 }
                 .onFailure { error ->
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        errorMessage = error.message ?: "Failed to load store info."
+                        errorMessage = error.message ?: "Failed to load store information."
                     )
                 }
         }
     }
 
-    fun updateStoreInfo(
-        id: Long,
-        dto: StoreInfoUpdateDTO
-    ) {
+    fun updateStoreInfo(id: Long, dto: StoreInfoUpdateDTO) {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
                 isSaving = true,
@@ -65,13 +62,13 @@ class StoreInfoManagementViewModel(
                 .onFailure { error ->
                     _uiState.value = _uiState.value.copy(
                         isSaving = false,
-                        errorMessage = error.message ?: "Failed to update store info."
+                        errorMessage = error.message ?: "Failed to update store information."
                     )
                 }
         }
     }
 
-    fun toggleStoreClosed(id: Long) {
+    fun forceCloseStore(id: Long) {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
                 isSaving = true,
@@ -79,22 +76,68 @@ class StoreInfoManagementViewModel(
                 successMessage = null
             )
 
-            repository.toggleStoreClosed(id)
+            repository.forceCloseStore(id)
                 .onSuccess { updated ->
                     _uiState.value = _uiState.value.copy(
                         isSaving = false,
                         storeInfo = updated,
-                        successMessage = if (updated.isClosed) {
-                            "Store is now closed."
-                        } else {
-                            "Store is now open."
-                        }
+                        successMessage = "Store forced closed until next day."
                     )
                 }
                 .onFailure { error ->
                     _uiState.value = _uiState.value.copy(
                         isSaving = false,
-                        errorMessage = error.message ?: "Failed to update store status."
+                        errorMessage = error.message ?: "Failed to force close store."
+                    )
+                }
+        }
+    }
+
+    fun forceOpenStore(id: Long) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isSaving = true,
+                errorMessage = null,
+                successMessage = null
+            )
+
+            repository.forceOpenStore(id)
+                .onSuccess { updated ->
+                    _uiState.value = _uiState.value.copy(
+                        isSaving = false,
+                        storeInfo = updated,
+                        successMessage = "Store forced open until closing time."
+                    )
+                }
+                .onFailure { error ->
+                    _uiState.value = _uiState.value.copy(
+                        isSaving = false,
+                        errorMessage = error.message ?: "Failed to force open store."
+                    )
+                }
+        }
+    }
+
+    fun clearStoreOverride(id: Long) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isSaving = true,
+                errorMessage = null,
+                successMessage = null
+            )
+
+            repository.clearStoreOverride(id)
+                .onSuccess { updated ->
+                    _uiState.value = _uiState.value.copy(
+                        isSaving = false,
+                        storeInfo = updated,
+                        successMessage = "Store set back to automatic schedule."
+                    )
+                }
+                .onFailure { error ->
+                    _uiState.value = _uiState.value.copy(
+                        isSaving = false,
+                        errorMessage = error.message ?: "Failed to clear store override."
                     )
                 }
         }

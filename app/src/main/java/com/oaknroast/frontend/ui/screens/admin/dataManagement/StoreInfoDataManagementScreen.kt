@@ -2,6 +2,8 @@ package com.oaknroast.frontend.ui.screens.admin.dataManagement
 
 
 import OakHeader
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -25,6 +27,7 @@ import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoManagementViewModel
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoManagementViewModelFactory
+@RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StoreInfoManagementScreen(
@@ -97,10 +100,17 @@ fun StoreInfoManagementScreen(
                                     viewModel.clearMessages()
                                     editingItem = item
                                 },
-                                onToggleClosedClick = {
-                                    item.id?.let(viewModel::toggleStoreClosed)
+                                onForceCloseClick = {
+                                    item.id?.let(viewModel::forceCloseStore)
+                                },
+                                onForceOpenClick = {
+                                    item.id?.let(viewModel::forceOpenStore)
+                                },
+                                onClearOverrideClick = {
+                                    item.id?.let(viewModel::clearStoreOverride)
                                 }
                             )
+                            Spacer(modifier = Modifier.height(8.dp))
                         }
                     }
                 }

@@ -1,14 +1,14 @@
 package com.oaknroast.frontend.ui.components.storeInfo
 
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -22,32 +22,29 @@ import com.oaknroast.frontend.ui.theme.TextPrimary
 import com.oaknroast.frontend.ui.theme.TextSecondary
 
 @Composable
-internal fun TimeSelectorField(
+fun TimeSelectorField(
     label: String,
     time: String,
     modifier: Modifier = Modifier,
     onTimeSelected: (String) -> Unit
 ) {
     val context = LocalContext.current
-    val activity = context as? FragmentActivity
 
     OutlinedButton(
         onClick = {
-            if (activity == null) return@OutlinedButton
+            val activity = context.findActivity() ?: return@OutlinedButton
 
-            val (initialHour, initialMinute) = parseHourMinute(time)
+            val (hour, minute) = parseHourMinute(time)
 
             val picker = MaterialTimePicker.Builder()
                 .setTimeFormat(TimeFormat.CLOCK_24H)
-                .setHour(initialHour)
-                .setMinute(initialMinute)
+                .setHour(hour)
+                .setMinute(minute)
                 .setTitleText(label)
                 .build()
 
             picker.addOnPositiveButtonClickListener {
-                onTimeSelected(
-                    "%02d:%02d".format(picker.hour, picker.minute)
-                )
+                onTimeSelected("%02d:%02d".format(picker.hour, picker.minute))
             }
 
             picker.show(activity.supportFragmentManager, "${label}_picker")
@@ -59,18 +56,9 @@ internal fun TimeSelectorField(
             contentColor = OakOrange
         )
     ) {
-        Column(
-            horizontalAlignment = Alignment.Start,
-            verticalArrangement = Arrangement.Center
-        ) {
-            SubtitleText(
-                text = label,
-                color = TextSecondary
-            )
-            BodyText(
-                text = time,
-                color = TextPrimary
-            )
+        Column {
+            SubtitleText(text = label, color = TextSecondary)
+            BodyText(text = time, color = TextPrimary)
         }
     }
 }
@@ -80,4 +68,10 @@ private fun parseHourMinute(value: String): Pair<Int, Int> {
     val hour = parts.getOrNull(0)?.toIntOrNull() ?: 0
     val minute = parts.getOrNull(1)?.toIntOrNull() ?: 0
     return hour to minute
+}
+
+fun Context.findActivity(): FragmentActivity? = when (this) {
+    is FragmentActivity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

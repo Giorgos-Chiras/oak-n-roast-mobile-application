@@ -108,33 +108,60 @@ class StoreInfoServiceImpl(
         )
     }
 
-    override fun toggleStoreClosed(id: Long): StoreInfoDTO {
+    override fun forceOpenStore(id: Long): StoreInfoDTO {
         val existing = repository.findStoreInfoById(id)
             .orElseThrow { StoreInfoNotFoundException(id) }
 
-        val today = LocalDate.now(cyprusZone)
-        val effectiveOverride = getEffectiveOverride(existing)
-
-        existing.statusOverride = when (effectiveOverride) {
-            StoreStatusOverride.FORCE_CLOSED -> StoreStatusOverride.NONE
-            else -> StoreStatusOverride.FORCE_CLOSED
-        }
-
-        existing.overrideDate = if (existing.statusOverride == StoreStatusOverride.NONE) {
-            null
-        } else {
-            today
-        }
+        existing.statusOverride = StoreStatusOverride.FORCE_OPEN
+        existing.overrideDate = LocalDate.now(cyprusZone)
 
         val saved = repository.save(existing)
 
-        val newEffectiveOverride = getEffectiveOverride(saved)
-        val effectiveClosed = resolveEffectiveClosed(saved, newEffectiveOverride)
+        val effectiveOverride = getEffectiveOverride(saved)
+        val effectiveClosed = resolveEffectiveClosed(saved, effectiveOverride)
 
         return mapper.toDTO(
             storeInfo = saved,
             effectiveClosed = effectiveClosed,
-            effectiveOverride = newEffectiveOverride
+            effectiveOverride = effectiveOverride
+        )
+    }
+
+    override fun forceCloseStore(id: Long): StoreInfoDTO {
+        val existing = repository.findStoreInfoById(id)
+            .orElseThrow { StoreInfoNotFoundException(id) }
+
+        existing.statusOverride = StoreStatusOverride.FORCE_CLOSED
+        existing.overrideDate = LocalDate.now(cyprusZone)
+
+        val saved = repository.save(existing)
+
+        val effectiveOverride = getEffectiveOverride(saved)
+        val effectiveClosed = resolveEffectiveClosed(saved, effectiveOverride)
+
+        return mapper.toDTO(
+            storeInfo = saved,
+            effectiveClosed = effectiveClosed,
+            effectiveOverride = effectiveOverride
+        )
+    }
+
+    override fun clearStoreOverride(id: Long): StoreInfoDTO {
+        val existing = repository.findStoreInfoById(id)
+            .orElseThrow { StoreInfoNotFoundException(id) }
+
+        existing.statusOverride = StoreStatusOverride.NONE
+        existing.overrideDate = null
+
+        val saved = repository.save(existing)
+
+        val effectiveOverride = getEffectiveOverride(saved)
+        val effectiveClosed = resolveEffectiveClosed(saved, effectiveOverride)
+
+        return mapper.toDTO(
+            storeInfo = saved,
+            effectiveClosed = effectiveClosed,
+            effectiveOverride = effectiveOverride
         )
     }
 
@@ -145,6 +172,12 @@ class StoreInfoServiceImpl(
         repository.delete(storeInfo)
     }
 
+    private data class ScheduleStatus(
+        val isWithinAdjustedSchedule: Boolean,
+        val isWithinRealOperatingHours: Boolean,
+        val isAfterRealClosingTime: Boolean
+    )
+
     private fun getEffectiveOverride(storeInfo: StoreInfo): StoreStatusOverride {
         val today = LocalDate.now(cyprusZone)
 
@@ -154,23 +187,39 @@ class StoreInfoServiceImpl(
             StoreStatusOverride.NONE
         }
     }
-
     private fun resolveEffectiveClosed(
         storeInfo: StoreInfo,
         effectiveOverride: StoreStatusOverride
     ): Boolean {
-        val withinSchedule = isWithinOpeningHours(storeInfo.openingHours)
+        val scheduleStatus = getScheduleStatus(storeInfo.openingHours)
+
+        if (scheduleStatus.isAfterRealClosingTime) {
+            return true
+        }
 
         return when (effectiveOverride) {
             StoreStatusOverride.FORCE_CLOSED -> true
-            StoreStatusOverride.FORCE_OPEN -> false
-            StoreStatusOverride.NONE -> !withinSchedule
+            StoreStatusOverride.FORCE_OPEN -> !scheduleStatus.isWithinRealOperatingHours
+            StoreStatusOverride.NONE -> !scheduleStatus.isWithinAdjustedSchedule
         }
     }
 
-    private fun isWithinOpeningHours(openingHours: String?): Boolean {
-        if (openingHours.isNullOrBlank()) return false
-        if (openingHours.equals("Closed", ignoreCase = true)) return false
+    private fun getScheduleStatus(openingHours: String?): ScheduleStatus {
+        if (openingHours.isNullOrBlank()) {
+            return ScheduleStatus(
+                isWithinAdjustedSchedule = false,
+                isWithinRealOperatingHours = false,
+                isAfterRealClosingTime = true
+            )
+        }
+
+        if (openingHours.equals("Closed", ignoreCase = true)) {
+            return ScheduleStatus(
+                isWithinAdjustedSchedule = false,
+                isWithinRealOperatingHours = false,
+                isAfterRealClosingTime = true
+            )
+        }
 
         val now = ZonedDateTime.now(cyprusZone)
         val currentDay = now.dayOfWeek
@@ -188,31 +237,85 @@ class StoreInfoServiceImpl(
             if (!matchesDay(dayPart, currentDay)) continue
 
             if (timePart.equals("Closed", ignoreCase = true)) {
-                return false
+                return ScheduleStatus(
+                    isWithinAdjustedSchedule = false,
+                    isWithinRealOperatingHours = false,
+                    isAfterRealClosingTime = true
+                )
             }
 
             val range = timePart.split("-")
-            if (range.size != 2) return false
+            if (range.size != 2) {
+                return ScheduleStatus(
+                    isWithinAdjustedSchedule = false,
+                    isWithinRealOperatingHours = false,
+                    isAfterRealClosingTime = true
+                )
+            }
 
             try {
-                var openTime = LocalTime.parse(range[0].trim())
-                var closeTime = LocalTime.parse(range[1].trim())
+                val realOpenTime = LocalTime.parse(range[0].trim())
+                val realCloseTime = LocalTime.parse(range[1].trim())
 
-                // open 1 hour later, close 1 hour earlier
-                openTime = openTime.plusHours(1)
-                closeTime = closeTime.minusHours(1)
+                val adjustedOpenTime = realOpenTime.plusHours(1)
+                val adjustedCloseTime = realCloseTime.minusHours(1)
 
-                return if (closeTime >= openTime) {
-                    currentTime >= openTime && currentTime <= closeTime
-                } else {
-                    currentTime >= openTime || currentTime <= closeTime
-                }
+                val isWithinRealOperatingHours =
+                    isWithinTimeWindow(currentTime, realOpenTime, realCloseTime)
+
+                val isWithinAdjustedSchedule =
+                    isWithinTimeWindow(currentTime, adjustedOpenTime, adjustedCloseTime)
+
+                val isAfterRealClosingTime =
+                    isPastClosingBoundary(currentTime, realOpenTime, realCloseTime)
+
+                return ScheduleStatus(
+                    isWithinAdjustedSchedule = isWithinAdjustedSchedule,
+                    isWithinRealOperatingHours = isWithinRealOperatingHours,
+                    isAfterRealClosingTime = isAfterRealClosingTime
+                )
             } catch (e: Exception) {
-                return false
+                return ScheduleStatus(
+                    isWithinAdjustedSchedule = false,
+                    isWithinRealOperatingHours = false,
+                    isAfterRealClosingTime = true
+                )
             }
         }
 
-        return false
+        return ScheduleStatus(
+            isWithinAdjustedSchedule = false,
+            isWithinRealOperatingHours = false,
+            isAfterRealClosingTime = true
+        )
+    }
+
+    private fun isWithinTimeWindow(
+        currentTime: LocalTime,
+        openTime: LocalTime,
+        closeTime: LocalTime
+    ): Boolean {
+        return if (closeTime >= openTime) {
+            currentTime >= openTime && currentTime <= closeTime
+        } else {
+            // Overnight window, e.g. 18:00-02:00
+            currentTime >= openTime || currentTime <= closeTime
+        }
+    }
+
+    private fun isPastClosingBoundary(
+        currentTime: LocalTime,
+        openTime: LocalTime,
+        closeTime: LocalTime
+    ): Boolean {
+        return if (closeTime >= openTime) {
+            // Normal same-day schedule, e.g. 06:00-18:00
+            currentTime > closeTime
+        } else {
+            // Overnight schedule, e.g. 18:00-02:00
+            // Past closing means we're after the overnight close and before next opening.
+            currentTime > closeTime && currentTime < openTime
+        }
     }
 
     private fun matchesDay(dayPart: String, currentDay: DayOfWeek): Boolean {
@@ -263,3 +366,4 @@ class StoreInfoServiceImpl(
         }
     }
 }
+

@@ -60,6 +60,8 @@ fun CouponEditorDialog(
     var expiryDate by remember { mutableStateOf(initialExpiryDate) }
     var localValidationMessage by remember { mutableStateOf<String?>(null) }
 
+
+
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             modifier = Modifier
@@ -195,7 +197,7 @@ fun CouponEditorDialog(
                 if (!combinedError.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(14.dp))
                     Text(
-                        text = combinedError,
+                        text = combinedError.replace("{\"error\":","").replace("\"}",""),
                         color = Color(0xFFC62828),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier

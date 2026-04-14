@@ -3,12 +3,7 @@ package com.oaknroast.frontend.remote.apiservices
 import com.oaknroast.frontend.model.StoreInfoDTOs.StoreInfoDTO
 import com.oaknroast.frontend.model.StoreInfoDTOs.StoreInfoUpdateDTO
 import retrofit2.Response
-import retrofit2.http.Body
-import retrofit2.http.DELETE
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.PUT
-import retrofit2.http.Path
+import retrofit2.http.*
 
 interface StoreInfoApiService {
 
@@ -37,8 +32,18 @@ interface StoreInfoApiService {
         @Body dto: StoreInfoUpdateDTO
     ): Response<StoreInfoDTO>
 
-    @PUT("/store-info/{id}/toggle-closed")
-    suspend fun toggleStoreClosed(
+    @PUT("/store-info/{id}/force-open")
+    suspend fun forceOpenStore(
+        @Path("id") id: Long
+    ): Response<StoreInfoDTO>
+
+    @PUT("/store-info/{id}/force-close")
+    suspend fun forceCloseStore(
+        @Path("id") id: Long
+    ): Response<StoreInfoDTO>
+
+    @PUT("/store-info/{id}/clear-override")
+    suspend fun clearStoreOverride(
         @Path("id") id: Long
     ): Response<StoreInfoDTO>
 

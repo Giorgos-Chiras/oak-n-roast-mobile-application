@@ -20,5 +20,11 @@ interface StoreInfoService {
 
     fun getCashbackRate(): BigDecimal
 
-    fun toggleStoreClosed(id: Long): StoreInfoDTO
-}
+    fun forceCloseStore(id: Long): StoreInfoDTO
+
+    fun forceOpenStore(id: Long): StoreInfoDTO
+
+    fun clearStoreOverride(id: Long): StoreInfoDTO
+
+
+    }

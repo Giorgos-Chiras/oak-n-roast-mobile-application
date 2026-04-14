@@ -2,12 +2,15 @@ package com.oaknroast.frontend.ui.components.storeInfo
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.theme.OakOrange
 
 @Composable
  fun OpeningHoursPickerRow(
@@ -36,9 +39,20 @@ import com.oaknroast.frontend.ui.components.text.TitleText
             ) {
                 SubtitleText(text = "Closed")
                 Spacer(modifier = Modifier.width(6.dp))
+
                 Switch(
                     checked = isClosed,
-                    onCheckedChange = onClosedChange
+                    onCheckedChange = onClosedChange,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Color.White,
+                        checkedTrackColor = OakOrange,
+
+                        uncheckedThumbColor = Color.White,
+                        uncheckedTrackColor = Color(0xFFBDBDBD),
+
+                        checkedBorderColor = Color.Transparent,
+                        uncheckedBorderColor = Color.Transparent
+                    )
                 )
             }
         }
