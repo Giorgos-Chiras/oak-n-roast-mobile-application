@@ -1,20 +1,26 @@
 package com.oaknroast.backend.storeInfo.model
 
-import jakarta.persistence.Entity
-import jakarta.persistence.GeneratedValue
-import jakarta.persistence.GenerationType
-import jakarta.persistence.Id
+import com.oaknroast.backend.storeInfo.enums.StoreStatusOverride
+import jakarta.persistence.*
 import java.math.BigDecimal
+import java.time.LocalDate
 
 
 @Entity
-class StoreInfo (
-@Id
-@GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long?,
-    var name: String?,
-    var address: String?,
-    var openingHours: String?,
-    var cashbackRate: BigDecimal,
-    var isClosed: Boolean = true,
+class StoreInfo(
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    val id: Long? = null,
+
+    var name: String? = null,
+    var address: String? = null,
+    var openingHours: String? = null,
+    var cashbackRate: BigDecimal = BigDecimal.ZERO,
+    var phoneNumber: String? = null,
+    var emailAddress: String? = null,
+
+    @Enumerated(EnumType.STRING)
+    var statusOverride: StoreStatusOverride = StoreStatusOverride.NONE,
+
+    var overrideDate: LocalDate? = null
 )

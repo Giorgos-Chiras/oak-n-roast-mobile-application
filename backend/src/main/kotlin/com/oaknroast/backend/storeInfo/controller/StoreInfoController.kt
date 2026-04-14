@@ -16,8 +16,7 @@ import java.math.BigDecimal
 @RestController
 @RequestMapping("/store-info")
 class StoreInfoController(
-    private val storeInfoService: StoreInfoService,
-    private val storeInfoRepository: StoreInfoRepository
+    private val storeInfoService: StoreInfoService
 ) {
 
     @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
@@ -32,12 +31,12 @@ class StoreInfoController(
 
     @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/{id}")
-    fun findStoreInfoById(@PathVariable id: Long): ResponseEntity<StoreInfo> {
-
-        val store = storeInfoRepository.findStoreInfoById(id)
-            .orElseThrow { StoreInfoNotFoundException(id) }
-
-        return ResponseEntity.ok(store)
+    fun findStoreInfoById(@PathVariable id: Long): ResponseEntity<StoreInfoDTO> {
+        return try {
+            ResponseEntity.ok(storeInfoService.findStoreInfoById(id))
+        } catch (e: StoreInfoNotFoundException) {
+            ResponseEntity.notFound().build()
+        }
     }
 
     @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
@@ -108,17 +107,18 @@ class StoreInfoController(
             ResponseEntity.notFound().build()
         }
     }
-    @ControllerAdvice
-    class GlobalExceptionHandler {
+}
 
-        @ExceptionHandler(StoreInfoNotFoundException::class)
-        fun handleNotFound(ex: StoreInfoNotFoundException): ResponseEntity<String> {
-            return ResponseEntity(ex.message, HttpStatus.NOT_FOUND)
-        }
+@ControllerAdvice
+class GlobalExceptionHandler {
 
-        @ExceptionHandler(InvalidStoreDataException::class)
-        fun handleInvalidData(ex: InvalidStoreDataException): ResponseEntity<String> {
-            return ResponseEntity(ex.message, HttpStatus.BAD_REQUEST)
-        }
+    @ExceptionHandler(StoreInfoNotFoundException::class)
+    fun handleNotFound(ex: StoreInfoNotFoundException): ResponseEntity<String> {
+        return ResponseEntity(ex.message, HttpStatus.NOT_FOUND)
+    }
+
+    @ExceptionHandler(InvalidStoreDataException::class)
+    fun handleInvalidData(ex: InvalidStoreDataException): ResponseEntity<String> {
+        return ResponseEntity(ex.message, HttpStatus.BAD_REQUEST)
     }
 }

@@ -1,20 +1,28 @@
 package com.oaknroast.backend.storeInfo.mapper
 
 import com.oaknroast.backend.storeInfo.DTO.StoreInfoDTO
+import com.oaknroast.backend.storeInfo.enums.StoreStatusOverride
 import com.oaknroast.backend.storeInfo.model.StoreInfo
 import org.springframework.stereotype.Service
 
 @Service
 class StoreInfoMapper {
 
-    fun toDTO(storeInfo: StoreInfo): StoreInfoDTO {
+    fun toDTO(
+        storeInfo: StoreInfo,
+        effectiveClosed: Boolean,
+        effectiveOverride: StoreStatusOverride
+    ): StoreInfoDTO {
         return StoreInfoDTO(
             id = storeInfo.id,
             name = storeInfo.name,
             address = storeInfo.address,
             openingHours = storeInfo.openingHours,
             cashbackRate = storeInfo.cashbackRate,
-            isClosed = storeInfo.isClosed
+            phoneNumber = storeInfo.phoneNumber,
+            emailAddress = storeInfo.emailAddress,
+            isClosed = effectiveClosed,
+            statusOverride = effectiveOverride
         )
     }
 
@@ -25,7 +33,10 @@ class StoreInfoMapper {
             address = dto.address,
             openingHours = dto.openingHours,
             cashbackRate = dto.cashbackRate,
-            isClosed = dto.isClosed
+            phoneNumber = dto.phoneNumber,
+            emailAddress = dto.emailAddress,
+            statusOverride = dto.statusOverride,
+            overrideDate = null
         )
     }
 }
