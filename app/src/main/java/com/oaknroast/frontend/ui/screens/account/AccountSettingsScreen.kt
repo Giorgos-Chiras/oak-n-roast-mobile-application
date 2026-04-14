@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens.account
 
-import OakHeader
 import OrderDTO
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -231,7 +230,7 @@ fun AccountSettingsScreen(
 
                             AccountSettingsOptionButton(
                                 title = "Delete Account",
-                                subtitle = "Disable your account and schedule permanent deletion after 14 days",
+                                subtitle = "Permanently delete your account.",
                                 onClick = { showDeleteDialog = true },
                                 danger = true
                             )

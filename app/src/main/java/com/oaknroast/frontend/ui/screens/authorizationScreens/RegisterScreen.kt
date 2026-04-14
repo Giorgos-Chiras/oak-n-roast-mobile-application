@@ -63,8 +63,6 @@ fun RegisterScreen(
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
         ) {
-            Spacer(modifier = Modifier.height(24.dp))
-
             TitleText(text = "Create Account")
 
             Spacer(modifier = Modifier.height(8.dp))

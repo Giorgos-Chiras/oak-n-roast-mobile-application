@@ -50,7 +50,6 @@ fun LoginScreen(
             .padding(horizontal = 24.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.Start
     ) {
-        Spacer(modifier = Modifier.height(24.dp))
 
         TitleText(text = "Welcome Back")
 
