@@ -1,7 +1,6 @@
 package com.oaknroast.frontend.ui.screens.admin.analytics
 
 
-import OakHeader
 import android.view.View
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -9,6 +8,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.pullrefresh.PullRefreshIndicator
+import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -38,6 +41,7 @@ import com.oaknroast.frontend.viewmodel.Analytics.AnalyticsWidgetType
 import java.io.File
 import java.math.RoundingMode
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
 fun AnalyticsScreen(
     uiState: AnalyticsUiState,
@@ -82,6 +86,24 @@ fun AnalyticsScreen(
 
     var reportUiState by remember { mutableStateOf<AnalyticsUiState?>(null) }
     var pendingReportAction by remember { mutableStateOf<((View) -> Unit)?>(null) }
+    var isRefreshing by remember { mutableStateOf(false) }
+
+    val pullRefreshState = rememberPullRefreshState(
+        refreshing = isRefreshing,
+        onRefresh = {
+            isRefreshing = true
+            when (uiState.mode) {
+                AnalyticsMode.ALL_USERS -> onLoadAllAnalytics()
+                AnalyticsMode.SPECIFIC_USER -> onLoadUserAnalytics()
+            }
+        }
+    )
+
+    LaunchedEffect(uiState.isLoading) {
+        if (!uiState.isLoading) {
+            isRefreshing = false
+        }
+    }
 
     val hasSpendingSection = !hidden.contains(AnalyticsWidgetType.TOTAL_SPENDING) ||
             !hidden.contains(AnalyticsWidgetType.CASHBACK_REDEEMED)
@@ -99,6 +121,7 @@ fun AnalyticsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .pullRefresh(pullRefreshState)
     ) {
         Column(
             modifier = Modifier.fillMaxSize()
@@ -144,7 +167,6 @@ fun AnalyticsScreen(
                     )
                 }
 
-                // — Spending & Cashback —
                 if (hasSpendingSection) {
                     TitleText(text = "Spending & Cashback")
 
@@ -169,7 +191,6 @@ fun AnalyticsScreen(
                     }
                 }
 
-                // — Coupons —
                 if (hasCouponSection) {
                     TitleText(text = "Coupons")
 
@@ -179,7 +200,6 @@ fun AnalyticsScreen(
                     )
                 }
 
-                // — Orders —
                 if (hasOrderSection) {
                     TitleText(text = "Orders")
 
@@ -234,6 +254,13 @@ fun AnalyticsScreen(
                 Spacer(modifier = Modifier.height(10.dp))
             }
         }
+
+        PullRefreshIndicator(
+            refreshing = isRefreshing,
+            state = pullRefreshState,
+            modifier = Modifier.align(Alignment.TopCenter),
+            contentColor = OakOrange
+        )
 
         val capturedState = reportUiState
         val capturedAction = pendingReportAction

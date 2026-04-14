@@ -6,6 +6,10 @@ import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.pullrefresh.PullRefreshIndicator
+import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
@@ -21,14 +25,14 @@ import com.oaknroast.frontend.repository.StoreInfoRepository
 import com.oaknroast.frontend.ui.components.admin.SuccessDialog
 import com.oaknroast.frontend.ui.components.admin.dataManagement.storeInfo.StoreInfoEditorDialog
 import com.oaknroast.frontend.ui.components.admin.dataManagement.storeInfo.StoreInfoManagementCard
-import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoManagementViewModel
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoManagementViewModelFactory
 
 @RequiresApi(Build.VERSION_CODES.O)
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
 fun StoreInfoManagementScreen(
     storeInfoRepository: StoreInfoRepository,
@@ -43,78 +47,96 @@ fun StoreInfoManagementScreen(
     var editingItem by remember { mutableStateOf<StoreInfoDTO?>(null) }
     var showSuccessDialog by remember { mutableStateOf(false) }
     var successDialogMessage by remember { mutableStateOf("") }
+    var isRefreshing by remember { mutableStateOf(false) }
+
+    val pullRefreshState = rememberPullRefreshState(
+        refreshing = isRefreshing,
+        onRefresh = {
+            isRefreshing = true
+            viewModel.loadStoreInfo()
+        }
+    )
+
+    LaunchedEffect(uiState.isLoading) {
+        if (!uiState.isLoading) {
+            isRefreshing = false
+        }
+    }
 
     HandleBackPress(onBack = onBackClick)
 
-    Column(
-        modifier = Modifier.fillMaxSize()
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .pullRefresh(pullRefreshState)
     ) {
-
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 16.dp)
+            modifier = Modifier.fillMaxSize()
         ) {
-            TitleText(text = "Store Management")
-            Spacer(modifier = Modifier.height(8.dp))
-            SubtitleText(text = "Edit store address, hours, cashback, and availability")
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp, vertical = 16.dp)
+            ) {
+                TitleText(text = "Store Management")
+                Spacer(modifier = Modifier.height(8.dp))
 
-            Spacer(modifier = Modifier.height(20.dp))
-
-            SecondaryButton(
-                text = "Refresh",
-                onClick = { viewModel.loadStoreInfo() },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            when {
-                uiState.isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
+                when {
+                    uiState.isLoading && !isRefreshing && uiState.storeInfo == null -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
                     }
-                }
 
-                uiState.storeInfo == null -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.TopStart
-                    ) {
-                        SubtitleText(text = "No store info found")
+                    uiState.storeInfo == null -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.TopStart
+                        ) {
+                            SubtitleText(text = "No store info found")
+                        }
                     }
-                }
 
-                else -> {
-                    LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(listOfNotNull(uiState.storeInfo), key = { it.id ?: 0L }) { item ->
-                            StoreInfoManagementCard(
-                                item = item,
-                                onEditClick = {
-                                    viewModel.clearMessages()
-                                    editingItem = item
-                                },
-                                onForceCloseClick = {
-                                    item.id?.let(viewModel::forceCloseStore)
-                                },
-                                onForceOpenClick = {
-                                    item.id?.let(viewModel::forceOpenStore)
-                                },
-                                onClearOverrideClick = {
-                                    item.id?.let(viewModel::clearStoreOverride)
-                                }
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            contentPadding = PaddingValues(bottom = 24.dp)
+                        ) {
+                            items(listOfNotNull(uiState.storeInfo), key = { it.id ?: 0L }) { item ->
+                                StoreInfoManagementCard(
+                                    item = item,
+                                    onEditClick = {
+                                        viewModel.clearMessages()
+                                        editingItem = item
+                                    },
+                                    onForceCloseClick = {
+                                        item.id?.let(viewModel::forceCloseStore)
+                                    },
+                                    onForceOpenClick = {
+                                        item.id?.let(viewModel::forceOpenStore)
+                                    },
+                                    onClearOverrideClick = {
+                                        item.id?.let(viewModel::clearStoreOverride)
+                                    }
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                            }
                         }
                     }
                 }
             }
         }
+
+        PullRefreshIndicator(
+            refreshing = isRefreshing,
+            state = pullRefreshState,
+            modifier = Modifier.align(Alignment.TopCenter),
+            contentColor = OakOrange
+        )
     }
 
     editingItem?.let { item ->

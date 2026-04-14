@@ -4,8 +4,8 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.model.CouponDTOs.DTO.CouponDTO
 import com.oaknroast.frontend.model.CouponDTOs.DTO.UserCouponDTO
+import com.oaknroast.frontend.ui.components.cashback.FullScreenQrDialog
 import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.WhitePrimary
@@ -50,7 +51,16 @@ fun CouponDetailsBottomSheet(
     val sheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true
     )
-    //TODO: Add close button
+
+    var showExpandedQr by rememberSaveable { mutableStateOf(false) }
+
+    if (showExpandedQr && qrImage != null && isAvailable) {
+        FullScreenQrDialog(
+            qrImage = qrImage,
+            onDismiss = { showExpandedQr = false }
+        )
+    }
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
@@ -158,7 +168,10 @@ fun CouponDetailsBottomSheet(
                                 modifier = Modifier
                                     .size(220.dp)
                                     .clip(RoundedCornerShape(22.dp))
-                                    .background(Color.White),
+                                    .background(Color.White)
+                                    .clickable(enabled = qrImage != null && isAvailable) {
+                                        showExpandedQr = true
+                                    },
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (qrImage != null && isAvailable) {
@@ -185,15 +198,12 @@ fun CouponDetailsBottomSheet(
 
                         Spacer(modifier = Modifier.height(14.dp))
 
-                        BodyText(
-                            text = when {
-                                userCoupon.redeemed -> "This coupon has already been used."
-                                coupon?.valid == false -> "This coupon is not currently valid."
-                                isExpired -> "This coupon is no longer valid."
-                                else -> "Show this QR code to the cashier to redeem your coupon."
-                            },
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        if (qrImage != null && isAvailable) {
+                            BodyText(
+                                text = "Tap the QR code to enlarge it.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
 
@@ -221,15 +231,6 @@ fun CouponDetailsBottomSheet(
                         )
 
                         Spacer(modifier = Modifier.height(14.dp))
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        DetailRow(
-                            label = "Status",
-                            value = statusText,
-                            valueColor = statusColor
-                        )
-
                         Spacer(modifier = Modifier.height(10.dp))
 
                         DetailRow(

@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.pullrefresh.PullRefreshIndicator
+import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,10 +33,11 @@ import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 import com.oaknroast.frontend.ui.components.text.NumberTextField
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.viewmodel.user.UsersManagementViewModel
 import com.oaknroast.frontend.viewmodel.user.UsersManagementViewModelFactory
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
 fun UsersDataManagementScreen(
     repository: UserRepository,
@@ -51,111 +56,136 @@ fun UsersDataManagementScreen(
     var successDialogTitle by remember { mutableStateOf("") }
     var successDialogMessage by remember { mutableStateOf("") }
 
+    var isRefreshing by remember { mutableStateOf(false) }
+
+    val pullRefreshState = rememberPullRefreshState(
+        refreshing = isRefreshing,
+        onRefresh = {
+            isRefreshing = true
+            viewModel.loadUsers()
+        }
+    )
+
+    LaunchedEffect(uiState.isLoading) {
+        if (!uiState.isLoading) {
+            isRefreshing = false
+        }
+    }
+
     HandleBackPress(
         onBack = onBackClick
     )
 
-    Column(
-        modifier = Modifier.fillMaxSize()
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .pullRefresh(pullRefreshState)
     ) {
-
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 16.dp)
+            modifier = Modifier.fillMaxSize()
         ) {
-            TitleText(text = "Users Management")
-            Spacer(modifier = Modifier.height(8.dp))
-            SubtitleText(text = "View, edit, disable, and search users")
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            NumberTextField(
-                value = uiState.searchPhoneQuery,
-                onValueChange = viewModel::updateSearchPhoneQuery,
-                label = "Search by phone number",
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp, vertical = 16.dp)
             ) {
-                PrimaryButton(
-                    text = "Search",
-                    onClick = {
-                        viewModel.clearMessages()
-                        viewModel.searchUserByPhoneNumber(uiState.searchPhoneQuery)
-                    },
-                    modifier = Modifier.weight(1f)
-                )
-
-                SecondaryButton(
-                    text = "Show All",
-                    onClick = {
-                        viewModel.clearMessages()
-                        viewModel.updateSearchPhoneQuery("")
-                        viewModel.loadUsers()
-                    },
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            uiState.errorMessage?.let {
-                Text(
-                    text = it,
-                    color = Color(0xFFC62828),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color(0xFFFFEBEE), RoundedCornerShape(12.dp))
-                        .padding(12.dp)
-                )
+                TitleText(text = "Users Management")
                 Spacer(modifier = Modifier.height(8.dp))
-            }
 
-            when {
-                uiState.isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
+                NumberTextField(
+                    value = uiState.searchPhoneQuery,
+                    onValueChange = viewModel::updateSearchPhoneQuery,
+                    label = "Search by phone number",
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    PrimaryButton(
+                        text = "Search",
+                        onClick = {
+                            viewModel.clearMessages()
+                            viewModel.searchUserByPhoneNumber(uiState.searchPhoneQuery)
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    SecondaryButton(
+                        text = "Show All",
+                        onClick = {
+                            viewModel.clearMessages()
+                            viewModel.updateSearchPhoneQuery("")
+                            viewModel.loadUsers()
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
                 }
 
-                uiState.users.isEmpty() -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.TopStart
-                    ) {
-                        SubtitleText(text = "No users found")
-                    }
+                Spacer(modifier = Modifier.height(16.dp))
+
+                uiState.errorMessage?.let {
+                    Text(
+                        text = it,
+                        color = Color(0xFFC62828),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color(0xFFFFEBEE), RoundedCornerShape(12.dp))
+                            .padding(12.dp)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
 
-                else -> {
-                    LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(
-                            items = uiState.users,
-                            key = { it.id }
-                        ) { user ->
-                            UserManagementCard(
-                                user = user,
-                                onEditClick = {
-                                    viewModel.clearMessages()
-                                    editingUser = user
-                                },
-                            )
+                when {
+                    uiState.isLoading && !isRefreshing && uiState.users.isEmpty() -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+
+                    uiState.users.isEmpty() -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.TopStart
+                        ) {
+                            SubtitleText(text = "No users found")
+                        }
+                    }
+
+                    else -> {
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(
+                                items = uiState.users,
+                                key = { it.id }
+                            ) { user ->
+                                UserManagementCard(
+                                    user = user,
+                                    onEditClick = {
+                                        viewModel.clearMessages()
+                                        editingUser = user
+                                    },
+                                )
+                            }
                         }
                     }
                 }
             }
         }
+
+        PullRefreshIndicator(
+            refreshing = isRefreshing,
+            state = pullRefreshState,
+            modifier = Modifier.align(Alignment.TopCenter),
+            contentColor = OakOrange
+        )
     }
 
     editingUser?.let { user ->

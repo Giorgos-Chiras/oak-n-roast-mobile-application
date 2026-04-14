@@ -1,7 +1,6 @@
 package com.oaknroast.frontend.ui.screens.menu
 
 
-import OakHeader
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -11,6 +10,10 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.pullrefresh.PullRefreshIndicator
+import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,7 +38,7 @@ import com.oaknroast.frontend.ui.screens.checkout.CartViewModel
 import com.oaknroast.frontend.ui.theme.*
 
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
 fun MenuScreen(
     viewModel: MenuViewModel,
@@ -46,6 +49,7 @@ fun MenuScreen(
     val cartItems by cartViewModel.cartItems.collectAsState()
 
     var searchQuery by rememberSaveable { mutableStateOf("") }
+    var isRefreshing by remember { mutableStateOf(false) }
 
     val enumCategoryOrder = remember {
         MenuItemCategory.entries.map { it.name }
@@ -88,13 +92,28 @@ fun MenuScreen(
 
     val cartVisible = cartCount > 0
 
+    val pullRefreshState = rememberPullRefreshState(
+        refreshing = isRefreshing,
+        onRefresh = {
+            isRefreshing = true
+            viewModel.loadInitialData()
+        }
+    )
+
+    LaunchedEffect(uiState.isLoading) {
+        if (!uiState.isLoading) {
+            isRefreshing = false
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Background)
+            .pullRefresh(pullRefreshState)
     ) {
         when {
-            uiState.isLoading -> {
+            uiState.isLoading && !isRefreshing -> {
                 LoadingState()
             }
 
@@ -127,7 +146,6 @@ fun MenuScreen(
                             )
 
                             Spacer(modifier = Modifier.height(12.dp))
-
 
                             TextField(
                                 value = searchQuery,
@@ -182,6 +200,13 @@ fun MenuScreen(
                 }
             }
         }
+
+        PullRefreshIndicator(
+            refreshing = isRefreshing,
+            state = pullRefreshState,
+            modifier = Modifier.align(Alignment.TopCenter),
+            contentColor = OakOrange
+        )
 
         AnimatedVisibility(
             visible = cartVisible,
