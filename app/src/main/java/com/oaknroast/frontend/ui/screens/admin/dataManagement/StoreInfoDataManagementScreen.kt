@@ -3,18 +3,26 @@ package com.oaknroast.frontend.ui.screens.admin.dataManagement
 
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.pullrefresh.PullRefreshIndicator
 import androidx.compose.material.pullrefresh.pullRefresh
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -25,6 +33,7 @@ import com.oaknroast.frontend.repository.StoreInfoRepository
 import com.oaknroast.frontend.ui.components.admin.SuccessDialog
 import com.oaknroast.frontend.ui.components.admin.dataManagement.storeInfo.StoreInfoEditorDialog
 import com.oaknroast.frontend.ui.components.admin.dataManagement.storeInfo.StoreInfoManagementCard
+import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.OakOrange
@@ -48,6 +57,7 @@ fun StoreInfoManagementScreen(
     var showSuccessDialog by remember { mutableStateOf(false) }
     var successDialogMessage by remember { mutableStateOf("") }
     var isRefreshing by remember { mutableStateOf(false) }
+    var showStatusInfoDialog by remember { mutableStateOf(false) }
 
     val pullRefreshState = rememberPullRefreshState(
         refreshing = isRefreshing,
@@ -78,7 +88,37 @@ fun StoreInfoManagementScreen(
                     .fillMaxSize()
                     .padding(horizontal = 24.dp, vertical = 16.dp)
             ) {
-                TitleText(text = "Store Management")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TitleText(
+                        text = "Store Management",
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(CircleShape)
+                            .background(Color.Transparent)
+                            .border(
+                                width = 1.5.dp,
+                                color = OakOrange.copy(alpha = 0.22f),
+                                shape = CircleShape
+                            )
+                            .clickable { showStatusInfoDialog = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = "Status info",
+                            tint = OakOrange,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(8.dp))
 
                 when {
@@ -139,6 +179,46 @@ fun StoreInfoManagementScreen(
         )
     }
 
+    if (showStatusInfoDialog) {
+        AlertDialog(
+            onDismissRequest = { showStatusInfoDialog = false },
+            containerColor = Color.White,
+            shape = RoundedCornerShape(20.dp),
+            title = {
+                TitleText(
+                    text = "Store status options",
+                    color = OakOrange
+                )
+            },
+            text = {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    StoreStatusInfoRow(
+                        title = "Force Close",
+                        description = "Closes the store until the next day. Store opens 1 hour after regular opening time."
+                    )
+
+                    StoreStatusInfoRow(
+                        title = "Force Open",
+                        description = "Uses the regular opening and closing times for today."
+                    )
+
+                    StoreStatusInfoRow(
+                        title = "Automatic",
+                        description = "Store opens 1 hour after regular opening hour and closes 1 hour before regular closing hour."
+                    )
+                }
+            },
+            confirmButton = {
+                PrimaryButton(
+                    text = "OK",
+                    onClick = { showStatusInfoDialog = false }
+                )
+            }
+        )
+    }
+
     editingItem?.let { item ->
         StoreInfoEditorDialog(
             title = "Edit Store Info",
@@ -188,6 +268,27 @@ fun StoreInfoManagementScreen(
                 showSuccessDialog = false
                 viewModel.clearMessages()
             }
+        )
+    }
+}
+
+@Composable
+private fun StoreStatusInfoRow(
+    title: String,
+    description: String
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            color = OakOrange
+        )
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

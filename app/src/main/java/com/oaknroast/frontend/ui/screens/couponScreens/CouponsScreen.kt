@@ -1,16 +1,15 @@
 package com.oaknroast.frontend.ui.screens.couponScreens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.pullrefresh.PullRefreshIndicator
 import androidx.compose.material.pullrefresh.pullRefresh
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +23,9 @@ import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.OakOrange
+import com.oaknroast.frontend.ui.theme.SurfaceWhite
+import com.oaknroast.frontend.ui.theme.TextPrimary
+import com.oaknroast.frontend.ui.theme.TextSecondary
 import com.oaknroast.frontend.utils.getCouponPriority
 import com.oaknroast.frontend.utils.getCouponStatus
 import com.oaknroast.frontend.utils.isCouponExpired
@@ -128,7 +130,32 @@ fun CouponsScreen(
                             }
 
                         if (validCoupons.isEmpty()) {
-                            BodyText("You do not have any valid coupons right now.")
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(22.dp),
+                                color = SurfaceWhite,
+                                border = BorderStroke(1.5.dp, OakOrange.copy(alpha = 0.18f)),
+                                tonalElevation = 0.dp,
+                                shadowElevation = 0.dp
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 20.dp, vertical = 22.dp),
+                                    horizontalAlignment = Alignment.Start,
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    TitleText(
+                                        text = "No coupons yet",
+                                        color = TextPrimary
+                                    )
+
+                                    BodyText(
+                                        text = "Offers are brewing, check back soon for sweet rewards and deals.",
+                                        color = TextSecondary
+                                    )
+                                }
+                            }
                         } else {
                             LazyColumn(
                                 verticalArrangement = Arrangement.spacedBy(12.dp)

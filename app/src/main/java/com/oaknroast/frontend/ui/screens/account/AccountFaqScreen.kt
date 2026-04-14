@@ -29,95 +29,105 @@ fun AccountFaqScreen(
                 items = listOf(
                     FaqItem(
                         "How do I place an order?",
-                        "Browse the menu, add items to your cart, select your preferred pickup time, and proceed to checkout. All orders are pickup only — we do not offer delivery for the time being."
-                    ),
-                    FaqItem(
-                        "Can I have more than one active order at a time?",
-                        "No. Only one active order is allowed at a time. You can place a new order once your current one is either completed or cancelled."
+                        "Browse the menu, add items to your cart, choose a pickup time, and place your order. All orders are pickup only — we do not offer delivery."
                     ),
                     FaqItem(
                         "How do I pay for my order?",
-                        "Payment is made in-store at the time of pickup. The app does not currently process payments directly."
+                        "All payments are made in-store at pickup. The app is used for placing orders only and does not process payments."
+                    ),
+                    FaqItem(
+                        "Can I have more than one active order at a time?",
+                        "No. Only one active order is allowed at a time. You can place a new order once your current one is completed or cancelled."
                     ),
                     FaqItem(
                         "How will I know when my order is ready?",
-                        "Your order status will update in real time within the app. You may also receive a push notification when your order is ready for collection."
+                        "Your order status updates in real time in the app. You may also receive a notification when your order is ready for pickup."
                     ),
                     FaqItem(
                         "Can I cancel or edit my order after placing it?",
-                        "Order editing is not supported after checkout. If you need to cancel, check your active order screen for cancellation options while the order is still being processed."
+                        "Orders cannot be edited after checkout. You may cancel your order from the active order screen while it is still being processed."
                     ),
                     FaqItem(
                         "What are saved orders?",
-                        "Saved orders let you store your favorite item combinations for quick reordering. Instead of rebuilding your cart each time, you can load a saved order and go straight to checkout."
+                        "Saved orders let you store your favorite combinations for quick reordering without rebuilding your cart each time."
                     ),
                     FaqItem(
                         "Why can't I reorder a saved order?",
-                        "Reordering may be blocked if you already have an active order, or if one or more items in the saved order have since become unavailable or been removed from the menu."
+                        "Reordering may not be available if you already have an active order, or if some items in the saved order are no longer available."
                     ),
                     FaqItem(
                         "Can menu items become unavailable?",
-                        "Yes. Items can be marked inactive or temporarily unavailable by staff at any time. If an item in your saved order is affected, reordering may not be possible until it becomes available again."
+                        "Yes. Items can be marked unavailable at any time. If an item in your saved order is unavailable, you may not be able to reorder it."
                     )
                 )
             ),
+
             FaqCategory(
                 title = "Cashback",
                 items = listOf(
                     FaqItem(
                         "How do I earn cashback?",
-                        "Cashback can be earned at checkout in-store only. Show your cashback qr code your cashier or your phone number and ask to redeem cashback."
+                        "Cashback is earned in-store at checkout. Show your cashback QR code or provide your phone number to the cashier."
                     ),
                     FaqItem(
                         "How do I redeem my cashback?",
-                        "Cashback can be redeemed at checkout in-store only. Ask your cashier to redeem your cashback balance before payment."
+                        "Cashback is redeemed in-store during payment. Ask the cashier to apply your cashback before completing your purchase."
+                    ),
+                    FaqItem(
+                        "Can I use cashback in the app?",
+                        "No. Cashback cannot be applied in the app and is only used in-store at checkout."
                     ),
                     FaqItem(
                         "Does cashback expire?",
-                        "No, any cashback earned can be used indefinitely"
+                        "No, cashback does not expire and can be used anytime."
                     ),
                     FaqItem(
                         "Can cashback be transferred?",
-                        "No, any cashback earned cannot be transfered."
+                        "No, cashback is tied to your account and cannot be transferred."
                     )
                 )
             ),
+
             FaqCategory(
                 title = "Coupons",
                 items = listOf(
                     FaqItem(
-                        "How do I apply a coupon?",
-                        "Coupons can be used at checkout in-store only. Ask your cashier to redeem your coupon before payment."
+                        "How do I use a coupon?",
+                        "Coupons are redeemed in-store at checkout. Show your coupon QR code to the cashier before payment."
                     ),
-
+                    FaqItem(
+                        "Can I apply coupons in the app?",
+                        "No. Coupons cannot be applied within the app and are only used in-store."
+                    ),
                     FaqItem(
                         "Why isn't my coupon working?",
-                        "Your coupon may be expired, have already reached its usage limit. Review the coupon's terms for any conditions or restrictions."
+                        "Your coupon may be expired, already used, or no longer valid. Please check the coupon details for any restrictions."
                     ),
                     FaqItem(
                         "Can I use multiple coupons on one order?",
-                        "Generally only one coupon can be applied per order."
+                        "Usually only one coupon can be used per transaction."
                     )
                 )
             ),
+
             FaqCategory(
                 title = "Account",
                 items = listOf(
                     FaqItem(
                         "How do I update my profile information?",
-                        "Go to Account Settings and tap the edit button on your profile card. You can update your name, contact details, and other personal information from there."
+                        "Go to Account Settings and tap edit on your profile. You can update your name and contact details there."
                     ),
                     FaqItem(
                         "What happens when I delete my account?",
-                        "Your account is first disabled immediately. Permanent deletion is then scheduled after a 14-day grace period. Once permanently deleted, your account and all associated data cannot be recovered."
+                        "Your account is disabled immediately. Permanent deletion happens after 14 days, after which your data cannot be recovered."
                     ),
                     FaqItem(
                         "Can I recover my account after deletion?",
-                        "If your account has been disabled but permanent deletion has not yet occurred, contact support within the 14-day window. After permanent deletion, recovery is not possible."
+                        "If deletion is still within the 14-day grace period, contact support. After that, recovery is not possible."
                     ),
                     FaqItem(
                         "Is my personal data safe?",
-                        "Yes. Your data is stored securely and is only used to operate your account and improve your experience."
+                        "Yes. Your data is securely stored and used only to support your account and improve your experience."
                     )
                 )
             )

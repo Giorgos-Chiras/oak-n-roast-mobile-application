@@ -1,22 +1,25 @@
 package com.oaknroast.frontend.ui.components.cashback
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.screens.cashbackScreens.CashbackUiState
 import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
 import com.oaknroast.frontend.ui.theme.TextPrimary
-import com.oaknroast.frontend.ui.theme.TextSecondary
 import java.math.BigDecimal
 import java.text.DecimalFormat
 
@@ -45,34 +48,67 @@ fun CashbackCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
-                TitleText(text = "Cashback Balance", color = TextPrimary)
-                Spacer(modifier = Modifier.height(2.dp))
-                BodyText(text = "Tap to view details", color = TextSecondary)
-            }
+            Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                TitleText(
+                    text = "Cashback Balance",
+                    color = TextPrimary
+                )
 
-            when (cashbackUiState) {
-                CashbackUiState.Idle, CashbackUiState.Loading -> {
-                    TitleText(text = "€0.00", color = OakOrange.copy(alpha = 0.35f))
-                }
-                is CashbackUiState.Success -> {
-                    TitleText(
-                        text = formatEuro(cashbackUiState.account.balance),
-                        color = OakOrange
-                    )
-                }
-                is CashbackUiState.Error -> {
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            text = cashbackUiState.message,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
+                when (cashbackUiState) {
+                    CashbackUiState.Idle,
+                    CashbackUiState.Loading -> {
+                        TitleText(
+                            text = "€0.00",
+                            color = OakOrange.copy(alpha = 0.35f)
                         )
-                        TextButton(onClick = onRetry) {
-                            Text("Retry", color = MaterialTheme.colorScheme.error)
+                    }
+
+                    is CashbackUiState.Success -> {
+                        TitleText(
+                            text = formatEuro(cashbackUiState.account.balance),
+                            color = OakOrange
+                        )
+                    }
+
+                    is CashbackUiState.Error -> {
+                        Column {
+                            Text(
+                                text = cashbackUiState.message,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+
+                            TextButton(onClick = onRetry) {
+                                Text(
+                                    text = "Retry",
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
                         }
                     }
                 }
+            }
+
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(OakOrange.copy(alpha = 0.08f))
+                    .border(
+                        1.5.dp,
+                        OakOrange.copy(alpha = 0.15f),
+                        CircleShape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = OakOrange,
+                    modifier = Modifier.size(18.dp)
+                )
             }
         }
     }
