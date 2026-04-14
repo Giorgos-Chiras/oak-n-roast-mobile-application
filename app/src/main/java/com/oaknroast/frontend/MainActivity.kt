@@ -28,6 +28,8 @@ import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
 import com.oaknroast.frontend.ui.screens.checkout.CheckoutViewModel
 import com.oaknroast.frontend.ui.screens.couponScreens.CouponsScreen
 import com.oaknroast.frontend.ui.screens.menu.MenuViewModel
+import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedViewModel
+import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedViewModelFactory
 import com.oaknroast.frontend.ui.theme.OakNRoastTheme
 import com.oaknroast.frontend.viewmodel.coupon.CouponViewModel
 import com.oaknroast.frontend.viewmodel.coupon.CouponViewModelFactory
@@ -64,6 +66,7 @@ fun OakNRoastApp() {
     val savedOrdersApi = remember { retrofit.create(SavedOrderApiService::class.java) }
     val analyticsApi = remember { retrofit.create(AdminAnalyticsApiService::class.java) }
     val storeInfoApi = remember { retrofit.create(StoreInfoApiService::class.java) }
+    val newsFeedApi = remember { retrofit.create(NewsFeedApiService::class.java) }
 
     val authRepository = remember { AuthRepository(authApi) }
     val orderRepository = remember { OrderRepository(orderApi) }
@@ -76,6 +79,7 @@ fun OakNRoastApp() {
     val savedOrderRepository = remember { SavedOrderRepository(savedOrdersApi) }
     val analyticsRepository = remember { AdminAnalyticsRepository(analyticsApi) }
     val storeInfoRepository = remember { StoreInfoRepository(storeInfoApi) }
+    val newsFeedRepository = remember { NewsFeedRepository(newsFeedApi) }
 
     val authViewModel = remember {
         AuthViewModel(
@@ -106,6 +110,10 @@ fun OakNRoastApp() {
 
     val cashbackViewModel: CashbackViewModel = viewModel(
         factory = CashbackViewModelFactory(cashbackRepository)
+    )
+
+    val newsFeedViewModel: NewsFeedViewModel = viewModel(
+        factory = NewsFeedViewModelFactory(newsFeedRepository, context)
     )
 
     val authState = authViewModel.uiState
@@ -312,7 +320,9 @@ fun OakNRoastApp() {
                         orderRepository = orderRepository,
                         savedOrderRepository = savedOrderRepository,
                         couponRepository = couponRepository,
-                        storeInfoRepository = storeInfoRepository
+                        storeInfoRepository = storeInfoRepository,
+                        newsFeedRepository = newsFeedRepository,
+                        newsFeedViewModel = newsFeedViewModel
                     )
                 } else {
                     performLogout()
@@ -340,7 +350,8 @@ fun OakNRoastApp() {
                         }
                     },
                     savedOrderRepository = savedOrderRepository,
-                    activeOrderViewModel = activeOrderViewModel
+                    activeOrderViewModel = activeOrderViewModel,
+                    storeInfoRepository = storeInfoRepository
                 )
             }
 
@@ -361,6 +372,7 @@ fun OakNRoastApp() {
                     },
                     savedOrderRepository = savedOrderRepository,
                     activeOrderViewModel = activeOrderViewModel,
+                    newsFeedViewModel = newsFeedViewModel,
                     analyticsRepository = analyticsRepository,
                     storeInfoRepository = storeInfoRepository
                 )

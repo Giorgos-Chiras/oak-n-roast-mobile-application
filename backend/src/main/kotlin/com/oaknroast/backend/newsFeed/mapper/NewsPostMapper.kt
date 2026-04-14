@@ -18,7 +18,7 @@ class NewsPostMapper {
 
     fun toDTO(newsPost: NewsPost): PostDTO {
         val id: Long = newsPost.id!!
-        val title: String? = newsPost.title
+        val title: String = newsPost.title
         val content: String? = newsPost.content
         val mediaURI: String? = newsPost.mediaURI
         val publishDate: LocalDate = newsPost.publishDate
@@ -37,7 +37,7 @@ class NewsPostMapper {
 
     fun toEntity(newsPost: NewPostDTO, mediaURI: String? = null): NewsPost {
         val id: Long? = null
-        val title: String? = newsPost.title
+        val title: String = newsPost.title
         val content: String? = newsPost.content
         val mediaURI: String? = mediaURI
         val publishDate: LocalDate = LocalDate.now()

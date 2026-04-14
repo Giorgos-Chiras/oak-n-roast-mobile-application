@@ -1,0 +1,166 @@
+package com.oaknroast.frontend.ui.screens.newsFeed
+
+import android.content.Context
+import android.net.Uri
+import android.webkit.MimeTypeMap
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.oaknroast.frontend.model.NewsFeedDTOs.CreateNewsPostDTO
+import com.oaknroast.frontend.model.NewsFeedDTOs.EditNewsPostDTO
+import com.oaknroast.frontend.model.NewsFeedDTOs.NewsPostDTO
+import com.oaknroast.frontend.repository.NewsFeedRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
+
+class NewsFeedViewModel(
+    private val repository: NewsFeedRepository,
+    private val context: Context  // provide context via factory or Application
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow<NewsFeedUiState>(NewsFeedUiState.Loading)
+    val uiState: StateFlow<NewsFeedUiState> = _uiState.asStateFlow()
+
+    private val _isSubmitting = MutableStateFlow(false)
+    val isSubmitting: StateFlow<Boolean> = _isSubmitting.asStateFlow()
+
+    init {
+        loadNews()
+    }
+
+    fun refresh() {
+        loadNews()
+    }
+
+    private fun loadNews() {
+        viewModelScope.launch {
+            _uiState.value = NewsFeedUiState.Loading
+            val result = repository.getAllNewsFeedPosts()
+            result.fold(
+                onSuccess = { posts ->
+                    _uiState.value = NewsFeedUiState.Success(posts)
+                },
+                onFailure = { throwable ->
+                    _uiState.value = NewsFeedUiState.Error(throwable.message ?: "Unknown error")
+                }
+            )
+        }
+    }
+
+    fun editPost(
+        id: Long,
+        title: String?,
+        content: String?,
+        mediaUri: Uri?,
+        removeMedia: Boolean
+    ) {
+        viewModelScope.launch {
+            _isSubmitting.value = true
+            val mediaFile = mediaUri?.let { uri -> uriToFile(context, uri) }
+            val dto = EditNewsPostDTO(
+                title = title,
+                content = content,
+                removeUri = removeMedia   // using removeUri as per DTO
+            )
+            val result = repository.editNewsFeedPost(id, dto, mediaFile)
+            result.fold(
+                onSuccess = { updatedPost ->
+                    _uiState.update { currentState ->
+                        if (currentState is NewsFeedUiState.Success) {
+                            val updatedList = currentState.posts.map {
+                                if (it.id == id) updatedPost else it
+                            }
+                            NewsFeedUiState.Success(updatedList)
+                        } else currentState
+                    }
+                },
+                onFailure = { /* optionally handle error */ }
+            )
+            _isSubmitting.value = false
+        }
+    }
+
+    fun deletePost(id: Long) {
+        viewModelScope.launch {
+            _isSubmitting.value = true
+            val result = repository.deleteNewsFeedPost(id)
+            result.fold(
+                onSuccess = {
+                    _uiState.update { currentState ->
+                        if (currentState is NewsFeedUiState.Success) {
+                            val updatedList = currentState.posts.filter { it.id != id }
+                            NewsFeedUiState.Success(updatedList)
+                        } else currentState
+                    }
+                },
+                onFailure = { /* handle error */ }
+            )
+            _isSubmitting.value = false
+        }
+    }
+
+    // NEW: Create post method (not yet integrated into UI)
+    fun createPost(
+        title: String,
+        content: String?,
+        mediaUri: Uri?
+    ) {
+        viewModelScope.launch {
+            _isSubmitting.value = true
+            val mediaFile = mediaUri?.let { uri -> uriToFile(context, uri) }
+            val dto = CreateNewsPostDTO(
+                title = title,
+                content = content ?: ""
+            )
+            val result = repository.createNewsFeedPost(dto, mediaFile)
+            result.fold(
+                onSuccess = { newPost ->
+                    _uiState.update { currentState ->
+                        if (currentState is NewsFeedUiState.Success) {
+                            val updatedList = listOf(newPost) + currentState.posts
+                            NewsFeedUiState.Success(updatedList)
+                        } else currentState
+                    }
+                },
+                onFailure = { /* handle error */ }
+            )
+            _isSubmitting.value = false
+        }
+    }
+}
+sealed class NewsFeedUiState {
+    data object Loading : NewsFeedUiState()
+    data class Success(val posts: List<NewsPostDTO>) : NewsFeedUiState()
+    data class Error(val message: String) : NewsFeedUiState()
+}
+
+/**
+ * Converts a content:// or file:// Uri to a temporary File that can be uploaded.
+ * The file is copied to the app's cache directory and will be deleted automatically when space is needed.
+ */
+private suspend fun uriToFile(context: android.content.Context, uri: Uri): File? {
+    return withContext(Dispatchers.IO) {
+        try {
+            val contentResolver = context.contentResolver
+            val mimeType = contentResolver.getType(uri) ?: "image/*"
+            val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType) ?: "tmp"
+            val tempFile = File(context.cacheDir, "upload_${System.currentTimeMillis()}.$extension")
+
+            contentResolver.openInputStream(uri)?.use { input ->
+                FileOutputStream(tempFile).use { output ->
+                    input.copyTo(output)
+                }
+            }
+            tempFile
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+}

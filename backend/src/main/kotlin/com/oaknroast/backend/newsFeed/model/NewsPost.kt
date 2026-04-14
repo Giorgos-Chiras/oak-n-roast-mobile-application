@@ -13,7 +13,7 @@ open class NewsPost(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 
-    var title: String?,
+    var title: String,
     var content: String?,
 
     var mediaURI: String?, // URI link

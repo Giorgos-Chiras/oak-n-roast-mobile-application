@@ -22,7 +22,6 @@ import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.OrderCancelled
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
 import com.oaknroast.frontend.ui.theme.TextSecondary
-
 @Composable
 fun AccountSavedOrdersScreen(
     savedOrders: List<SavedOrderDto>,
@@ -32,6 +31,7 @@ fun AccountSavedOrdersScreen(
     isDeleting: Boolean = false,
     isReordering: Boolean = false,
     hasActiveOrder: Boolean = false,
+    isStoreClosed: Boolean = false,
     showReorderSuccessDialog: Boolean = false,
     reorderSuccessMessage: String = "Saved order reordered successfully.",
     onDismissReorderSuccessDialog: () -> Unit = {},
@@ -78,6 +78,29 @@ fun AccountSavedOrdersScreen(
                 ) {
                     Text(
                         text = "You already have an active order. Reordering is disabled until that order is completed.",
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+
+            if (isStoreClosed) {
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.error.copy(alpha = 0.08f)
+                    ),
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.error.copy(alpha = 0.18f)
+                    )
+                ) {
+                    Text(
+                        text = "The store is currently closed. Ordering is unavailable.",
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium
@@ -169,6 +192,7 @@ fun AccountSavedOrdersScreen(
                                 },
                                 onDeleteClick = onDeleteClick,
                                 hasActiveOrder = hasActiveOrder,
+                                isStoreClosed = isStoreClosed,
                                 isDeleting = isDeleting,
                                 isReordering = isReordering
                             )

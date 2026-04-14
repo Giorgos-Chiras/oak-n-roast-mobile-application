@@ -25,6 +25,7 @@ fun SavedOrderCard(
     onReorderClick: (SavedOrderDto, OrderDTO) -> Unit,
     onDeleteClick: (SavedOrderDto) -> Unit,
     hasActiveOrder: Boolean = false,
+    isStoreClosed: Boolean = false,
     isReordering: Boolean = false,
     isDeleting: Boolean = false,
     modifier: Modifier = Modifier
@@ -41,7 +42,8 @@ fun SavedOrderCard(
         isLoadingOrder = false
     }
 
-    val reorderEnabled = order != null && !isLoadingOrder && !isReordering && !hasActiveOrder
+    val reorderEnabled =
+        order != null && !isLoadingOrder && !isReordering && !hasActiveOrder && !isStoreClosed
     val canOpenDetails = order != null && !isLoadingOrder
 
     Card(
@@ -162,14 +164,7 @@ fun SavedOrderCard(
                         color = OakOrange
                     )
 
-                    if (hasActiveOrder) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "You already have an active order",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
+//
                 }
 
                 Row(
@@ -209,7 +204,7 @@ fun SavedOrderCard(
                         Text(
                             text = when {
                                 isReordering -> "Reordering..."
-                                hasActiveOrder -> "Unavailable"
+                                hasActiveOrder || isStoreClosed -> "Unavailable"
                                 else -> "Reorder"
                             },
                             style = MaterialTheme.typography.labelLarge

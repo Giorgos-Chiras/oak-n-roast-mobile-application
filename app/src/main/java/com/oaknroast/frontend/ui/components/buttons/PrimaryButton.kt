@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.theme.OakOrange
 
@@ -35,3 +36,8 @@ fun PrimaryButton(
     }
 }
 
+@Preview
+@Composable
+fun PrimaryButtonPreview() {
+    PrimaryButton(text = "test", onClick = { })
+}
