@@ -1,12 +1,13 @@
 package com.oaknroast.frontend.ui.screens.authorizationScreens
 
-import OakHeader
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.oaknroast.frontend.BackHandler.HandleBackPress
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 import com.oaknroast.frontend.ui.components.dropdown.CountryCode
@@ -17,6 +18,7 @@ import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
 
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
     onLoginClick: (fullPhoneNumber: String) -> Unit,
@@ -36,13 +38,18 @@ fun LoginScreen(
 
     val canSubmit = phone.isNotBlank() && !isLoading
 
+    HandleBackPress(
+        onBack = onBackClick,
+    )
+
+
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 24.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.Start
     ) {
-        OakHeader()
         Spacer(modifier = Modifier.height(24.dp))
 
         TitleText(text = "Welcome Back")

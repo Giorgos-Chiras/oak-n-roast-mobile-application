@@ -95,7 +95,6 @@ fun MenuItemsManagementScreen(
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
-        OakHeader(onBackClick = onBackClick)
 
         Spacer(modifier = Modifier.height(4.dp))
 

@@ -143,7 +143,6 @@ fun AccountSettingsScreen(
                 Column(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    OakHeader()
 
                     Column(
                         modifier = Modifier

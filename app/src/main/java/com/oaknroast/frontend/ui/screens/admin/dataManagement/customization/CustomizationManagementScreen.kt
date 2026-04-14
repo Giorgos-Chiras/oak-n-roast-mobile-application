@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens.admin.dataManagement.customization
 
-import OakHeader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -82,7 +81,6 @@ fun CustomizationsManagementScreen(
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
-        OakHeader(onBackClick = onBackClick)
 
         Spacer(modifier = Modifier.height(4.dp))
         TitleText(

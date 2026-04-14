@@ -129,7 +129,6 @@ fun CouponsManagementScreen(
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
-        OakHeader(onBackClick = onBackClick)
 
         Column(
             modifier = Modifier

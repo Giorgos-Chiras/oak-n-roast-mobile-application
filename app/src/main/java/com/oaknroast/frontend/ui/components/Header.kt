@@ -8,7 +8,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.R
 import com.oaknroast.frontend.ui.components.buttons.BackButton
@@ -16,13 +15,15 @@ import com.oaknroast.frontend.ui.components.text.TitleText
 
 @Composable
 fun OakHeader(
-    onBackClick: (() -> Unit)? = null
+    onBackClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .statusBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (onBackClick != null) {
@@ -32,7 +33,7 @@ fun OakHeader(
 
         Image(
             painter = painterResource(id = R.drawable.header_logo),
-            contentDescription = "Oak N Roast logo",
+            contentDescription = "Oak n' Roast logo",
             modifier = Modifier.height(32.dp),
             contentScale = ContentScale.Fit
         )
@@ -44,10 +45,4 @@ fun OakHeader(
             color = MaterialTheme.colorScheme.primary,
         )
     }
-}
-
-@Preview
-@Composable
-fun OakHeaderPreview() {
-    OakHeader()
 }

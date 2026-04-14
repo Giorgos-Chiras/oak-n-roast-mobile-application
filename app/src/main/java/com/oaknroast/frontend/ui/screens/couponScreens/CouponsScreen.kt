@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens.couponScreens
 
-import OakHeader
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -24,6 +23,7 @@ import com.oaknroast.frontend.utils.getCouponPriority
 import com.oaknroast.frontend.utils.getCouponStatus
 import com.oaknroast.frontend.utils.isCouponExpired
 import com.oaknroast.frontend.viewmodel.coupon.CouponUiState
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CouponsScreen(
@@ -46,7 +46,6 @@ fun CouponsScreen(
                 .fillMaxSize()
                 .padding(16.dp)
         ) {
-            OakHeader(onBackClick = onBackClick)
 
             Spacer(modifier = Modifier.height(16.dp))
 

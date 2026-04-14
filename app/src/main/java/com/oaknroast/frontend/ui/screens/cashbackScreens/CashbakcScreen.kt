@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens.cashbackScreens
 
-import OakHeader
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -58,7 +57,6 @@ fun CashbackScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
-            OakHeader(onBackClick = onBackClick)
 
             Spacer(modifier = Modifier.height(16.dp))
 

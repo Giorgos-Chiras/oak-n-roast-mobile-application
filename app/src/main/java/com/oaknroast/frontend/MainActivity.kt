@@ -1,5 +1,6 @@
 package com.oaknroast.frontend
 
+import OakHeader
 import OrderDTO
 import android.os.Build
 import android.os.Bundle
@@ -7,7 +8,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.oaknroast.frontend.model.AuthDTOs.UserRole
@@ -130,33 +134,33 @@ fun OakNRoastApp() {
     var pendingPhoneNumber by remember { mutableStateOf("") }
     var isRegisterFlow by remember { mutableStateOf(false) }
 
+    var currentScreen by remember { mutableStateOf(AppScreen.Splash) }
+    var selectedOrder by remember { mutableStateOf<OrderDTO?>(null) }
+
+    fun clearTransientAuthState() {
+        pendingName = ""
+        pendingEmail = ""
+        pendingPhoneNumber = ""
+        isRegisterFlow = false
+    }
+
+    fun navigateToHomeForCurrentUser() {
+        currentScreen = when (authViewModel.currentUser?.role?.toUserRole()) {
+            UserRole.ADMIN -> AppScreen.AdminMain
+            UserRole.CASHIER -> AppScreen.CashierMain
+            UserRole.CUSTOMER -> AppScreen.CustomerMain
+            null -> AppScreen.Auth
+        }
+    }
+
+    fun performLogout() {
+        authViewModel.logout()
+        clearTransientAuthState()
+        selectedOrder = null
+        currentScreen = AppScreen.Auth
+    }
+
     AppBackground {
-        var currentScreen by remember { mutableStateOf(AppScreen.Splash) }
-        var selectedOrder by remember { mutableStateOf<OrderDTO?>(null) }
-
-        fun clearTransientAuthState() {
-            pendingName = ""
-            pendingEmail = ""
-            pendingPhoneNumber = ""
-            isRegisterFlow = false
-        }
-
-        fun navigateToHomeForCurrentUser() {
-            currentScreen = when (authViewModel.currentUser?.role?.toUserRole()) {
-                UserRole.ADMIN -> AppScreen.AdminMain
-                UserRole.CASHIER -> AppScreen.CashierMain
-                UserRole.CUSTOMER -> AppScreen.CustomerMain
-                null -> AppScreen.Auth
-            }
-        }
-
-        fun performLogout() {
-            authViewModel.logout()
-            clearTransientAuthState()
-            selectedOrder = null
-            currentScreen = AppScreen.Auth
-        }
-
         when (currentScreen) {
             AppScreen.Splash -> {
                 val splashUiState = authViewModel.splashUiState
@@ -206,233 +210,275 @@ fun OakNRoastApp() {
                 )
             }
 
-            AppScreen.Register -> {
-                RegisterScreen(
-                    onRegisterClick = { name, email, fullPhoneNumber ->
-                        pendingPhoneNumber = fullPhoneNumber
-                        pendingName = name
-                        pendingEmail = email
-                        isRegisterFlow = true
-
-                        authViewModel.checkRegister(
-                            fullName = name,
-                            email = email,
-                            phoneNumber = fullPhoneNumber
-                        ) {
-                            currentScreen = AppScreen.Otp
-                        }
-                    },
-                    onBackToLogin = {
-                        authViewModel.clearState()
-                        clearTransientAuthState()
-                        currentScreen = AppScreen.Auth
-                    },
-                    errorMessage = authErrorMessage,
-                    isLoading = authLoading
-                )
-            }
-
-            AppScreen.Login -> {
-                LoginScreen(
-                    onLoginClick = { fullPhoneNumber ->
-                        pendingPhoneNumber = fullPhoneNumber
-                        pendingName = ""
-                        pendingEmail = ""
-                        isRegisterFlow = false
-
-                        authViewModel.checkLogin(fullPhoneNumber) {
-                            currentScreen = AppScreen.Otp
-                        }
-                    },
-                    onBackClick = {
-                        authViewModel.clearState()
-                        clearTransientAuthState()
-                        currentScreen = AppScreen.Auth
-                    },
-                    errorMessage = authErrorMessage,
-                    isLoading = authLoading
-                )
-            }
-
-            AppScreen.Otp -> {
-                OtpScreen(
-                    phoneNumber = pendingPhoneNumber,
-                    onVerificationSuccess = { firebaseToken ->
-                        if (isRegisterFlow) {
-                            authViewModel.register(
-                                firebaseIdToken = firebaseToken,
-                                name = pendingName,
-                                email = pendingEmail,
-                                onSuccess = {
-                                    activeOrderViewModel.loadActiveOrder()
+            else -> {
+                Scaffold(
+                    contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                    topBar = {
+                        OakHeader(
+                            onBackClick = when (currentScreen) {
+                                AppScreen.Register,
+                                AppScreen.Login,
+                                AppScreen.Otp -> ({
+                                    authViewModel.clearState()
                                     clearTransientAuthState()
-                                    navigateToHomeForCurrentUser()
+                                    currentScreen = AppScreen.Auth
+                                })
+
+                                AppScreen.OrderDetails,
+                                AppScreen.Cashback,
+                                AppScreen.Coupons -> ({
+                                    currentScreen = AppScreen.CustomerMain
+                                })
+
+                                else -> null
+                            }
+                        )
+                    }
+                ) { innerPadding ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                            .consumeWindowInsets(innerPadding)
+                    ) {
+                        when (currentScreen) {
+                            AppScreen.Register -> {
+                                RegisterScreen(
+                                    onRegisterClick = { name, email, fullPhoneNumber ->
+                                        pendingPhoneNumber = fullPhoneNumber
+                                        pendingName = name
+                                        pendingEmail = email
+                                        isRegisterFlow = true
+
+                                        authViewModel.checkRegister(
+                                            fullName = name,
+                                            email = email,
+                                            phoneNumber = fullPhoneNumber
+                                        ) {
+                                            currentScreen = AppScreen.Otp
+                                        }
+                                    },
+                                    onBackToLogin = {
+                                        authViewModel.clearState()
+                                        clearTransientAuthState()
+                                        currentScreen = AppScreen.Auth
+                                    },
+                                    errorMessage = authErrorMessage,
+                                    isLoading = authLoading
+                                )
+                            }
+
+                            AppScreen.Login -> {
+                                LoginScreen(
+                                    onLoginClick = { fullPhoneNumber ->
+                                        pendingPhoneNumber = fullPhoneNumber
+                                        pendingName = ""
+                                        pendingEmail = ""
+                                        isRegisterFlow = false
+
+                                        authViewModel.checkLogin(fullPhoneNumber) {
+                                            currentScreen = AppScreen.Otp
+                                        }
+                                    },
+                                    onBackClick = {
+                                        authViewModel.clearState()
+                                        clearTransientAuthState()
+                                        currentScreen = AppScreen.Auth
+                                    },
+                                    errorMessage = authErrorMessage,
+                                    isLoading = authLoading
+                                )
+                            }
+
+                            AppScreen.Otp -> {
+                                OtpScreen(
+                                    phoneNumber = pendingPhoneNumber,
+                                    onVerificationSuccess = { firebaseToken ->
+                                        if (isRegisterFlow) {
+                                            authViewModel.register(
+                                                firebaseIdToken = firebaseToken,
+                                                name = pendingName,
+                                                email = pendingEmail,
+                                                onSuccess = {
+                                                    activeOrderViewModel.loadActiveOrder()
+                                                    clearTransientAuthState()
+                                                    navigateToHomeForCurrentUser()
+                                                }
+                                            )
+                                        } else {
+                                            authViewModel.login(
+                                                firebaseIdToken = firebaseToken,
+                                                onSuccess = {
+                                                    activeOrderViewModel.loadActiveOrder()
+                                                    clearTransientAuthState()
+                                                    navigateToHomeForCurrentUser()
+                                                }
+                                            )
+                                        }
+                                    },
+                                    onBackToLogin = {
+                                        authViewModel.clearState()
+                                        clearTransientAuthState()
+                                        currentScreen = AppScreen.Auth
+                                    },
+                                    errorMessage = authErrorMessage,
+                                    isLoading = authLoading
+                                )
+                            }
+
+                            AppScreen.CustomerMain -> {
+                                val userId = sessionManager.getUserId()
+
+                                if (userId != null) {
+                                    CustomerMainScreen(
+                                        activeOrderViewModel = activeOrderViewModel,
+                                        menuViewModel = menuViewModel,
+                                        checkoutViewModel = checkoutViewModel,
+                                        cashbackViewModel = cashbackViewModel,
+                                        userId = userId,
+                                        onViewOrderDetails = { order ->
+                                            selectedOrder = order
+                                            currentScreen = AppScreen.OrderDetails
+                                        },
+                                        onCashbackClick = {
+                                            cashbackViewModel.loadCashback(userId)
+                                            currentScreen = AppScreen.Cashback
+                                        },
+                                        onCouponsClick = {
+                                            couponViewModel.loadCoupons(userId)
+                                            currentScreen = AppScreen.Coupons
+                                        },
+                                        onLogout = {
+                                            performLogout()
+                                        },
+                                        userRepository = userRepository,
+                                        authRepository = authRepository,
+                                        orderRepository = orderRepository,
+                                        savedOrderRepository = savedOrderRepository,
+                                        couponRepository = couponRepository,
+                                        storeInfoRepository = storeInfoRepository,
+                                        newsFeedRepository = newsFeedRepository,
+                                        newsFeedViewModel = newsFeedViewModel
+                                    )
+                                } else {
+                                    performLogout()
                                 }
-                            )
-                        } else {
-                            authViewModel.login(
-                                firebaseIdToken = firebaseToken,
-                                onSuccess = {
-                                    activeOrderViewModel.loadActiveOrder()
-                                    clearTransientAuthState()
-                                    navigateToHomeForCurrentUser()
+                            }
+
+                            AppScreen.CashierMain -> {
+                                val isAdminUser =
+                                    authViewModel.currentUser?.role?.toUserRole() == UserRole.ADMIN
+
+                                CashierMainScreen(
+                                    cashbackRepository = cashbackRepository,
+                                    couponRepository = couponRepository,
+                                    cashierUserId = sessionManager.getUserId(),
+                                    currentUserId = authViewModel.currentUser?.id,
+                                    onLogout = {
+                                        performLogout()
+                                    },
+                                    orderRepository = orderRepository,
+                                    userRepository = userRepository,
+                                    authRepository = authRepository,
+                                    canSwitchToAdmin = isAdminUser,
+                                    onSwitchToAdmin = {
+                                        if (isAdminUser) {
+                                            currentScreen = AppScreen.AdminMain
+                                        }
+                                    },
+                                    savedOrderRepository = savedOrderRepository,
+                                    activeOrderViewModel = activeOrderViewModel,
+                                    storeInfoRepository = storeInfoRepository
+                                )
+                            }
+
+                            AppScreen.AdminMain -> {
+                                AdminMainScreen(
+                                    onLogout = {
+                                        performLogout()
+                                    },
+                                    menuItemRepository = menuRepository,
+                                    customizationRepository = customizationRepository,
+                                    couponRepository = couponRepository,
+                                    userRepository = userRepository,
+                                    authRepository = authRepository,
+                                    orderRepository = orderRepository,
+                                    currentUserId = authViewModel.currentUser?.id,
+                                    onSwitchToCashier = {
+                                        currentScreen = AppScreen.CashierMain
+                                    },
+                                    savedOrderRepository = savedOrderRepository,
+                                    activeOrderViewModel = activeOrderViewModel,
+                                    newsFeedViewModel = newsFeedViewModel,
+                                    analyticsRepository = analyticsRepository,
+                                    storeInfoRepository = storeInfoRepository
+                                )
+                            }
+
+                            AppScreen.OrderDetails -> {
+                                selectedOrder?.let { order ->
+                                    OrderDetailsScreen(
+                                        order = order,
+                                        onBackClick = {
+                                            currentScreen = AppScreen.CustomerMain
+                                        }
+                                    )
+                                } ?: run {
+                                    currentScreen = AppScreen.CustomerMain
                                 }
-                            )
+                            }
+
+                            AppScreen.Cashback -> {
+                                val userId = sessionManager.getUserId()
+
+                                if (userId != null) {
+                                    val cashbackUiState by cashbackViewModel.uiState.collectAsState()
+
+                                    CashbackScreen(
+                                        cashbackUiState = cashbackUiState,
+                                        onBackClick = {
+                                            currentScreen = AppScreen.CustomerMain
+                                        },
+                                        onRetry = {
+                                            cashbackViewModel.refresh(userId)
+                                        }
+                                    )
+                                } else {
+                                    performLogout()
+                                }
+                            }
+
+                            AppScreen.Coupons -> {
+                                val userId = sessionManager.getUserId()
+                                val couponUiState by couponViewModel.uiState.collectAsState()
+                                val selectedCouponQr by couponViewModel.selectedCouponQr.collectAsState()
+
+                                if (userId != null) {
+                                    CouponsScreen(
+                                        couponUiState = couponUiState,
+                                        selectedCouponQr = selectedCouponQr,
+                                        onBackClick = {
+                                            currentScreen = AppScreen.CustomerMain
+                                        },
+                                        onRetry = {
+                                            couponViewModel.refresh(userId)
+                                        },
+                                        onCouponClick = { coupon ->
+                                            couponViewModel.loadCouponQr(coupon.id)
+                                        },
+                                        onDismissCouponDetails = {
+                                            couponViewModel.clearSelectedCouponQr()
+                                        }
+                                    )
+                                } else {
+                                    performLogout()
+                                }
+                            }
+
+                            AppScreen.Splash,
+                            AppScreen.Auth -> Unit
                         }
-                    },
-                    onBackToLogin = {
-                        authViewModel.clearState()
-                        clearTransientAuthState()
-                        currentScreen = AppScreen.Auth
-                    },
-                    errorMessage = authErrorMessage,
-                    isLoading = authLoading
-                )
-            }
-
-            AppScreen.CustomerMain -> {
-                val userId = sessionManager.getUserId()
-
-                if (userId != null) {
-                    CustomerMainScreen(
-                        activeOrderViewModel = activeOrderViewModel,
-                        menuViewModel = menuViewModel,
-                        checkoutViewModel = checkoutViewModel,
-                        cashbackViewModel = cashbackViewModel,
-                        userId = userId,
-                        onViewOrderDetails = { order ->
-                            selectedOrder = order
-                            currentScreen = AppScreen.OrderDetails
-                        },
-                        onCashbackClick = {
-                            cashbackViewModel.loadCashback(userId)
-                            currentScreen = AppScreen.Cashback
-                        },
-                        onCouponsClick = {
-                            couponViewModel.loadCoupons(userId)
-                            currentScreen = AppScreen.Coupons
-                        },
-                        onLogout = {
-                            performLogout()
-                        },
-                        userRepository = userRepository,
-                        authRepository = authRepository,
-                        orderRepository = orderRepository,
-                        savedOrderRepository = savedOrderRepository,
-                        couponRepository = couponRepository,
-                        storeInfoRepository = storeInfoRepository,
-                        newsFeedRepository = newsFeedRepository,
-                        newsFeedViewModel = newsFeedViewModel
-                    )
-                } else {
-                    performLogout()
-                }
-            }
-
-            AppScreen.CashierMain -> {
-                val isAdminUser = authViewModel.currentUser?.role?.toUserRole() == UserRole.ADMIN
-
-                CashierMainScreen(
-                    cashbackRepository = cashbackRepository,
-                    couponRepository = couponRepository,
-                    cashierUserId = sessionManager.getUserId(),
-                    currentUserId = authViewModel.currentUser?.id,
-                    onLogout = {
-                        performLogout()
-                    },
-                    orderRepository = orderRepository,
-                    userRepository = userRepository,
-                    authRepository = authRepository,
-                    canSwitchToAdmin = isAdminUser,
-                    onSwitchToAdmin = {
-                        if (isAdminUser) {
-                            currentScreen = AppScreen.AdminMain
-                        }
-                    },
-                    savedOrderRepository = savedOrderRepository,
-                    activeOrderViewModel = activeOrderViewModel,
-                    storeInfoRepository = storeInfoRepository
-                )
-            }
-
-            AppScreen.AdminMain -> {
-                AdminMainScreen(
-                    onLogout = {
-                        performLogout()
-                    },
-                    menuItemRepository = menuRepository,
-                    customizationRepository = customizationRepository,
-                    couponRepository = couponRepository,
-                    userRepository = userRepository,
-                    authRepository = authRepository,
-                    orderRepository = orderRepository,
-                    currentUserId = authViewModel.currentUser?.id,
-                    onSwitchToCashier = {
-                        currentScreen = AppScreen.CashierMain
-                    },
-                    savedOrderRepository = savedOrderRepository,
-                    activeOrderViewModel = activeOrderViewModel,
-                    newsFeedViewModel = newsFeedViewModel,
-                    analyticsRepository = analyticsRepository,
-                    storeInfoRepository = storeInfoRepository
-                )
-            }
-
-            AppScreen.OrderDetails -> {
-                selectedOrder?.let { order ->
-                    OrderDetailsScreen(
-                        order = order,
-                        onBackClick = {
-                            currentScreen = AppScreen.CustomerMain
-                        }
-                    )
-                } ?: run {
-                    currentScreen = AppScreen.CustomerMain
-                }
-            }
-
-            AppScreen.Cashback -> {
-                val userId = sessionManager.getUserId()
-
-                if (userId != null) {
-                    CashbackScreen(
-                        cashbackUiState = cashbackViewModel.uiState.collectAsState().value,
-                        onBackClick = {
-                            currentScreen = AppScreen.CustomerMain
-                        },
-                        onRetry = {
-                            cashbackViewModel.refresh(userId)
-                        }
-                    )
-                } else {
-                    performLogout()
-                }
-            }
-
-            AppScreen.Coupons -> {
-                val userId = sessionManager.getUserId()
-                val couponUiState by couponViewModel.uiState.collectAsState()
-                val selectedCouponQr by couponViewModel.selectedCouponQr.collectAsState()
-
-                if (userId != null) {
-                    CouponsScreen(
-                        couponUiState = couponUiState,
-                        selectedCouponQr = selectedCouponQr,
-                        onBackClick = {
-                            currentScreen = AppScreen.CustomerMain
-                        },
-                        onRetry = {
-                            couponViewModel.refresh(userId)
-                        },
-                        onCouponClick = { coupon ->
-                            couponViewModel.loadCouponQr(coupon.id)
-                        },
-                        onDismissCouponDetails = {
-                            couponViewModel.clearSelectedCouponQr()
-                        }
-                    )
-                } else {
-                    performLogout()
+                    }
                 }
             }
         }

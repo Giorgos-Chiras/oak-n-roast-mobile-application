@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens.cashier
 
-import OakHeader
 import android.Manifest
 import android.content.pm.PackageManager
 import android.widget.Toast
@@ -69,7 +68,6 @@ fun CashierScanScreen(
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
-        OakHeader()
 
         LazyColumn(
             modifier = Modifier

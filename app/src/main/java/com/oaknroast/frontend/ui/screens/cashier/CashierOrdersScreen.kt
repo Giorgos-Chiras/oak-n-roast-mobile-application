@@ -41,7 +41,6 @@ fun CashierOrdersScreen(
             .fillMaxSize()
             .navigationBarsPadding()
     ) {
-        OakHeader()
 
         when (val state = uiState) {
             is CashierOrdersUiState.Loading -> {

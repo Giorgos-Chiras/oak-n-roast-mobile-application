@@ -1,7 +1,6 @@
 package com.oaknroast.frontend.ui.screens.admin.dataManagement
 
 
-import OakHeader
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
@@ -27,6 +26,7 @@ import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoManagementViewModel
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoManagementViewModelFactory
+
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,7 +49,6 @@ fun StoreInfoManagementScreen(
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
-        OakHeader(onBackClick = onBackClick)
 
         Column(
             modifier = Modifier

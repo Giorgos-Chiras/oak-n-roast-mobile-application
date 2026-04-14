@@ -117,7 +117,6 @@ fun MenuScreen(
                         tonalElevation = 0.dp
                     ) {
                         Column {
-                            OakHeader()
 
                             Spacer(modifier = Modifier.height(4.dp))
 
@@ -253,7 +252,6 @@ fun MenuScreen(
 @Composable
 private fun LoadingState() {
     Column(modifier = Modifier.fillMaxSize()) {
-        OakHeader()
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             contentPadding = PaddingValues(16.dp),
@@ -302,7 +300,6 @@ private fun ShimmerCard() {
 @Composable
 private fun ErrorState(error: String, onRetry: () -> Unit) {
     Box(modifier = Modifier.fillMaxSize()) {
-        OakHeader()
         Column(
             modifier = Modifier
                 .align(Alignment.Center)

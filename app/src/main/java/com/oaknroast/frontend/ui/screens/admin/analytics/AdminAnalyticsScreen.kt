@@ -103,7 +103,6 @@ fun AnalyticsScreen(
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
-            OakHeader()
 
             Column(
                 modifier = Modifier

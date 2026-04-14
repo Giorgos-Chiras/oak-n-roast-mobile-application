@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens
 
-import OakHeader
 import OrderDTO
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -37,7 +36,6 @@ fun OrderDetailsScreen(
             .background(Background)
             .padding(16.dp)
     ) {
-        OakHeader(onBackClick = onBackClick)
 
         Spacer(modifier = Modifier.height(16.dp))
 

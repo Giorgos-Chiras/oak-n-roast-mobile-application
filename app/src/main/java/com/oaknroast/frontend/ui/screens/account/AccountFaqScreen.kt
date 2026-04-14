@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens.account
 
-import OakHeader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -132,7 +131,6 @@ fun AccountFaqScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        OakHeader(onBackClick = onBackClick)
 
         LazyColumn(
             modifier = Modifier

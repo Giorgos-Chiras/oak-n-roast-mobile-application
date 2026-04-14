@@ -45,7 +45,6 @@ fun AccountSavedOrderDetailsScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        OakHeader(onBackClick = onBackClick)
 
         Column(
             modifier = Modifier

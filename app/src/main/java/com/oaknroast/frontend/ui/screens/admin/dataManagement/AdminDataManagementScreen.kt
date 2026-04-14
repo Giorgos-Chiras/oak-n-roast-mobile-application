@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens.admin.dataManagement
 
-import OakHeader
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Column
@@ -28,7 +27,6 @@ fun DataManagementScreen(
         when (currentSection) {
 
             AdminDataManagementSection.HOME -> {
-                OakHeader()
 
                 AdminDataManagementHome(
                     onUsersClick = { currentSection = AdminDataManagementSection.USERS },

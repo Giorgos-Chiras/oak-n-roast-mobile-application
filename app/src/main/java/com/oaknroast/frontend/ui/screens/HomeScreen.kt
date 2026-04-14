@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens
 
-import OakHeader
 import OrderDTO
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -62,7 +61,6 @@ fun HomeScreen(
             .fillMaxSize()
             .background(Background)
     ) {
-        OakHeader()
 
         Column(
             modifier = Modifier

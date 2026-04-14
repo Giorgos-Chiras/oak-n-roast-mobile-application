@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens.admin.dataManagement.user
 
-import OakHeader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -59,7 +58,6 @@ fun UsersDataManagementScreen(
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
-        OakHeader(onBackClick = onBackClick)
 
         Column(
             modifier = Modifier

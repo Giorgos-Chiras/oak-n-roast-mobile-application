@@ -41,7 +41,6 @@ fun AccountRedeemedCouponsScreen(
                 .fillMaxSize()
                 .padding(16.dp)
         ) {
-            OakHeader(onBackClick = onBackClick)
 
             Spacer(modifier = Modifier.height(16.dp))
 
