@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens.account
 
-import OakHeader
 import OrderDTO
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -55,7 +54,8 @@ fun AccountSettingsScreen(
     val activeOrder by activeOrderViewModel.activeOrder.collectAsState()
 
     var showEditDialog by remember { mutableStateOf(false) }
-    var showDeleteDialog by remember { mutableStateOf(false) }
+    var showDeleteWarningDialog by remember { mutableStateOf(false) }
+    var showDeleteVerificationScreen by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showUpdateSuccessDialog by remember { mutableStateOf(false) }
 
@@ -76,18 +76,14 @@ fun AccountSettingsScreen(
     var pendingReorderedOrder by remember { mutableStateOf<OrderDTO?>(null) }
 
     val savedOrdersViewModel: SavedOrdersViewModel = viewModel(
-        factory = SavedOrdersViewModelFactory(
-            repository = savedOrderRepository
-        )
+        factory = SavedOrdersViewModelFactory(repository = savedOrderRepository)
     )
 
     val storeInfoViewModel: StoreInfoViewModel = viewModel(
-        factory = StoreInfoViewModelFactory(
-        repository = storeInfoRepository
-        )
+        factory = StoreInfoViewModelFactory(repository = storeInfoRepository)
     )
-    val savedOrdersUiState by savedOrdersViewModel.uiState.collectAsState()
 
+    val savedOrdersUiState by savedOrdersViewModel.uiState.collectAsState()
     val storeUiState by storeInfoViewModel.uiState.collectAsState()
 
     val isStoreClosed = when (storeUiState) {
@@ -103,9 +99,7 @@ fun AccountSettingsScreen(
     )
 
     val couponsViewModel: CouponViewModel = viewModel(
-        factory = CouponViewModelFactory(
-            repository = couponRepository,
-        )
+        factory = CouponViewModelFactory(repository = couponRepository)
     )
     val couponUiState by couponsViewModel.uiState.collectAsState()
 
@@ -117,18 +111,14 @@ fun AccountSettingsScreen(
         savedOrdersViewModel.setHasActiveOrder(activeOrder != null)
     }
 
-    if (uiState.isLoading) {
-        Column(
+    if (uiState.isLoading && !showDeleteVerificationScreen) {
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .background(MaterialTheme.colorScheme.background),
+            contentAlignment = Alignment.Center
         ) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
+            CircularProgressIndicator()
         }
         return
     }
@@ -138,220 +128,231 @@ fun AccountSettingsScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        when (currentSection) {
-            AccountSettingsSection.MENU -> {
-                Column(
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    OakHeader()
+        if (showDeleteVerificationScreen) {
+            DeleteAccountVerificationScreen(
+                phoneNumber = uiState.user?.phoneNumber.orEmpty(),
+                isDeleting = uiState.isDeleting,
+                errorMessage = uiState.errorMessage,
+                onBack = {
+                    showDeleteVerificationScreen = false
+                    viewModel.clearMessage()
+                },
+                onVerificationSuccess = {
+                    viewModel.deleteAccount()
+                }
+            )
+        } else {
+            when (currentSection) {
+                AccountSettingsSection.MENU -> {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = 20.dp, vertical = 16.dp)
+                        ) {
+                            uiState.user?.let { user ->
+                                AccountInfoCard(
+                                    user = user,
+                                    onEditClick = { showEditDialog = true }
+                                )
 
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 20.dp, vertical = 16.dp)
-                    ) {
-                        uiState.user?.let { user ->
-                            AccountInfoCard(
-                                user = user,
-                                onEditClick = { showEditDialog = true }
-                            )
+                                Spacer(modifier = Modifier.height(12.dp))
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                                if (user.role.equals("CUSTOMER", ignoreCase = true)) {
+                                    AccountSettingsOptionButton(
+                                        title = "Order History",
+                                        subtitle = "View your previous orders",
+                                        onClick = {
+                                            orderHistoryViewModel.loadOrders()
+                                            currentSection = AccountSettingsSection.ORDER_HISTORY
+                                        }
+                                    )
 
-                            if (user.role.equals("CUSTOMER", ignoreCase = true)) {
+                                    Spacer(modifier = Modifier.height(12.dp))
+
+                                    AccountSettingsOptionButton(
+                                        title = "Saved Orders",
+                                        subtitle = "View and reorder your saved orders",
+                                        onClick = {
+                                            activeOrderViewModel.loadActiveOrder()
+                                            savedOrdersViewModel.loadSavedOrders()
+                                            currentSection = AccountSettingsSection.SAVED_ORDERS
+                                        }
+                                    )
+
+                                    Spacer(modifier = Modifier.height(12.dp))
+
+                                    AccountSettingsOptionButton(
+                                        title = "Redeemed Coupons",
+                                        subtitle = "View coupons you have already used",
+                                        onClick = {
+                                            couponsViewModel.loadCoupons(userId = user.id, redeemed = true)
+                                            currentSection = AccountSettingsSection.REDEEMED_COUPONS
+                                        }
+                                    )
+
+                                    Spacer(modifier = Modifier.height(12.dp))
+
+                                    AccountSettingsOptionButton(
+                                        title = "FAQ",
+                                        subtitle = "Get help with common questions",
+                                        onClick = {
+                                            currentSection = AccountSettingsSection.FAQ
+                                        }
+                                    )
+
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                }
+
+                                if (user.role.equals("ADMIN", ignoreCase = true)) {
+                                    AccountSettingsOptionButton(
+                                        title = if (isAdminView) "Switch to Cashier" else "Switch to Admin",
+                                        subtitle = if (isAdminView) {
+                                            "Open the cashier interface"
+                                        } else {
+                                            "Open the admin interface"
+                                        },
+                                        onClick = {
+                                            if (isAdminView) onSwitchToCashier() else onSwitchToAdmin()
+                                        }
+                                    )
+
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                }
+
                                 AccountSettingsOptionButton(
-                                    title = "Order History",
-                                    subtitle = "View your previous orders",
-                                    onClick = {
-                                        orderHistoryViewModel.loadOrders()
-                                        currentSection = AccountSettingsSection.ORDER_HISTORY
-                                    }
+                                    title = "Logout",
+                                    subtitle = "Sign out of your account",
+                                    onClick = { showLogoutDialog = true }
                                 )
 
                                 Spacer(modifier = Modifier.height(12.dp))
 
                                 AccountSettingsOptionButton(
-                                    title = "Saved Orders",
-                                    subtitle = "View and reorder your saved orders",
-                                    onClick = {
-                                        activeOrderViewModel.loadActiveOrder()
-                                        savedOrdersViewModel.loadSavedOrders()
-                                        currentSection = AccountSettingsSection.SAVED_ORDERS
-                                    }
+                                    title = "Delete Account",
+                                    subtitle = "Permanently delete your account.",
+                                    onClick = { showDeleteWarningDialog = true },
+                                    danger = true
                                 )
-
-                                Spacer(modifier = Modifier.height(12.dp))
-
-                                AccountSettingsOptionButton(
-                                    title = "Redeemed Coupons",
-                                    subtitle = "View coupons you have already used",
-                                    onClick = {
-                                        couponsViewModel.loadCoupons(userId = user.id, redeemed = true)
-                                        currentSection = AccountSettingsSection.REDEEMED_COUPONS
-                                    }
-                                )
-
-                                Spacer(modifier = Modifier.height(12.dp))
-
-                                AccountSettingsOptionButton(
-                                    title = "FAQ",
-                                    subtitle = "Get help with common questions",
-                                    onClick = {
-                                        currentSection = AccountSettingsSection.FAQ
-                                    }
-                                )
-
-                                Spacer(modifier = Modifier.height(12.dp))
-
                             }
-
-                            if (user.role.equals("ADMIN", ignoreCase = true)) {
-                                AccountSettingsOptionButton(
-                                    title = if (isAdminView) "Switch to Cashier" else "Switch to Admin",
-                                    subtitle = if (isAdminView) {
-                                        "Open the cashier interface"
-                                    } else {
-                                        "Open the admin interface"
-                                    },
-                                    onClick = {
-                                        if (isAdminView) onSwitchToCashier() else onSwitchToAdmin()
-                                    }
-                                )
-
-                                Spacer(modifier = Modifier.height(12.dp))
-                            }
-
-                            AccountSettingsOptionButton(
-                                title = "Logout",
-                                subtitle = "Sign out of your account",
-                                onClick = { showLogoutDialog = true }
-                            )
-
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            AccountSettingsOptionButton(
-                                title = "Delete Account",
-                                subtitle = "Disable your account and schedule permanent deletion after 14 days",
-                                onClick = { showDeleteDialog = true },
-                                danger = true
-                            )
                         }
                     }
                 }
-            }
 
-            AccountSettingsSection.ORDER_HISTORY -> {
-                AccountOrderHistoryScreen(
-                    viewModel = orderHistoryViewModel,
-                    onBackClick = {
-                        currentSection = AccountSettingsSection.MENU
-                    },
-                    onOrderClick = { order ->
-                        selectedOrder = order
-                        previousSection = AccountSettingsSection.ORDER_HISTORY
-                        currentSection = AccountSettingsSection.ORDER_DETAILS
-                    }
-                )
-            }
-
-            AccountSettingsSection.ORDER_DETAILS -> {
-                selectedOrder?.let { order ->
-                    AccountOrderDetailsScreen(
-                        order = order,
+                AccountSettingsSection.ORDER_HISTORY -> {
+                    AccountOrderHistoryScreen(
+                        viewModel = orderHistoryViewModel,
                         onBackClick = {
-                            currentSection = previousSection
+                            currentSection = AccountSettingsSection.MENU
+                        },
+                        onOrderClick = { order ->
+                            selectedOrder = order
+                            previousSection = AccountSettingsSection.ORDER_HISTORY
+                            currentSection = AccountSettingsSection.ORDER_DETAILS
                         }
                     )
                 }
-            }
 
-            AccountSettingsSection.SAVED_ORDERS -> {
-                AccountSavedOrdersScreen(
-                    savedOrders = savedOrdersUiState.savedOrders,
-                    orderRepository = orderRepository,
-                    isLoading = savedOrdersUiState.isLoading,
-                    errorMessage = savedOrdersUiState.errorMessage,
-                    isDeleting = savedOrdersUiState.isDeleting,
-                    isReordering = savedOrdersUiState.isReordering,
-                    hasActiveOrder = savedOrdersUiState.hasActiveOrder,
-                    showReorderSuccessDialog = savedOrdersUiState.showReorderSuccessDialog,
-                    reorderSuccessMessage = savedOrdersUiState.reorderSuccessMessage,
-                    onDismissReorderSuccessDialog = {
-                        savedOrdersViewModel.dismissReorderSuccessDialog()
+                AccountSettingsSection.ORDER_DETAILS -> {
+                    selectedOrder?.let { order ->
+                        AccountOrderDetailsScreen(
+                            order = order,
+                            onBackClick = {
+                                currentSection = previousSection
+                            }
+                        )
+                    }
+                }
 
-                        pendingReorderedOrder?.let { reorderedOrder ->
-                            selectedOrder = reorderedOrder
-                            previousSection = AccountSettingsSection.SAVED_ORDERS
-                            currentSection = AccountSettingsSection.ORDER_DETAILS
-                            pendingReorderedOrder = null
-                        }
-                    },
-                    onBackClick = {
-                        currentSection = AccountSettingsSection.MENU
-                    },
-                    onViewClick = { savedOrder, order ->
-                        selectedSavedOrder = savedOrder
-                        selectedSavedOrderDetails = order
-                        currentSection = AccountSettingsSection.SAVED_ORDER_DETAILS
-                    },
-                    onReorderClick = { savedOrder, order ->
-                        selectedReorderSavedOrder = savedOrder
-                        selectedReorderOrder = order
-                        showReorderSavedOrderDialog = true
-                    },
-                    onDeleteClick = { savedOrder ->
-                        selectedSavedOrder = savedOrder
-                        showDeleteSavedOrderDialog = true
-                    },
-                    isStoreClosed = isStoreClosed
-                )
-            }
+                AccountSettingsSection.SAVED_ORDERS -> {
+                    AccountSavedOrdersScreen(
+                        savedOrders = savedOrdersUiState.savedOrders,
+                        orderRepository = orderRepository,
+                        isLoading = savedOrdersUiState.isLoading,
+                        errorMessage = savedOrdersUiState.errorMessage,
+                        isDeleting = savedOrdersUiState.isDeleting,
+                        isReordering = savedOrdersUiState.isReordering,
+                        hasActiveOrder = savedOrdersUiState.hasActiveOrder,
+                        showReorderSuccessDialog = savedOrdersUiState.showReorderSuccessDialog,
+                        reorderSuccessMessage = savedOrdersUiState.reorderSuccessMessage,
+                        onDismissReorderSuccessDialog = {
+                            savedOrdersViewModel.dismissReorderSuccessDialog()
 
-            AccountSettingsSection.SAVED_ORDER_DETAILS -> {
-                val savedOrder = selectedSavedOrder
-                val order = selectedSavedOrderDetails
-
-                if (savedOrder != null && order != null) {
-                    AccountSavedOrderDetailsScreen(
-                        savedOrder = savedOrder,
-                        order = order,
-                        onBackClick = {
-                            currentSection = AccountSettingsSection.SAVED_ORDERS
+                            pendingReorderedOrder?.let { reorderedOrder ->
+                                selectedOrder = reorderedOrder
+                                previousSection = AccountSettingsSection.SAVED_ORDERS
+                                currentSection = AccountSettingsSection.ORDER_DETAILS
+                                pendingReorderedOrder = null
+                            }
                         },
-                        onReorderClick = {
+                        onBackClick = {
+                            currentSection = AccountSettingsSection.MENU
+                        },
+                        onViewClick = { savedOrder, order ->
+                            selectedSavedOrder = savedOrder
+                            selectedSavedOrderDetails = order
+                            currentSection = AccountSettingsSection.SAVED_ORDER_DETAILS
+                        },
+                        onReorderClick = { savedOrder, order ->
                             selectedReorderSavedOrder = savedOrder
                             selectedReorderOrder = order
                             showReorderSavedOrderDialog = true
                         },
-                        onDeleteClick = {
+                        onDeleteClick = { savedOrder ->
+                            selectedSavedOrder = savedOrder
                             showDeleteSavedOrderDialog = true
                         },
-                        isDeleting = savedOrdersUiState.isDeleting,
-                        isReordering = savedOrdersUiState.isReordering
+                        isStoreClosed = isStoreClosed
+                    )
+                }
+
+                AccountSettingsSection.SAVED_ORDER_DETAILS -> {
+                    val savedOrder = selectedSavedOrder
+                    val order = selectedSavedOrderDetails
+
+                    if (savedOrder != null && order != null) {
+                        AccountSavedOrderDetailsScreen(
+                            savedOrder = savedOrder,
+                            order = order,
+                            onBackClick = {
+                                currentSection = AccountSettingsSection.SAVED_ORDERS
+                            },
+                            onReorderClick = {
+                                selectedReorderSavedOrder = savedOrder
+                                selectedReorderOrder = order
+                                showReorderSavedOrderDialog = true
+                            },
+                            onDeleteClick = {
+                                showDeleteSavedOrderDialog = true
+                            },
+                            isDeleting = savedOrdersUiState.isDeleting,
+                            isReordering = savedOrdersUiState.isReordering
+                        )
+                    }
+                }
+
+                AccountSettingsSection.FAQ -> {
+                    AccountFaqScreen(
+                        onBackClick = {
+                            currentSection = AccountSettingsSection.MENU
+                        }
+                    )
+                }
+
+                AccountSettingsSection.REDEEMED_COUPONS -> {
+                    AccountRedeemedCouponsScreen(
+                        couponUiState = couponUiState,
+                        onBackClick = {
+                            currentSection = AccountSettingsSection.MENU
+                        },
+                        onRetry = {
+                            couponsViewModel.loadCoupons(userId = uiState.user?.id!!, redeemed = true)
+                        }
                     )
                 }
             }
-
-            AccountSettingsSection.FAQ -> {
-                AccountFaqScreen(
-                    onBackClick = {
-                        currentSection = AccountSettingsSection.MENU
-                    }
-                )
-            }
-
-            AccountSettingsSection.REDEEMED_COUPONS -> {
-                AccountRedeemedCouponsScreen(
-                    couponUiState = couponUiState,
-                    onBackClick = {
-                        currentSection = AccountSettingsSection.MENU
-                    },
-                    onRetry = {
-                        couponsViewModel.loadCoupons(userId = uiState.user?.id!!, redeemed = true)
-                    }
-                )
-            }        }
+        }
 
         val user = uiState.user
 
@@ -369,15 +370,16 @@ fun AccountSettingsScreen(
             )
         }
 
-        if (showDeleteDialog) {
-            DeleteAccountDialog(
-                isDeleting = uiState.isDeleting,
+        if (showDeleteWarningDialog) {
+            DeleteAccountWarningDialog(
+                phoneNumber = uiState.user?.phoneNumber.orEmpty(),
                 onDismiss = {
-                    showDeleteDialog = false
-                    viewModel.clearMessage()
+                    showDeleteWarningDialog = false
                 },
-                onConfirmDelete = {
-                    viewModel.deleteAccount()
+                onContinue = {
+                    showDeleteWarningDialog = false
+                    showDeleteVerificationScreen = true
+                    viewModel.clearMessage()
                 }
             )
         }
@@ -449,8 +451,6 @@ fun AccountSettingsScreen(
             )
         }
 
-
-
         LaunchedEffect(uiState.accountDeleted) {
             if (uiState.accountDeleted) {
                 onAccountDeleted()
@@ -462,7 +462,7 @@ fun AccountSettingsScreen(
                 !uiState.isDeleting &&
                 uiState.successMessage?.contains("scheduled for deletion", ignoreCase = true) == true
             ) {
-                showDeleteDialog = false
+                showDeleteVerificationScreen = false
             }
         }
 

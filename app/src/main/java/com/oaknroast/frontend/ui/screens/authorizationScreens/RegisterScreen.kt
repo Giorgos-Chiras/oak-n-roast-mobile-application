@@ -1,13 +1,14 @@
 package com.oaknroast.frontend.ui.screens.authorizationScreens
 
-import OakHeader
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.oaknroast.frontend.BackHandler.HandleBackPress
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 import com.oaknroast.frontend.ui.components.dropdown.CountryCode
@@ -16,6 +17,7 @@ import com.oaknroast.frontend.ui.components.error.AuthErrorMessage
 import com.oaknroast.frontend.ui.components.text.*
 import com.oaknroast.frontend.utils.isValidEmail
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegisterScreen(
     onRegisterClick: (name: String, email: String, fullPhoneNumber: String) -> Unit,
@@ -45,6 +47,11 @@ fun RegisterScreen(
             phone.isNotBlank() &&
             !isLoading
 
+    HandleBackPress(
+        onBack = onBackToLogin,
+    )
+
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -56,9 +63,6 @@ fun RegisterScreen(
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
         ) {
-            OakHeader()
-            Spacer(modifier = Modifier.height(24.dp))
-
             TitleText(text = "Create Account")
 
             Spacer(modifier = Modifier.height(8.dp))

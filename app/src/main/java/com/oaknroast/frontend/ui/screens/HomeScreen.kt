@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens
 
-import OakHeader
 import OrderDTO
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -10,7 +9,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.pullrefresh.PullRefreshIndicator
+import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -23,11 +27,13 @@ import com.oaknroast.frontend.ui.components.orders.OngoingOrderBanner
 import com.oaknroast.frontend.ui.components.savedOrder.SaveOrderDialog
 import com.oaknroast.frontend.ui.screens.cashbackScreens.CashbackUiState
 import com.oaknroast.frontend.ui.theme.Background
+import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
 import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersUiState
 
 
 @RequiresApi(Build.VERSION_CODES.O)
+@OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun HomeScreen(
     activeOrder: OrderDTO? = null,
@@ -41,70 +47,97 @@ fun HomeScreen(
     onCancelOrderClick: () -> Unit = {},
     onSaveOrderConfirm: (String) -> Unit = {},
     onDismissSaveMessages: () -> Unit = {},
-    isCancelling: Boolean = false
+    isCancelling: Boolean = false,
+    onRefresh: () -> Unit = {}
 ) {
     val hasActiveOrder = activeOrder != null &&
             activeOrder.orderStatus?.uppercase() !in setOf("COMPLETED", "CANCELLED")
 
     var showSaveOrderDialog by remember { mutableStateOf(false) }
     var showSaveSuccessDialog by remember { mutableStateOf(false) }
+    var isRefreshing by remember { mutableStateOf(false) }
+
+    val isLoading = isLoadingActiveOrder || cashbackUiState is CashbackUiState.Loading
+
+    val pullRefreshState = rememberPullRefreshState(
+        refreshing = isRefreshing,
+        onRefresh = {
+            isRefreshing = true
+            onRefresh()
+        }
+    )
+
+    LaunchedEffect(isLoading) {
+        if (!isLoading) {
+            isRefreshing = false
+        }
+    }
 
     LaunchedEffect(savedOrdersUiState.successMessage) {
         if (savedOrdersUiState.successMessage == "Order saved successfully.") {
             showSaveOrderDialog = false
             showSaveSuccessDialog = true
-
         }
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Background)
+            .pullRefresh(pullRefreshState)
     ) {
-        OakHeader()
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .background(Background)
         ) {
-            Spacer(modifier = Modifier.height(4.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Spacer(modifier = Modifier.height(4.dp))
 
-            CashbackCard(
-                cashbackUiState = cashbackUiState,
-                onClick = onCashbackClick,
-                onRetry = onRetryCashback
-            )
+                CashbackCard(
+                    cashbackUiState = cashbackUiState,
+                    onClick = onCashbackClick,
+                    onRetry = onRetryCashback
+                )
 
+                CouponEntryCard(
+                    onClick = onCouponsClick
+                )
 
-            CouponEntryCard(
-                onClick = onCouponsClick
-            )
+                when {
+                    isLoadingActiveOrder && !isRefreshing -> {
+                        ShimmerOrderBanner()
+                    }
 
-
-            when {
-                isLoadingActiveOrder -> {
-                    ShimmerOrderBanner()
-                }
-
-                hasActiveOrder -> {
-                    OngoingOrderBanner(
-                        order = activeOrder,
-                        onViewOrderClick = onViewOrderClick,
-                        onCancelOrderClick = onCancelOrderClick,
-                        onSaveOrderClick = {
-                            onDismissSaveMessages()
-                            showSaveOrderDialog = true
-                        },
-                        isCancelling = isCancelling,
-                        isSavingOrder = savedOrdersUiState.isSaving
-                    )
+                    hasActiveOrder -> {
+                        OngoingOrderBanner(
+                            order = activeOrder,
+                            onViewOrderClick = onViewOrderClick,
+                            onCancelOrderClick = onCancelOrderClick,
+                            onSaveOrderClick = {
+                                onDismissSaveMessages()
+                                showSaveOrderDialog = true
+                            },
+                            isCancelling = isCancelling,
+                            isSavingOrder = savedOrdersUiState.isSaving
+                        )
+                    }
                 }
             }
         }
+
+        PullRefreshIndicator(
+            refreshing = isRefreshing,
+            state = pullRefreshState,
+            modifier = Modifier.align(Alignment.TopCenter),
+            contentColor = OakOrange
+        )
     }
 
     if (showSaveOrderDialog && activeOrder != null) {

@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens.account
 
-import OakHeader
 import OrderDTO
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -22,6 +21,7 @@ import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.OrderCancelled
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
 import com.oaknroast.frontend.ui.theme.TextSecondary
+
 @Composable
 fun AccountSavedOrdersScreen(
     savedOrders: List<SavedOrderDto>,
@@ -45,7 +45,6 @@ fun AccountSavedOrdersScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        OakHeader(onBackClick = onBackClick)
 
         Column(
             modifier = Modifier

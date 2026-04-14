@@ -1,15 +1,18 @@
 package com.oaknroast.frontend.ui.screens.admin.dataManagement
 
-import OakHeader
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.pullrefresh.PullRefreshIndicator
+import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material.pullrefresh.rememberPullRefreshState
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +36,7 @@ import com.oaknroast.frontend.ui.components.menu.CategoryFilterBar
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.viewmodel.coupon.CouponsManagementViewModel
 import com.oaknroast.frontend.viewmodel.coupon.CouponsManagementViewModelFactory
 import java.time.LocalDate
@@ -43,7 +47,7 @@ enum class CouponVisibilityFilter {
     ALL
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun CouponsManagementScreen(
@@ -71,6 +75,7 @@ fun CouponsManagementScreen(
     var successDialogMessage by remember { mutableStateOf("") }
 
     var selectedFilter by remember { mutableStateOf(CouponVisibilityFilter.VALID) }
+    var isRefreshing by remember { mutableStateOf(false) }
 
     val filteredItems = uiState.items
         .filter { item ->
@@ -122,125 +127,150 @@ fun CouponsManagementScreen(
             }
         )
 
+    val pullRefreshState = rememberPullRefreshState(
+        refreshing = isRefreshing,
+        onRefresh = {
+            isRefreshing = true
+            viewModel.loadCoupons()
+            viewModel.loadUsers()
+        }
+    )
+
+    LaunchedEffect(uiState.isLoading) {
+        if (!uiState.isLoading) {
+            isRefreshing = false
+        }
+    }
+
     HandleBackPress(
         onBack = onBackClick
     )
 
-    Column(
-        modifier = Modifier.fillMaxSize()
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .pullRefresh(pullRefreshState)
     ) {
-        OakHeader(onBackClick = onBackClick)
-
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 16.dp)
+            modifier = Modifier.fillMaxSize()
         ) {
-            TitleText(text = "Coupons Management")
-            Spacer(modifier = Modifier.height(8.dp))
-            SubtitleText(text = "Create, edit, assign, and manage coupons")
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            CategoryFilterBar(
-                categories = CouponVisibilityFilter.entries.map { it.name },
-                selectedCategory = selectedFilter.name,
-                onCategorySelected = { selectedFilter = CouponVisibilityFilter.valueOf(it) }
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            TextField(
-                value = uiState.searchQuery,
-                onValueChange = viewModel::updateSearchQuery,
-                label = "Search coupons",
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp, vertical = 16.dp)
             ) {
-                PrimaryButton(
-                    text = "Add Coupon",
-                    onClick = {
-                        viewModel.clearMessages()
-                        showCreateDialog = true
-                    },
-                    modifier = Modifier.weight(1f)
+                TitleText(text = "Coupons Management")
+                Spacer(modifier = Modifier.height(8.dp))
+
+
+                CategoryFilterBar(
+                    categories = CouponVisibilityFilter.entries.map { it.name },
+                    selectedCategory = selectedFilter.name,
+                    onCategorySelected = { selectedFilter = CouponVisibilityFilter.valueOf(it) }
                 )
 
-                SecondaryButton(
-                    text = "Refresh",
-                    onClick = {
-                        viewModel.loadCoupons()
-                        viewModel.loadUsers()
-                    },
-                    modifier = Modifier.weight(1f)
+                Spacer(modifier = Modifier.height(16.dp))
+
+                TextField(
+                    value = uiState.searchQuery,
+                    onValueChange = viewModel::updateSearchQuery,
+                    label = "Search coupons",
+                    modifier = Modifier.fillMaxWidth()
                 )
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-            when {
-                uiState.isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
+                when {
+                    uiState.isLoading && !isRefreshing && filteredItems.isEmpty() -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
                     }
-                }
 
-                filteredItems.isEmpty() -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = 24.dp),
-                        contentAlignment = Alignment.TopStart
-                    ) {
-                        SubtitleText(
-                            text = when (selectedFilter) {
-                                CouponVisibilityFilter.VALID -> "No valid coupons found"
-                                CouponVisibilityFilter.EXPIRED_OR_INVALID -> "No expired or invalid coupons found"
-                                CouponVisibilityFilter.ALL -> "No coupons found"
-                            }
-                        )
-                    }
-                }
-
-                else -> {
-                    LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(
-                            items = filteredItems,
-                            key = { it.id }
-                        ) { item ->
-                            CouponManagementCard(
-                                item = item,
-                                onEditClick = {
-                                    viewModel.clearMessages()
-                                    editingItem = item
-                                },
-                                onDeleteClick = {
-                                    viewModel.clearMessages()
-                                    deletingItem = item
-                                },
-                                onToggleValidityClick = {
-                                    viewModel.toggleValidity(item.id)
-                                },
-                                onAssignClick = {
-                                    viewModel.clearMessages()
-                                    assigningItem = item
+                    filteredItems.isEmpty() -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(top = 24.dp),
+                            contentAlignment = Alignment.TopStart
+                        ) {
+                            SubtitleText(
+                                text = when (selectedFilter) {
+                                    CouponVisibilityFilter.VALID -> "No valid coupons found"
+                                    CouponVisibilityFilter.EXPIRED_OR_INVALID -> "No expired or invalid coupons found"
+                                    CouponVisibilityFilter.ALL -> "No coupons found"
                                 }
                             )
                         }
                     }
+
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            contentPadding = PaddingValues(bottom = 96.dp)
+                        ) {
+                            items(
+                                items = filteredItems,
+                                key = { it.id }
+                            ) { item ->
+                                CouponManagementCard(
+                                    item = item,
+                                    onEditClick = {
+                                        viewModel.clearMessages()
+                                        editingItem = item
+                                    },
+                                    onDeleteClick = {
+                                        viewModel.clearMessages()
+                                        deletingItem = item
+                                    },
+                                    onToggleValidityClick = {
+                                        viewModel.toggleValidity(item.id)
+                                    },
+                                    onAssignClick = {
+                                        viewModel.clearMessages()
+                                        assigningItem = item
+                                    }
+                                )
+                            }
+                        }
+                    }
                 }
+            }
+        }
+
+        PullRefreshIndicator(
+            refreshing = isRefreshing,
+            state = pullRefreshState,
+            modifier = Modifier.align(Alignment.TopCenter),
+            contentColor = OakOrange
+        )
+
+        Surface(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(20.dp)
+                .size(64.dp),
+            shape = CircleShape,
+            color = OakOrange,
+            shadowElevation = 8.dp,
+            onClick = {
+                viewModel.clearMessages()
+                showCreateDialog = true
+            }
+        ) {
+            Box(
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Add coupon",
+                    tint = Color.White,
+                    modifier = Modifier.size(28.dp)
+                )
             }
         }
     }

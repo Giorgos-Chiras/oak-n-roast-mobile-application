@@ -111,4 +111,6 @@ dependencies {
 
     implementation("com.google.mlkit:barcode-scanning:17.2.0")
     implementation("com.google.accompanist:accompanist-permissions:0.34.0")
+
+    implementation("androidx.compose.material:material:1.6.0")
 }

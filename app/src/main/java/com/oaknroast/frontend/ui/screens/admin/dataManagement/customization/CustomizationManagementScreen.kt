@@ -1,11 +1,17 @@
 package com.oaknroast.frontend.ui.screens.admin.dataManagement.customization
 
-import OakHeader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.pullrefresh.PullRefreshIndicator
+import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,10 +33,11 @@ import com.oaknroast.frontend.ui.components.menu.CategoryFilterBar
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.viewmodel.customization.CustomizationsManagementViewModel
 import com.oaknroast.frontend.viewmodel.customization.CustomizationsManagementViewModelFactory
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
 fun CustomizationsManagementScreen(
     repository: CustomizationRepository,
@@ -55,6 +62,7 @@ fun CustomizationsManagementScreen(
     var successDialogMessage by remember { mutableStateOf("") }
 
     var selectedType by remember { mutableStateOf("ALL") }
+    var isRefreshing by remember { mutableStateOf(false) }
 
     val types = remember {
         buildList {
@@ -79,123 +87,151 @@ fun CustomizationsManagementScreen(
         matchesSearch && matchesType
     }
 
-    Column(
-        modifier = Modifier.fillMaxSize()
+    val pullRefreshState = rememberPullRefreshState(
+        refreshing = isRefreshing,
+        onRefresh = {
+            isRefreshing = true
+            viewModel.loadCustomizations()
+        }
+    )
+
+    LaunchedEffect(uiState.isLoading) {
+        if (!uiState.isLoading) {
+            isRefreshing = false
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .pullRefresh(pullRefreshState)
     ) {
-        OakHeader(onBackClick = onBackClick)
-
-        Spacer(modifier = Modifier.height(4.dp))
-        TitleText(
-            text = "Customization Management",
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
-        )
-
-
-        CategoryFilterBar(
-            categories = types,
-            selectedCategory = selectedType,
-            onCategorySelected = { selectedType = it }
-        )
-
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 12.dp)
+            modifier = Modifier.fillMaxSize()
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                PrimaryButton(
-                    text = "Add Customization",
-                    onClick = {
-                        viewModel.clearMessages()
-                        showCreateDialog = true
-                    },
-                    modifier = Modifier.weight(1f)
-                )
-
-                SecondaryButton(
-                    text = "Refresh",
-                    onClick = { viewModel.loadCustomizations() },
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            TextField(
-                value = uiState.searchQuery,
-                onValueChange = viewModel::updateSearchQuery,
-                label = "Search customizations",
-                modifier = Modifier.fillMaxWidth()
+            TitleText(
+                text = "Customization Management",
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            CategoryFilterBar(
+                categories = types,
+                selectedCategory = selectedType,
+                onCategorySelected = { selectedType = it }
+            )
 
-            uiState.errorMessage?.let {
-                Text(
-                    text = it,
-                    color = Color(0xFFC62828),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color(0xFFFFEBEE), RoundedCornerShape(12.dp))
-                        .padding(12.dp)
-                )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp, vertical = 12.dp)
+            ) {
                 Spacer(modifier = Modifier.height(8.dp))
-            }
 
-            when {
-                uiState.isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
+                TextField(
+                    value = uiState.searchQuery,
+                    onValueChange = viewModel::updateSearchQuery,
+                    label = "Search customizations",
+                    modifier = Modifier.fillMaxWidth()
+                )
 
-                filteredItems.isEmpty() -> {
-                    Box(
+                Spacer(modifier = Modifier.height(16.dp))
+
+                uiState.errorMessage?.let {
+                    Text(
+                        text = it,
+                        color = Color(0xFFC62828),
+                        style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = 24.dp),
-                        contentAlignment = Alignment.TopStart
-                    ) {
-                        SubtitleText(text = "No customizations found")
-                    }
+                            .fillMaxWidth()
+                            .background(Color(0xFFFFEBEE), RoundedCornerShape(12.dp))
+                            .padding(12.dp)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
 
-                else -> {
-                    LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                        contentPadding = PaddingValues(bottom = 24.dp)
-                    ) {
-                        items(
-                            items = filteredItems,
-                            key = { it.id!! }
-                        ) { item ->
-                            CustomizationManagementCard(
-                                item = item,
-                                onEditClick = {
-                                    viewModel.clearMessages()
-                                    editingItem = item
-                                },
-                                onDeleteClick = {
-                                    viewModel.clearMessages()
-                                    deletingItem = item
-                                },
-                                onToggleActiveClick = {
-                                    viewModel.toggleActiveStatus(item.id)
-                                }
-                            )
+                when {
+                    uiState.isLoading && !isRefreshing && filteredItems.isEmpty() -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+
+                    filteredItems.isEmpty() -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(top = 24.dp),
+                            contentAlignment = Alignment.TopStart
+                        ) {
+                            SubtitleText(text = "No customizations found")
+                        }
+                    }
+
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            contentPadding = PaddingValues(bottom = 96.dp)
+                        ) {
+                            items(
+                                items = filteredItems,
+                                key = { it.id!! }
+                            ) { item ->
+                                CustomizationManagementCard(
+                                    item = item,
+                                    onEditClick = {
+                                        viewModel.clearMessages()
+                                        editingItem = item
+                                    },
+                                    onDeleteClick = {
+                                        viewModel.clearMessages()
+                                        deletingItem = item
+                                    },
+                                    onToggleActiveClick = {
+                                        viewModel.toggleActiveStatus(item.id)
+                                    }
+                                )
+                            }
                         }
                     }
                 }
+            }
+        }
+
+        PullRefreshIndicator(
+            refreshing = isRefreshing,
+            state = pullRefreshState,
+            modifier = Modifier.align(Alignment.TopCenter),
+            contentColor = OakOrange
+        )
+
+        Surface(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(20.dp)
+                .size(64.dp),
+            shape = CircleShape,
+            color = OakOrange,
+            shadowElevation = 8.dp,
+            onClick = {
+                viewModel.clearMessages()
+                showCreateDialog = true
+            }
+        ) {
+            Box(
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Add customization",
+                    tint = Color.White,
+                    modifier = Modifier.size(28.dp)
+                )
             }
         }
     }

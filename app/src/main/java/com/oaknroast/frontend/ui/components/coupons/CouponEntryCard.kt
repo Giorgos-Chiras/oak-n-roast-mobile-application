@@ -17,12 +17,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
 import com.oaknroast.frontend.ui.theme.TextPrimary
-import com.oaknroast.frontend.ui.theme.TextSecondary
 
 @Composable
 fun CouponEntryCard(
@@ -50,8 +48,6 @@ fun CouponEntryCard(
         ) {
             Column {
                 TitleText(text = "My Coupons", color = TextPrimary)
-                Spacer(modifier = Modifier.height(3.dp))
-                BodyText(text = "View and redeem your coupons", color = TextSecondary)
             }
 
             Box(

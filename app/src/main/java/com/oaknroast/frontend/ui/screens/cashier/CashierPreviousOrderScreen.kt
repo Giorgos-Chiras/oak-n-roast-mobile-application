@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens.cashier
 
-import OakHeader
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
@@ -69,7 +68,6 @@ fun CashierPreviousOrdersTabScreen(
                 Column(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    OakHeader()
 
                     LazyColumn(
                         modifier = Modifier

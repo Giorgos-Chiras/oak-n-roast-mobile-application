@@ -24,7 +24,6 @@ fun CashierActionScreen(
 ) {
     var showCouponDescription by remember { mutableStateOf(false) }
 
-    OakHeader(onBackClick = onBackClick)
 
     Column(
         modifier = Modifier

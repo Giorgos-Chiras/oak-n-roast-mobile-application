@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens.account
 
-import OakHeader
 import OrderDTO
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -47,7 +46,7 @@ fun AccountOrderDetailsScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        OakHeader(onBackClick = onBackClick)
+
 
         Column(
             modifier = Modifier

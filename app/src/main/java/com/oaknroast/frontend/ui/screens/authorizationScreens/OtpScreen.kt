@@ -1,9 +1,10 @@
 package com.oaknroast.frontend.ui.screens.authorizationScreens
 
-import OakHeader
 import android.app.Activity
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -11,15 +12,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.oaknroast.frontend.BackHandler.HandleBackPress
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
+import com.oaknroast.frontend.ui.components.error.AuthErrorMessage
 import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.NumberTextField
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.utils.PhoneAuthManager
 import kotlinx.coroutines.delay
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OtpScreen(
     phoneNumber: String,
@@ -37,6 +42,9 @@ fun OtpScreen(
 
     var secondsRemaining by rememberSaveable { mutableStateOf(60) }
     var otpErrorMessage by rememberSaveable { mutableStateOf<String?>(null) }
+
+    var attemptsRemaining by rememberSaveable { mutableIntStateOf(3) }
+    var showAttemptsExceededDialog by rememberSaveable { mutableStateOf(false) }
 
     var displayedError = otpErrorMessage ?: errorMessage
 
@@ -57,7 +65,18 @@ fun OtpScreen(
                 onVerificationSuccess(firebaseToken)
             },
             onError = { error ->
-                otpErrorMessage = error
+                if (otpCode.length == 6 && attemptsRemaining > 0) {
+                    attemptsRemaining -= 1
+
+                    if (attemptsRemaining <= 0) {
+                        otpErrorMessage = null
+                        showAttemptsExceededDialog = true
+                    } else {
+                        otpErrorMessage = "Invalid Code. Please try again."
+                    }
+                } else {
+                    otpErrorMessage = error
+                }
             }
         )
     }
@@ -73,10 +92,41 @@ fun OtpScreen(
         }
     }
 
+    HandleBackPress(
+        onBack = onBackToLogin,
+    )
+
+    if (showAttemptsExceededDialog) {
+        AlertDialog(
+            onDismissRequest = {},
+            containerColor = Color.White,
+            shape = RoundedCornerShape(16.dp),
+            title = {
+                TitleText(
+                    text = "Too many attempts",
+                    color = OakOrange
+                )
+            },
+            text = {
+                SubtitleText(
+                    text = "You have used all 3 attempts. Please try again."
+                )
+            },
+            confirmButton = {
+                PrimaryButton(
+                    text = "OK",
+                    onClick = {
+                        showAttemptsExceededDialog = false
+                        onBackToLogin()
+                    }
+                )
+            }
+        )
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
-            .systemBarsPadding()
             .padding(horizontal = 24.dp, vertical = 24.dp)
     ) {
         Column(
@@ -84,26 +134,25 @@ fun OtpScreen(
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
         ) {
-            OakHeader()
-            Spacer(modifier = Modifier.height(24.dp))
-
             TitleText(text = "Verify your phone number")
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            val formattedPhoneNumber = phoneNumber.replace("+357" , "")
+            val formattedPhoneNumber = phoneNumber.replace("+357", "")
 
             SubtitleText(
                 text = "Enter the 6-digit verification code sent to $formattedPhoneNumber"
             )
 
+            Spacer(modifier = Modifier.height(8.dp))
+
+            BodyText(
+                text = "Remaining attempts: $attemptsRemaining"
+            )
+
             if (!displayedError.isNullOrBlank()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = displayedError,
-                    color = Color.Red,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Spacer(modifier = Modifier.height(16.dp))
+                AuthErrorMessage(message = displayedError)
             }
 
             Spacer(modifier = Modifier.height(28.dp))
@@ -111,7 +160,7 @@ fun OtpScreen(
             NumberTextField(
                 value = otpCode,
                 onValueChange = {
-                    otpCode = it.filter(Char::isDigit)
+                    otpCode = it.filter(Char::isDigit).take(6)
                     otpErrorMessage = null
                 },
                 label = "OTP code",
@@ -124,12 +173,25 @@ fun OtpScreen(
             PrimaryButton(
                 text = if (isLoading) "Verifying..." else "Verify OTP",
                 onClick = {
+                    if (attemptsRemaining <= 0) {
+                        showAttemptsExceededDialog = true
+                        return@PrimaryButton
+                    }
+
+                    if (otpCode.length != 6) {
+                        otpErrorMessage = "Please enter a valid 6-digit OTP"
+                        return@PrimaryButton
+                    }
+
                     verificationId?.let { id ->
                         phoneAuthManager.verifyOtp(id, otpCode.trim())
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !verificationId.isNullOrBlank() && otpCode.length == 6 && !isLoading
+                enabled = !verificationId.isNullOrBlank() &&
+                        otpCode.length == 6 &&
+                        !isLoading &&
+                        attemptsRemaining > 0
             )
 
             Spacer(modifier = Modifier.height(12.dp))

@@ -1,6 +1,5 @@
 package com.oaknroast.frontend.ui.screens.checkout
 
-import OakHeader
 import OrderDTO
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -67,7 +66,6 @@ fun CheckoutScreen(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
 
-            OakHeader(onBackClick = onBackClick)
 
             AnimatedVisibility(
                 visible = uiState.error != null,
