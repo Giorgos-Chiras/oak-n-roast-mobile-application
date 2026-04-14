@@ -30,6 +30,12 @@ class NewsFeedViewModel(
     private val _isSubmitting = MutableStateFlow(false)
     val isSubmitting: StateFlow<Boolean> = _isSubmitting.asStateFlow()
 
+    private val _successMessage = MutableStateFlow<String?>(null)
+    val successMessage: StateFlow<String?> = _successMessage.asStateFlow()
+
+    private val _errorMessage = MutableStateFlow<String?>(null)
+    val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
+
     init {
         loadNews()
     }
@@ -79,8 +85,11 @@ class NewsFeedViewModel(
                             NewsFeedUiState.Success(updatedList)
                         } else currentState
                     }
+                    _successMessage.value = "Edited successfully"
                 },
-                onFailure = { /* optionally handle error */ }
+                onFailure = { throwable ->
+                    _uiState.value = NewsFeedUiState.Error(throwable.message ?: "Unknown error")
+                }
             )
             _isSubmitting.value = false
         }
@@ -98,8 +107,11 @@ class NewsFeedViewModel(
                             NewsFeedUiState.Success(updatedList)
                         } else currentState
                     }
+                    _successMessage.value = "Deleted successfully"
                 },
-                onFailure = { /* handle error */ }
+                onFailure = { throwable ->
+                    _uiState.value = NewsFeedUiState.Error(throwable.message ?: "Unknown error")
+                }
             )
             _isSubmitting.value = false
         }
@@ -116,7 +128,7 @@ class NewsFeedViewModel(
             val mediaFile = mediaUri?.let { uri -> uriToFile(context, uri) }
             val dto = CreateNewsPostDTO(
                 title = title,
-                content = content ?: ""
+                content = content
             )
             val result = repository.createNewsFeedPost(dto, mediaFile)
             result.fold(
@@ -127,13 +139,25 @@ class NewsFeedViewModel(
                             NewsFeedUiState.Success(updatedList)
                         } else currentState
                     }
+                    _successMessage.value = "Created successfully"
                 },
-                onFailure = { /* handle error */ }
+                onFailure = { throwable ->
+                    _uiState.value = NewsFeedUiState.Error(throwable.message ?: "Unknown error")
+                }
             )
             _isSubmitting.value = false
         }
     }
+
+    fun clearMessages(){
+        viewModelScope.launch {
+            _successMessage.value = null
+            _errorMessage.value = null
+        }
+    }
 }
+
+
 sealed class NewsFeedUiState {
     data object Loading : NewsFeedUiState()
     data class Success(val posts: List<NewsPostDTO>) : NewsFeedUiState()

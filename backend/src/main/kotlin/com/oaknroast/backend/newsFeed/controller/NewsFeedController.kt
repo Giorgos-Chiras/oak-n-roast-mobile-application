@@ -28,7 +28,7 @@ class NewsFeedController(
         return ResponseEntity.ok(newsPostService.getNewsPost(id))
     }
 
-    @PreAuthorize("hasRole('CUSTOMER') OR hasRole('ADMIN')")
+//    @PreAuthorize("hasRole('CUSTOMER') OR hasRole('ADMIN')")
     @GetMapping("/newsFeed/all")
     fun getAllNews(): ResponseEntity<List<PostDTO>> {
         return ResponseEntity.ok(newsPostService.getNewsPosts())
@@ -54,7 +54,7 @@ class NewsFeedController(
     @PutMapping("/newsFeed/{id}")
     fun updatePost(
         @PathVariable id: Long,
-        @RequestBody dto: EditPostDTO,
+        @RequestPart("edits") dto: EditPostDTO,
         @RequestPart("file", required = false) media: MultipartFile?
     ): ResponseEntity<PostDTO> {
         // Abomination created by yours truly (because "simple" oneliners == good)

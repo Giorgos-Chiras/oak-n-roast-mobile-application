@@ -21,6 +21,7 @@ import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.TextPrimary
 
+// Redundant
 @Composable
 fun DeleteNewsPostDialog(
     isDeleting: Boolean,

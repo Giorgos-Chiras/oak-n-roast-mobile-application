@@ -17,7 +17,7 @@ import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.time.LocalDate
-
+import com.oaknroast.frontend.utils.buildImageUrl
 
 @RequiresApi(Build.VERSION_CODES.O)
 class NewsFeedRepository(
@@ -32,7 +32,7 @@ class NewsFeedRepository(
                     id = post.id,
                     title = post.title,
                     content = post.content,
-                    uri = post.uri,
+                    uri = buildImageUrl(post.uri),
                     createdAt = LocalDate.parse(post.publishDate),
                     lastEditedAt = if (post.lastEditDate.isNullOrEmpty()) null else LocalDate.parse(post.lastEditDate)
                 )
@@ -55,7 +55,7 @@ class NewsFeedRepository(
                         id = post.id,
                         title = post.title,
                         content = post.content,
-                        uri = post.uri,
+                        uri = buildImageUrl(post.uri),
                         createdAt = LocalDate.parse(post.publishDate),
                         lastEditedAt = if (post.lastEditDate.isNullOrEmpty()) null else LocalDate.parse(post.lastEditDate)
                     )
@@ -93,7 +93,7 @@ class NewsFeedRepository(
                         id = post.id,
                         title = post.title,
                         content = post.content,
-                        uri = post.uri,
+                        uri = buildImageUrl(post.uri),
                         createdAt = LocalDate.parse(post.publishDate),
                         lastEditedAt = if (post.lastEditDate.isNullOrEmpty()) null else LocalDate.parse(post.lastEditDate)
                     )
@@ -133,7 +133,7 @@ class NewsFeedRepository(
                         id = post.id,
                         title = post.title,
                         content = post.content,
-                        uri = post.uri,
+                        uri = buildImageUrl(post.uri),
                         createdAt = LocalDate.parse(post.publishDate),
                         lastEditedAt = if (post.lastEditDate.isNullOrEmpty()) null else LocalDate.parse(post.lastEditDate)
                     )

@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.newsFeed.NewsFeedEntry
 import java.time.LocalDate
 import com.oaknroast.frontend.model.NewsFeedDTOs.NewsPostDTO
+import com.oaknroast.frontend.ui.components.text.TitleText
 
 @Composable
 fun NewsFeedScreen(
@@ -37,11 +38,9 @@ fun NewsFeedScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             OakHeader()
             Spacer(modifier = Modifier.height(24.dp))
-            Text(
+            TitleText(
                 text = "News Feed",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(horizontal = 16.dp)
+                modifier = Modifier.padding(horizontal = 20.dp)
             )
             Spacer(modifier = Modifier.height(24.dp))
 

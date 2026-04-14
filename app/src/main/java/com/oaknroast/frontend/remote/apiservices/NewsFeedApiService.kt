@@ -10,6 +10,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Part
@@ -26,16 +27,18 @@ interface NewsFeedApiService {
     suspend fun getAllPosts(
     ): Response<List<NewsPostResponse>>
 
+    @Multipart
     @POST("/newsFeed")
     suspend fun createPost( // Admin only
-        @Part request: RequestBody,
+        @Part("newsPost") createPostDto: RequestBody,
         @Part file: MultipartBody.Part? = null
     ): Response<NewsPostResponse>
 
+    @Multipart
     @PUT("/newsFeed/{id}")
     suspend fun editPost( // Admin only
         @Path("id") id: Long,
-        @Part request: RequestBody,
+        @Part("edits") editPostDto: RequestBody,
         @Part file: MultipartBody.Part? = null
     ): Response<NewsPostResponse>
 

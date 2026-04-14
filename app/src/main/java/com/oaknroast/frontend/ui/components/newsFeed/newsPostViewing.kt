@@ -20,6 +20,8 @@ import coil.compose.AsyncImage
 import coil.decode.GifDecoder
 import java.time.LocalDate
 import com.oaknroast.frontend.R
+import com.oaknroast.frontend.ui.components.text.SubtitleText
+import com.oaknroast.frontend.ui.components.text.TitleText
 
 @Composable
 fun NewsFeedEntry(
@@ -52,19 +54,14 @@ fun NewsFeedEntry(
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
-            // Title using theme typography
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
+            TitleText(
+                text = title
             )
             Spacer(modifier = Modifier.height(8.dp))
 
             if (content != null) {
-                Text(
-                    text = content,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                SubtitleText(
+                    text = content
                 )
                 Spacer(modifier = Modifier.height(12.dp))
             }
