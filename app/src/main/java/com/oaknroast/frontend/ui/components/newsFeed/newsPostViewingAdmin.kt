@@ -45,7 +45,7 @@ fun NewsFeedEntryAdmin(
     lastEditedDate: LocalDate? = null,
     mediaURL: String? = null,
     modifier: Modifier = Modifier,
-    onEdit: (id: Long, title: String?, content: String?, mediaUri: Uri?, removeMedia: Boolean) -> Unit,
+    onEdit: (id: Long, title: String, content: String?, postedDate: LocalDate, lastEditedDate: LocalDate?, mediaURL: String?) -> Unit,
     onDelete: (id: Long) -> Unit
 ) {
     val imageLoaderAllowGifPlayback = ImageLoader.Builder(LocalContext.current)
@@ -55,15 +55,10 @@ fun NewsFeedEntryAdmin(
         }
         .build()
 
-    var showEditDialog by remember { mutableStateOf(false) }
-    var showDeleteDialog by remember { mutableStateOf(false) }
     /* TODO: Steal ideas from other parts of the code:
         SuccessDialog.kt for success message (CouponManagementScreen.kt elaborates more)
         CouponManagementScreen.kt for more inspiration in UI (notably "Delete Coupon" )
     */
-    // Store original values for change detection
-    val initialTitle = remember(title) { title }
-    val initialContent = remember(content) { content }
 
     Card(
         modifier = modifier
@@ -90,10 +85,16 @@ fun NewsFeedEntryAdmin(
                     text = title
                 )
                 Row {
-                    IconButton(onClick = { /* show edit dialog */ }) {
+                    IconButton(onClick = {
+                            onEdit(id, title, content,
+                                postedDate, lastEditedDate,
+                                mediaURL)
+                            }
+                        )
+                    {
                         Icon(Icons.Default.Edit, contentDescription = "Edit")
                     }
-                    IconButton(onClick = { /* show delete dialog */ }) {
+                    IconButton(onClick = { onDelete(id) }) {
                         Icon(Icons.Default.Delete, contentDescription = "Delete")
                     }
                 }
@@ -163,6 +164,7 @@ fun NewsFeedEntryAdmin(
                 }
             }
 
+/*
             if (showEditDialog) {
                 EditNewsPostDialog(
                     initialTitle = initialTitle,
@@ -189,6 +191,7 @@ fun NewsFeedEntryAdmin(
                     }
                 )
             }
+*/
         }
     }
 }
@@ -209,7 +212,7 @@ fun NewsFeedEntryAdminPreview(){
         // Example URLs for media resources, uncomment to test
 //        "https://cdn.discordapp.com/attachments/1489683306273575130/1489811015045742623/Khong_Co_Tieu_e139_1.gif?ex=69dc5221&is=69db00a1&hm=ee6a03951d727b7b264f6dee458cda72ffd4e89ce66e182a39ac29a51bf7ebb1&"
 //        "https://cdn.discordapp.com/attachments/1037838301471707187/1492830354644402318/image.png?ex=69dcc21b&is=69db709b&hm=8abb5aced2659c17c3efb86f481171c07237cd21dd2f1d468d6e7f243bce256a&"
-        onEdit = {_, _, _, _, _ ->},
+        onEdit = {_, _, _, _, _, _ ->},
         onDelete = {_ ->}
         )
 }
