@@ -199,17 +199,19 @@ fun CheckoutScreen(
                             onDismiss = {}
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-
-
-                        PrimaryButton(
-                            text = "Place Order",
-                            onClick = {
-                                checkoutViewModel.showPlaceOrderConfirmation()
-                            },
-                            enabled = cartItems.isNotEmpty() && !uiState.isPlacingOrder && !hasActiveOrder && !isStoreClosed,
-                            modifier = Modifier.fillMaxWidth()
-                        )
                     }
+
+                    PrimaryButton(
+                        text = "Place Order",
+                        onClick = {
+                            checkoutViewModel.showPlaceOrderConfirmation()
+                        },
+                        enabled = cartItems.isNotEmpty() &&
+                                !uiState.isPlacingOrder &&
+                                !hasActiveOrder &&
+                                !isStoreClosed,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
         }
@@ -294,7 +296,7 @@ fun CheckoutScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 TitleText(
-                                    text = formatPickupTime(uiState.confirmedPickupTime) ?: "—",
+                                    text = formatPickupTime(uiState.confirmedPickupTime),
                                     color = OakOrange
                                 )
                             }

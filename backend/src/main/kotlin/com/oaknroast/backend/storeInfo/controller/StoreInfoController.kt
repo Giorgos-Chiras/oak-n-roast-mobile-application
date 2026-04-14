@@ -85,10 +85,10 @@ class StoreInfoController(
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping("/{id}/toggle-closed")
-    fun toggleStoreClosed(@PathVariable id: Long): ResponseEntity<StoreInfoDTO> {
+    @PutMapping("/{id}/force-open")
+    fun forceOpenStore(@PathVariable id: Long): ResponseEntity<StoreInfoDTO> {
         return try {
-            val updated = storeInfoService.toggleStoreClosed(id)
+            val updated = storeInfoService.forceOpenStore(id)
             ResponseEntity.ok(updated)
         } catch (e: StoreInfoNotFoundException) {
             ResponseEntity.status(HttpStatus.NOT_FOUND).build()
@@ -96,13 +96,24 @@ class StoreInfoController(
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/{id}")
-    fun deleteStoreInfo(@PathVariable id: Long): ResponseEntity<Void> {
+    @PutMapping("/{id}/force-close")
+    fun forceCloseStore(@PathVariable id: Long): ResponseEntity<StoreInfoDTO> {
         return try {
-            storeInfoService.deleteStoreInfo(id)
-            ResponseEntity.noContent().build()
+            val updated = storeInfoService.forceCloseStore(id)
+            ResponseEntity.ok(updated)
         } catch (e: StoreInfoNotFoundException) {
-            ResponseEntity.notFound().build()
+            ResponseEntity.status(HttpStatus.NOT_FOUND).build()
+        }
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/{id}/clear-override")
+    fun clearStoreOverride(@PathVariable id: Long): ResponseEntity<StoreInfoDTO> {
+        return try {
+            val updated = storeInfoService.clearStoreOverride(id)
+            ResponseEntity.ok(updated)
+        } catch (e: StoreInfoNotFoundException) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND).build()
         }
     }
 

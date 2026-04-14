@@ -21,17 +21,27 @@ class StoreInfoRepository(
         }
     }
 
-
     suspend fun updateStoreInfo(id: Long, dto: StoreInfoUpdateDTO): Result<StoreInfoDTO> {
         return safeApiCall {
             apiService.updateStoreInfo(id, dto)
         }
     }
 
-    suspend fun toggleStoreClosed(id: Long): Result<StoreInfoDTO> {
+    suspend fun forceOpenStore(id: Long): Result<StoreInfoDTO> {
         return safeApiCall {
-            apiService.toggleStoreClosed(id)
+            apiService.forceOpenStore(id)
         }
     }
 
+    suspend fun forceCloseStore(id: Long): Result<StoreInfoDTO> {
+        return safeApiCall {
+            apiService.forceCloseStore(id)
+        }
+    }
+
+    suspend fun clearStoreOverride(id: Long): Result<StoreInfoDTO> {
+        return safeApiCall {
+            apiService.clearStoreOverride(id)
+        }
+    }
 }

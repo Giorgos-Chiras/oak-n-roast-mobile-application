@@ -28,12 +28,10 @@ import com.oaknroast.frontend.repository.*
 import com.oaknroast.frontend.ui.AdminTab
 import com.oaknroast.frontend.ui.components.AccountSettings.AccountSettingsSection
 import com.oaknroast.frontend.ui.components.AppBackground
-import com.oaknroast.frontend.ui.screens.AdminNewsFeedScreen
 import com.oaknroast.frontend.ui.screens.account.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.admin.analytics.AnalyticsScreen
 import com.oaknroast.frontend.ui.screens.admin.dataManagement.DataManagementScreen
 import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
-import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedScreen
 import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedScreenAdmin
 import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedViewModel
 import com.oaknroast.frontend.viewmodel.Analytics.AnalyticsViewModel
@@ -61,7 +59,7 @@ fun AdminMainScreen(
     onSwitchToCashier: () -> Unit,
 ) {
     AppBackground {
-        var selectedTab by remember { mutableStateOf(AdminTab.NEWS_POST) }
+        var selectedTab by remember { mutableStateOf(AdminTab.DATA_MANAGEMENT) }
         var accountSection by remember { mutableStateOf(AccountSettingsSection.MENU) }
 
         val accountSettingsViewModel: AccountSettingsViewModel = viewModel(
@@ -89,8 +87,8 @@ fun AdminMainScreen(
                     accountSection = AccountSettingsSection.MENU
                 }
 
-                selectedTab != AdminTab.NEWS_POST -> {
-                    selectedTab = AdminTab.NEWS_POST
+                selectedTab != AdminTab.DATA_MANAGEMENT -> {
+                    selectedTab = AdminTab.DATA_MANAGEMENT
                 }
             }
         }
@@ -116,6 +114,15 @@ fun AdminMainScreen(
                         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+
+                        ModernNavIcon(
+                            icon = Icons.Default.Storage,
+                            contentDescription = "Data",
+                            selected = selectedTab == AdminTab.DATA_MANAGEMENT,
+                            onClick = { selectedTab = AdminTab.DATA_MANAGEMENT },
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+
                         ModernNavIcon(
                             icon = Icons.Default.DynamicFeed,
                             contentDescription = "News",
@@ -140,13 +147,6 @@ fun AdminMainScreen(
                             tint = MaterialTheme.colorScheme.onPrimary
                         )
 
-                        ModernNavIcon(
-                            icon = Icons.Default.Storage,
-                            contentDescription = "Data",
-                            selected = selectedTab == AdminTab.DATA_MANAGEMENT,
-                            onClick = { selectedTab = AdminTab.DATA_MANAGEMENT },
-                            tint = MaterialTheme.colorScheme.onPrimary
-                        )
 
                         ModernNavIcon(
                             icon = Icons.Default.Person,
@@ -167,7 +167,21 @@ fun AdminMainScreen(
                 AnimatedContent(
                     targetState = selectedTab,
                     transitionSpec = {
-                        if (targetState.ordinal > initialState.ordinal) {
+                        val initialIndex = when (initialState) {
+                            AdminTab.DATA_MANAGEMENT -> 0
+                            AdminTab.NEWS_POST -> 1
+                            AdminTab.ANALYTICS -> 2
+                            AdminTab.ACCOUNT -> 3
+                        }
+
+                        val targetIndex = when (targetState) {
+                            AdminTab.DATA_MANAGEMENT -> 0
+                            AdminTab.NEWS_POST -> 1
+                            AdminTab.ANALYTICS -> 2
+                            AdminTab.ACCOUNT -> 3
+                        }
+
+                        if (targetIndex > initialIndex) {
                             slideInHorizontally(
                                 initialOffsetX = { it },
                                 animationSpec = tween(300)
@@ -175,7 +189,7 @@ fun AdminMainScreen(
                                 targetOffsetX = { -it },
                                 animationSpec = tween(300)
                             )
-                        } else if (targetState.ordinal < initialState.ordinal) {
+                        } else if (targetIndex < initialIndex) {
                             slideInHorizontally(
                                 initialOffsetX = { -it },
                                 animationSpec = tween(300)
@@ -191,6 +205,16 @@ fun AdminMainScreen(
                     label = "tabAnimation"
                 ) { tab ->
                     when (tab) {
+
+                        AdminTab.DATA_MANAGEMENT -> {
+                            DataManagementScreen(
+                                menuItemRepository = menuItemRepository,
+                                customizationRepository = customizationRepository,
+                                couponRepository = couponRepository,
+                                userRepository = userRepository,
+                                storeInfoRepository = storeInfoRepository
+                            )
+                        }
                         AdminTab.NEWS_POST -> {
                             val uiState by newsFeedViewModel.uiState.collectAsState()
                             NewsFeedScreenAdmin(
@@ -216,15 +240,7 @@ fun AdminMainScreen(
                             )
                         }
 
-                        AdminTab.DATA_MANAGEMENT -> {
-                            DataManagementScreen(
-                                menuItemRepository = menuItemRepository,
-                                customizationRepository = customizationRepository,
-                                couponRepository = couponRepository,
-                                userRepository = userRepository,
-                                storeInfoRepository = storeInfoRepository
-                            )
-                        }
+
 
                         AdminTab.ACCOUNT -> {
                             AccountSettingsScreen(

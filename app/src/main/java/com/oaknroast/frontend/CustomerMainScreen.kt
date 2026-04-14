@@ -42,6 +42,8 @@ import com.oaknroast.frontend.ui.screens.checkout.CheckoutScreen
 import com.oaknroast.frontend.ui.screens.checkout.CheckoutViewModel
 import com.oaknroast.frontend.ui.screens.menu.MenuScreen
 import com.oaknroast.frontend.ui.screens.menu.MenuViewModel
+import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedScreen
+import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedViewModel
 import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModel
 import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModelFactory
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoUiState
@@ -49,8 +51,6 @@ import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModel
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModelFactory
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
-import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedScreen
-import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
@@ -191,6 +191,20 @@ fun CustomerMainScreen(
                         )
 
                         ModernNavIcon(
+                            icon = Icons.AutoMirrored.Filled.MenuBook,
+                            contentDescription = "Order",
+                            selected = selectedTab == MainTab.ORDERS,
+                            onClick = {
+                                selectedTab = MainTab.ORDERS
+                            },
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+
+
+
+                        Spacer(modifier = Modifier.width(72.dp))
+
+                        ModernNavIcon(
                             icon = Icons.Default.Store,
                             contentDescription = "About",
                             selected = selectedTab == MainTab.STORE_INFO,
@@ -201,17 +215,6 @@ fun CustomerMainScreen(
                             tint = MaterialTheme.colorScheme.onPrimary
                         )
 
-                        Spacer(modifier = Modifier.width(72.dp))
-
-                        ModernNavIcon(
-                            icon = Icons.AutoMirrored.Filled.MenuBook,
-                            contentDescription = "Order",
-                            selected = selectedTab == MainTab.ORDERS,
-                            onClick = {
-                                selectedTab = MainTab.ORDERS
-                            },
-                            tint = MaterialTheme.colorScheme.onPrimary
-                        )
 
                         ModernNavIcon(
                             icon = Icons.Default.Person,
@@ -235,7 +238,23 @@ fun CustomerMainScreen(
                 AnimatedContent(
                     targetState = selectedTab,
                     transitionSpec = {
-                        if (targetState.ordinal > initialState.ordinal) {
+                        val initialIndex = when (initialState) {
+                            MainTab.NEWS_FEED -> 0
+                            MainTab.ORDERS -> 1
+                            MainTab.HOME -> 2
+                            MainTab.STORE_INFO -> 3
+                            MainTab.ACCOUNT -> 4
+                        }
+
+                        val targetIndex = when (targetState) {
+                            MainTab.NEWS_FEED -> 0
+                            MainTab.ORDERS -> 1
+                            MainTab.HOME -> 2
+                            MainTab.STORE_INFO -> 3
+                            MainTab.ACCOUNT -> 4
+                        }
+
+                        if (targetIndex > initialIndex) {
                             slideInHorizontally(
                                 initialOffsetX = { it },
                                 animationSpec = tween(300)
@@ -243,7 +262,7 @@ fun CustomerMainScreen(
                                 targetOffsetX = { -it },
                                 animationSpec = tween(300)
                             )
-                        } else if (targetState.ordinal < initialState.ordinal) {
+                        } else if (targetIndex < initialIndex) {
                             slideInHorizontally(
                                 initialOffsetX = { -it },
                                 animationSpec = tween(300)
@@ -257,7 +276,7 @@ fun CustomerMainScreen(
                         }.using(SizeTransform(clip = false))
                     },
                     label = "tabAnimation"
-                ) { tab ->
+                )  { tab ->
                     when (tab) {
                         MainTab.NEWS_FEED -> {
                             val uiState by newsFeedViewModel.uiState.collectAsState()

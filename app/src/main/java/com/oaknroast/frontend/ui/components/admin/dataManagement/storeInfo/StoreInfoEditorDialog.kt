@@ -26,6 +26,7 @@ import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.components.storeInfo.OpeningHoursPickerRow
 
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun StoreInfoEditorDialog(
     title: String,

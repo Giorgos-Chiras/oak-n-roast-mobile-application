@@ -24,7 +24,6 @@ import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
 import com.oaknroast.frontend.ui.theme.TextPrimary
 import com.oaknroast.frontend.ui.theme.TextSecondary
-
 @Composable
 fun ContactUsCard(
     phoneNumber: String?,
@@ -91,91 +90,69 @@ fun ContactUsCard(
             HorizontalDivider(color = OakOrange.copy(alpha = 0.08f))
 
             Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                ContactInfoRow(
+                ContactInfoActionRow(
                     icon = Icons.Default.Phone,
                     label = "Phone",
-                    value = phoneNumber ?: "Not available"
+                    value = phoneNumber ?: "Not available",
+                    actionText = "Call",
+                    enabled = !phoneNumber.isNullOrBlank(),
+                    onClick = onCallClick
                 )
 
-                ContactInfoRow(
+                ContactInfoActionRow(
                     icon = Icons.Default.Email,
                     label = "Email",
-                    value = emailAddress ?: "Not available"
+                    value = emailAddress ?: "Not available",
+                    actionText = "Email",
+                    enabled = !emailAddress.isNullOrBlank(),
+                    onClick = onEmailClick
                 )
-
-                if (!phoneNumber.isNullOrBlank()) {
-                    OutlinedButton(
-                        onClick = onCallClick,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.25f)),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = OakOrange
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Phone,
-                            contentDescription = null,
-                            tint = OakOrange
-                        )
-
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Call Store")
-                    }
-                }
-
-                if (!emailAddress.isNullOrBlank()) {
-                    OutlinedButton(
-                        onClick = onEmailClick,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.25f)),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = OakOrange
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Email,
-                            contentDescription = null,
-                            tint = OakOrange
-                        )
-
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Send Email")
-                    }
-                }
             }
         }
     }
 }
 
 @Composable
-private fun ContactInfoRow(
+private fun ContactInfoActionRow(
     icon: ImageVector,
     label: String,
-    value: String
+    value: String,
+    actionText: String,
+    enabled: Boolean,
+    onClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(
                 OakOrange.copy(alpha = 0.03f),
-                RoundedCornerShape(10.dp)
+                RoundedCornerShape(12.dp)
             )
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = OakOrange,
-            modifier = Modifier.size(18.dp)
-        )
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .background(
+                    OakOrange.copy(alpha = 0.10f),
+                    RoundedCornerShape(10.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = OakOrange,
+                modifier = Modifier.size(17.dp)
+            )
+        }
 
         Column(
+            modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             SubtitleText(
@@ -187,6 +164,18 @@ private fun ContactInfoRow(
                 text = value,
                 color = TextPrimary
             )
+        }
+
+        TextButton(
+            onClick = onClick,
+            enabled = enabled,
+            shape = RoundedCornerShape(10.dp),
+            colors = ButtonDefaults.textButtonColors(
+                contentColor = OakOrange,
+                disabledContentColor = TextSecondary.copy(alpha = 0.5f)
+            )
+        ) {
+            Text(actionText)
         }
     }
 }

@@ -38,7 +38,11 @@ fun OtpScreen(
     var secondsRemaining by rememberSaveable { mutableStateOf(60) }
     var otpErrorMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
-    val displayedError = otpErrorMessage ?: errorMessage
+    var displayedError = otpErrorMessage ?: errorMessage
+
+    if (displayedError?.startsWith("The format of the phone number provided is incorrect") == true) {
+        displayedError = "Invalid phone number"
+    }
 
     val phoneAuthManager = remember(activity) {
         PhoneAuthManager(
