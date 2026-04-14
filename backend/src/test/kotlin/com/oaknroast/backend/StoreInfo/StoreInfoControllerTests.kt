@@ -3,6 +3,7 @@ package com.oaknroast.backend.StoreInfo
 import com.oaknroast.backend.services.JwtService
 import com.oaknroast.backend.storeInfo.DTO.StoreInfoDTO
 import com.oaknroast.backend.storeInfo.DTO.StoreInfoUpdateDTO
+import com.oaknroast.backend.storeInfo.enums.StoreStatusOverride
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
@@ -78,12 +79,16 @@ class StoreInfoControllerTests {
 
         assertEquals(HttpStatus.OK, response.statusCode)
         val storeInfoDTO = response.body
+
         assertThat(storeInfoDTO).isNotNull
         assertThat(storeInfoDTO!!.name).isEqualTo("Oak n Roast")
         assertThat(storeInfoDTO.address).isEqualTo("Archiepiskopou Makariou III")
-        assertThat(storeInfoDTO.openingHours).isEqualTo("Mon-Fri 06:00-17:00, Sat 07:00-17:00, Sun 08:00-14:00")
+        assertThat(storeInfoDTO.openingHours)
+            .isEqualTo("Mon-Fri 06:00-17:00, Sat 07:00-17:00, Sun 08:00-14:00")
         assertThat(storeInfoDTO.cashbackRate).isEqualByComparingTo("5.0")
-        assertThat(storeInfoDTO.isClosed).isTrue()
+        assertThat(storeInfoDTO.phoneNumber).isEqualTo("+35799111222")
+        assertThat(storeInfoDTO.emailAddress).isEqualTo("info@oaknroast.com")
+        assertThat(storeInfoDTO.statusOverride).isEqualTo(StoreStatusOverride.NONE)
     }
 
     @Test
@@ -97,10 +102,13 @@ class StoreInfoControllerTests {
 
         assertEquals(HttpStatus.OK, response.statusCode)
         val storeInfoDTO = response.body
+
         assertThat(storeInfoDTO).isNotNull
         assertThat(storeInfoDTO!!.id).isEqualTo(1)
         assertThat(storeInfoDTO.name).isEqualTo("Oak n Roast")
-        assertThat(storeInfoDTO.isClosed).isTrue()
+        assertThat(storeInfoDTO.phoneNumber).isEqualTo("+35799111222")
+        assertThat(storeInfoDTO.emailAddress).isEqualTo("info@oaknroast.com")
+        assertThat(storeInfoDTO.statusOverride).isEqualTo(StoreStatusOverride.NONE)
     }
 
     @Test
@@ -111,11 +119,12 @@ class StoreInfoControllerTests {
             customerEntity(),
             String::class.java
         )
+
         assertEquals(HttpStatus.NOT_FOUND, response.statusCode)
     }
 
     @Test
-    fun shouldGetopening_hours() {
+    fun shouldGetOpeningHours() {
         val response = restTemplate.exchange(
             "/store-info/opening-hours",
             HttpMethod.GET,
@@ -124,7 +133,8 @@ class StoreInfoControllerTests {
         )
 
         assertEquals(HttpStatus.OK, response.statusCode)
-        assertThat(response.body).isEqualTo("Mon-Fri 06:00-17:00, Sat 07:00-17:00, Sun 08:00-14:00")
+        assertThat(response.body)
+            .isEqualTo("Mon-Fri 06:00-17:00, Sat 07:00-17:00, Sun 08:00-14:00")
     }
 
     @Test
@@ -151,9 +161,12 @@ class StoreInfoControllerTests {
             id = null,
             name = "New Coffee Shop",
             address = "456 Oak Ave",
-            openingHours = "Mon-Sun 7am-10pm",
+            openingHours = "Mon-Sun 07:00-22:00",
             cashbackRate = BigDecimal("3.0"),
-            isClosed = true
+            phoneNumber = "+35799888777",
+            emailAddress = "hello@newcoffee.com",
+            isClosed = true,
+            statusOverride = StoreStatusOverride.NONE
         )
 
         val response = restTemplate.exchange(
@@ -165,18 +178,19 @@ class StoreInfoControllerTests {
 
         assertEquals(HttpStatus.CREATED, response.statusCode)
         val created = response.body
+
         assertThat(created).isNotNull
         assertThat(created!!.id).isNotNull
         assertThat(created.name).isEqualTo("New Coffee Shop")
         assertThat(created.address).isEqualTo("456 Oak Ave")
-        assertThat(created.openingHours).isEqualTo("Mon-Sun 7am-10pm")
+        assertThat(created.openingHours).isEqualTo("Mon-Sun 07:00-22:00")
         assertThat(created.cashbackRate).isEqualByComparingTo("3.0")
-        assertThat(created.isClosed).isTrue()
+        assertThat(created.phoneNumber).isEqualTo("+35799888777")
+        assertThat(created.emailAddress).isEqualTo("hello@newcoffee.com")
+        assertThat(created.statusOverride).isEqualTo(StoreStatusOverride.NONE)
 
         val count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM store_info", Int::class.java)
-        if (count != null) {
-            assertThat(count).isEqualTo(1)
-        }
+        assertThat(count).isEqualTo(1)
     }
 
     @Test
@@ -185,9 +199,12 @@ class StoreInfoControllerTests {
             id = null,
             name = "New Coffee Shop",
             address = "456 Oak Ave",
-            openingHours = "Mon-Sun 7am-10pm",
+            openingHours = "Mon-Sun 07:00-22:00",
             cashbackRate = BigDecimal("3.0"),
-            isClosed = true
+            phoneNumber = "+35799888777",
+            emailAddress = "hello@newcoffee.com",
+            isClosed = true,
+            statusOverride = StoreStatusOverride.NONE
         )
 
         val response = restTemplate.exchange(
@@ -206,9 +223,12 @@ class StoreInfoControllerTests {
             id = null,
             name = "Another Shop",
             address = "456 Oak Ave",
-            openingHours = "Mon-Sun 7am-10pm",
+            openingHours = "Mon-Sun 07:00-22:00",
             cashbackRate = BigDecimal("3.0"),
-            isClosed = true
+            phoneNumber = "+35799888777",
+            emailAddress = "another@shop.com",
+            isClosed = true,
+            statusOverride = StoreStatusOverride.NONE
         )
 
         val response = restTemplate.exchange(
@@ -229,6 +249,8 @@ class StoreInfoControllerTests {
             address = "Updated Address",
             openingHours = "Mon-Sun 24/7",
             cashbackRate = BigDecimal("10.0"),
+            phoneNumber = "+35799999999",
+            emailAddress = "updated@oaknroast.com"
         )
 
         val response = restTemplate.exchange(
@@ -240,11 +262,15 @@ class StoreInfoControllerTests {
 
         assertEquals(HttpStatus.OK, response.statusCode)
         val updated = response.body
+
         assertThat(updated).isNotNull
         assertThat(updated!!.name).isEqualTo("Updated Name")
         assertThat(updated.address).isEqualTo("Updated Address")
         assertThat(updated.openingHours).isEqualTo("Mon-Sun 24/7")
         assertThat(updated.cashbackRate).isEqualByComparingTo("10.0")
+        assertThat(updated.phoneNumber).isEqualTo("+35799999999")
+        assertThat(updated.emailAddress).isEqualTo("updated@oaknroast.com")
+        assertThat(updated.statusOverride).isEqualTo(StoreStatusOverride.NONE)
     }
 
     @Test
@@ -255,6 +281,8 @@ class StoreInfoControllerTests {
             address = null,
             openingHours = null,
             cashbackRate = null,
+            phoneNumber = null,
+            emailAddress = null
         )
 
         val response = restTemplate.exchange(
@@ -266,12 +294,16 @@ class StoreInfoControllerTests {
 
         assertEquals(HttpStatus.OK, response.statusCode)
         val updated = response.body
+
         assertThat(updated).isNotNull
         assertThat(updated!!.name).isEqualTo("New Name Only")
         assertThat(updated.address).isEqualTo("Archiepiskopou Makariou III")
-        assertThat(updated.openingHours).isEqualTo("Mon-Fri 06:00-17:00, Sat 07:00-17:00, Sun 08:00-14:00")
+        assertThat(updated.openingHours)
+            .isEqualTo("Mon-Fri 06:00-17:00, Sat 07:00-17:00, Sun 08:00-14:00")
         assertThat(updated.cashbackRate).isEqualByComparingTo("5.0")
-        assertThat(updated.isClosed).isTrue()
+        assertThat(updated.phoneNumber).isEqualTo("+35799111222")
+        assertThat(updated.emailAddress).isEqualTo("info@oaknroast.com")
+        assertThat(updated.statusOverride).isEqualTo(StoreStatusOverride.NONE)
     }
 
     @Test
@@ -282,6 +314,8 @@ class StoreInfoControllerTests {
             address = null,
             openingHours = null,
             cashbackRate = null,
+            phoneNumber = null,
+            emailAddress = null
         )
 
         val response = restTemplate.exchange(
@@ -302,6 +336,8 @@ class StoreInfoControllerTests {
             address = null,
             openingHours = null,
             cashbackRate = null,
+            phoneNumber = null,
+            emailAddress = null
         )
 
         val response = restTemplate.exchange(
@@ -322,6 +358,8 @@ class StoreInfoControllerTests {
             address = null,
             openingHours = null,
             cashbackRate = BigDecimal("150.0"),
+            phoneNumber = null,
+            emailAddress = null
         )
 
         val response = restTemplate.exchange(
@@ -342,6 +380,8 @@ class StoreInfoControllerTests {
             address = null,
             openingHours = null,
             cashbackRate = null,
+            phoneNumber = null,
+            emailAddress = null
         )
 
         val response = restTemplate.exchange(
@@ -355,7 +395,7 @@ class StoreInfoControllerTests {
     }
 
     @Test
-    fun shouldToggleStoreClosedStatus() {
+    fun shouldToggleStoreClosedStatusForToday() {
         val toggleResponse = restTemplate.exchange(
             "/store-info/1/toggle-closed",
             HttpMethod.PUT,
@@ -365,9 +405,11 @@ class StoreInfoControllerTests {
 
         assertThat(toggleResponse.statusCode).isEqualTo(HttpStatus.OK)
         val toggled = toggleResponse.body
+
         assertThat(toggled).isNotNull
         assertThat(toggled!!.id).isEqualTo(1)
-        assertThat(toggled.isClosed).isFalse()
+        assertThat(toggled.statusOverride).isEqualTo(StoreStatusOverride.FORCE_CLOSED)
+        assertThat(toggled.isClosed).isTrue()
 
         val getResponse = restTemplate.exchange(
             "/store-info/1",
@@ -378,7 +420,31 @@ class StoreInfoControllerTests {
 
         assertThat(getResponse.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(getResponse.body).isNotNull
-        assertThat(getResponse.body!!.isClosed).isFalse()
+        assertThat(getResponse.body!!.statusOverride).isEqualTo(StoreStatusOverride.FORCE_CLOSED)
+        assertThat(getResponse.body!!.isClosed).isTrue()
+    }
+
+    @Test
+    fun shouldClearForcedClosedWhenToggledAgainSameDay() {
+        restTemplate.exchange(
+            "/store-info/1/toggle-closed",
+            HttpMethod.PUT,
+            adminEntity(),
+            StoreInfoDTO::class.java
+        )
+
+        val secondToggleResponse = restTemplate.exchange(
+            "/store-info/1/toggle-closed",
+            HttpMethod.PUT,
+            adminEntity(),
+            StoreInfoDTO::class.java
+        )
+
+        assertThat(secondToggleResponse.statusCode).isEqualTo(HttpStatus.OK)
+        val body = secondToggleResponse.body
+
+        assertThat(body).isNotNull
+        assertThat(body!!.statusOverride).isEqualTo(StoreStatusOverride.NONE)
     }
 
     @Test
@@ -422,6 +488,7 @@ class StoreInfoControllerTests {
             customerEntity(),
             String::class.java
         )
+
         assertThat(getResponse.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
     }
 

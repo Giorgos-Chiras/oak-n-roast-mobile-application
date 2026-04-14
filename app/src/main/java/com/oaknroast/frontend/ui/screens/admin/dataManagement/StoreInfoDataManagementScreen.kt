@@ -25,7 +25,6 @@ import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoManagementViewModel
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoManagementViewModelFactory
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StoreInfoManagementScreen(
@@ -111,27 +110,33 @@ fun StoreInfoManagementScreen(
 
     editingItem?.let { item ->
         StoreInfoEditorDialog(
-            title = "Edit Store",
+            title = "Edit Store Info",
             confirmText = "Save",
-            initialAddress = item.address ?: "",
-            initialOpeningHours = item.openingHours ?: "",
-            initialCashbackRate = item.cashbackRate.stripTrailingZeros().toPlainString(),
+            initialAddress = item.address.orEmpty(),
+            initialOpeningHours = item.openingHours.orEmpty(),
+            initialCashbackRate = item.cashbackRate.toPlainString(),
+            initialPhoneNumber = item.phoneNumber.orEmpty(),
+            initialEmailAddress = item.emailAddress.orEmpty(),
             isSaving = uiState.isSaving,
             errorMessage = uiState.errorMessage,
-            onDismiss = { editingItem = null },
-            onConfirm = { address, openingHours, cashbackRate ->
+            onDismiss = {
+                editingItem = null
+                viewModel.clearMessages()
+            },
+            onConfirm = { address, openingHours, cashbackRate, phoneNumber, emailAddress ->
                 val updateDto = StoreInfoUpdateDTO(
                     id = item.id,
                     name = item.name,
                     address = address,
                     openingHours = openingHours,
-                    cashbackRate = cashbackRate.toBigDecimalOrNull()
+                    cashbackRate = cashbackRate.toBigDecimalOrNull(),
+                    phoneNumber = phoneNumber,
+                    emailAddress = emailAddress
                 )
 
-                viewModel.updateStoreInfo(
-                    id = item.id ?: return@StoreInfoEditorDialog,
-                    dto = updateDto
-                )
+                item.id?.let { id ->
+                    viewModel.updateStoreInfo(id, updateDto)
+                }
             }
         )
     }

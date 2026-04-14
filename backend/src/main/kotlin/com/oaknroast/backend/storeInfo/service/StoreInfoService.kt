@@ -8,6 +8,8 @@ interface StoreInfoService {
 
     fun getStoreInfo(): StoreInfoDTO
 
+    fun findStoreInfoById(id: Long): StoreInfoDTO
+
     fun updateStoreInfo(id: Long,dto: StoreInfoUpdateDTO): StoreInfoDTO
 
     fun deleteStoreInfo(id: Long)

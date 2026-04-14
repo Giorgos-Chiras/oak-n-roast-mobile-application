@@ -82,7 +82,6 @@ fun StoreInfoScreen(
         }
     }
 }
-
 @Composable
 private fun StoreInfoContent(storeInfo: StoreInfoDTO) {
     val openingHoursRows = formatOpeningHours(storeInfo.openingHours)
@@ -104,12 +103,17 @@ private fun StoreInfoContent(storeInfo: StoreInfoDTO) {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 AddressCard(address = storeInfo.address ?: "Address not available")
+
+                ContactUsCard(
+                    phoneNumber = storeInfo.phoneNumber,
+                    emailAddress = storeInfo.emailAddress
+                )
+
                 OpeningHoursCard(hours = openingHoursRows)
             }
         }
     }
 }
-
 @Composable
 private fun CashbackHeroCard(cashbackRate: String) {
     Box(

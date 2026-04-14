@@ -18,7 +18,7 @@ import com.oaknroast.backend.order.repository.OrderItemRepository
 import com.oaknroast.backend.order.repository.OrderRepository
 import com.oaknroast.backend.order.validator.OrderItemValidator
 import com.oaknroast.backend.services.CurrentUserService
-import com.oaknroast.backend.storeInfo.repository.StoreInfoRepository
+import com.oaknroast.backend.storeInfo.service.StoreInfoService
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
@@ -34,7 +34,7 @@ class OrderServiceImpl(
     private val itemValidator: OrderItemValidator,
     private val eventPublisher: ApplicationEventPublisher,
     private val currentUserService: CurrentUserService,
-    private val storeInfoRepository: StoreInfoRepository
+    private val storeInfoService: StoreInfoService
 ) : OrderService {
 
     /** ORDER FUNCTIONS **/
@@ -67,6 +67,7 @@ class OrderServiceImpl(
         }
         return orderDTOs
     }
+
     override fun createOrder(dto: OrderCreateDTO): OrderDTO {
         val currentUser = currentUserService.getCurrentUser()
 
@@ -142,6 +143,7 @@ class OrderServiceImpl(
         val savedItem = itemRepository.save(entity)
         return itemMapper.toDTO(savedItem)
     }
+
     private fun validateNoExistingActiveOrder(userId: Long) {
         val hasActiveOrder = orderRepository.existsByUserIdAndOrderStatusNotIn(
             userId,
@@ -157,15 +159,9 @@ class OrderServiceImpl(
     }
 
     private fun validateStoreIsOpen() {
-        val storeInfo = storeInfoRepository.findStoreInfoById(1L)
-            .orElseThrow {
-                ResponseStatusException(
-                    HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Store info not found."
-                )
-            }
+        val storeInfo = storeInfoService.getStoreInfo()
 
-        if (storeInfo.isClosed == true) {
+        if (storeInfo.isClosed) {
             throw ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "The store is currently closed."

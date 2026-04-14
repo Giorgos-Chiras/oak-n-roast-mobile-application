@@ -4,8 +4,6 @@ import com.oaknroast.backend.storeInfo.DTO.StoreInfoDTO
 import com.oaknroast.backend.storeInfo.DTO.StoreInfoUpdateDTO
 import com.oaknroast.backend.storeInfo.exception.InvalidStoreDataException
 import com.oaknroast.backend.storeInfo.exception.StoreInfoNotFoundException
-import com.oaknroast.backend.storeInfo.model.StoreInfo
-import com.oaknroast.backend.storeInfo.repository.StoreInfoRepository
 import com.oaknroast.backend.storeInfo.service.StoreInfoService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -16,8 +14,7 @@ import java.math.BigDecimal
 @RestController
 @RequestMapping("/store-info")
 class StoreInfoController(
-    private val storeInfoService: StoreInfoService,
-    private val storeInfoRepository: StoreInfoRepository
+    private val storeInfoService: StoreInfoService
 ) {
 
     @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
@@ -32,12 +29,12 @@ class StoreInfoController(
 
     @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping("/{id}")
-    fun findStoreInfoById(@PathVariable id: Long): ResponseEntity<StoreInfo> {
-
-        val store = storeInfoRepository.findStoreInfoById(id)
-            .orElseThrow { StoreInfoNotFoundException(id) }
-
-        return ResponseEntity.ok(store)
+    fun findStoreInfoById(@PathVariable id: Long): ResponseEntity<StoreInfoDTO> {
+        return try {
+            ResponseEntity.ok(storeInfoService.findStoreInfoById(id))
+        } catch (e: StoreInfoNotFoundException) {
+            ResponseEntity.notFound().build()
+        }
     }
 
     @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
@@ -108,6 +105,7 @@ class StoreInfoController(
             ResponseEntity.notFound().build()
         }
     }
+
     @ControllerAdvice
     class GlobalExceptionHandler {
 
@@ -122,3 +120,4 @@ class StoreInfoController(
         }
     }
 }
+
