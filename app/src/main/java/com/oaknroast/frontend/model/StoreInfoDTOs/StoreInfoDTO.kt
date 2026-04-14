@@ -1,11 +1,14 @@
 package com.oaknroast.frontend.model.StoreInfoDTOs
 import java.math.BigDecimal
 
-class StoreInfoDTO(
+data class StoreInfoDTO(
     val id: Long?,
     val name: String?,
     val address: String?,
     val openingHours: String?,
     var cashbackRate: BigDecimal,
-    var isClosed: Boolean
+    val phoneNumber: String?,
+    val emailAddress: String?,
+    var isClosed: Boolean,
+    val statusOverride: String?
 )

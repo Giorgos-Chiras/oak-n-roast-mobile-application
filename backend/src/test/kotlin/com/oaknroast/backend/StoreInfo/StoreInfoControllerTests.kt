@@ -22,6 +22,7 @@ import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.jdbc.Sql
 import org.springframework.test.context.jdbc.SqlMergeMode
 import java.math.BigDecimal
+
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @Sql(
@@ -82,12 +83,12 @@ class StoreInfoControllerTests {
         assertThat(storeInfoDTO).isNotNull
         assertThat(storeInfoDTO!!.name).isEqualTo("Oak n Roast")
         assertThat(storeInfoDTO.address).isEqualTo("Archiepiskopou Makariou III")
-        assertThat(storeInfoDTO.openingHours).isEqualTo("Mon-Fri 06:00-17:00, Sat 07:00-17:00, Sun 08:00-14:00")
+        assertThat(storeInfoDTO.openingHours)
+            .isEqualTo("Mon-Fri 06:00-17:00, Sat 07:00-17:00, Sun 08:00-14:00")
         assertThat(storeInfoDTO.cashbackRate).isEqualByComparingTo("5.0")
         assertThat(storeInfoDTO.phoneNumber).isEqualTo("+35799111222")
         assertThat(storeInfoDTO.emailAddress).isEqualTo("info@oaknroast.com")
         assertThat(storeInfoDTO.statusOverride).isEqualTo(StoreStatusOverride.NONE)
-        assertThat(storeInfoDTO.isClosed).isNotNull()
     }
 
     @Test
@@ -132,7 +133,8 @@ class StoreInfoControllerTests {
         )
 
         assertEquals(HttpStatus.OK, response.statusCode)
-        assertThat(response.body).isEqualTo("Mon-Fri 06:00-17:00, Sat 07:00-17:00, Sun 08:00-14:00")
+        assertThat(response.body)
+            .isEqualTo("Mon-Fri 06:00-17:00, Sat 07:00-17:00, Sun 08:00-14:00")
     }
 
     @Test
@@ -296,7 +298,8 @@ class StoreInfoControllerTests {
         assertThat(updated).isNotNull
         assertThat(updated!!.name).isEqualTo("New Name Only")
         assertThat(updated.address).isEqualTo("Archiepiskopou Makariou III")
-        assertThat(updated.openingHours).isEqualTo("Mon-Fri 06:00-17:00, Sat 07:00-17:00, Sun 08:00-14:00")
+        assertThat(updated.openingHours)
+            .isEqualTo("Mon-Fri 06:00-17:00, Sat 07:00-17:00, Sun 08:00-14:00")
         assertThat(updated.cashbackRate).isEqualByComparingTo("5.0")
         assertThat(updated.phoneNumber).isEqualTo("+35799111222")
         assertThat(updated.emailAddress).isEqualTo("info@oaknroast.com")

@@ -4,8 +4,6 @@ import com.oaknroast.backend.storeInfo.DTO.StoreInfoDTO
 import com.oaknroast.backend.storeInfo.DTO.StoreInfoUpdateDTO
 import com.oaknroast.backend.storeInfo.exception.InvalidStoreDataException
 import com.oaknroast.backend.storeInfo.exception.StoreInfoNotFoundException
-import com.oaknroast.backend.storeInfo.model.StoreInfo
-import com.oaknroast.backend.storeInfo.repository.StoreInfoRepository
 import com.oaknroast.backend.storeInfo.service.StoreInfoService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -107,18 +105,19 @@ class StoreInfoController(
             ResponseEntity.notFound().build()
         }
     }
+
+    @ControllerAdvice
+    class GlobalExceptionHandler {
+
+        @ExceptionHandler(StoreInfoNotFoundException::class)
+        fun handleNotFound(ex: StoreInfoNotFoundException): ResponseEntity<String> {
+            return ResponseEntity(ex.message, HttpStatus.NOT_FOUND)
+        }
+
+        @ExceptionHandler(InvalidStoreDataException::class)
+        fun handleInvalidData(ex: InvalidStoreDataException): ResponseEntity<String> {
+            return ResponseEntity(ex.message, HttpStatus.BAD_REQUEST)
+        }
+    }
 }
 
-@ControllerAdvice
-class GlobalExceptionHandler {
-
-    @ExceptionHandler(StoreInfoNotFoundException::class)
-    fun handleNotFound(ex: StoreInfoNotFoundException): ResponseEntity<String> {
-        return ResponseEntity(ex.message, HttpStatus.NOT_FOUND)
-    }
-
-    @ExceptionHandler(InvalidStoreDataException::class)
-    fun handleInvalidData(ex: InvalidStoreDataException): ResponseEntity<String> {
-        return ResponseEntity(ex.message, HttpStatus.BAD_REQUEST)
-    }
-}
