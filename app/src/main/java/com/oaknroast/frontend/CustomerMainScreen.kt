@@ -68,6 +68,7 @@ fun CustomerMainScreen(
     savedOrderRepository: SavedOrderRepository,
     storeInfoRepository: StoreInfoRepository,
     newsFeedRepository: NewsFeedRepository,
+    backupRepository: BackupRepository,
     userId: Long,
     onViewOrderDetails: (OrderDTO) -> Unit,
     onCashbackClick: () -> Unit,
@@ -369,7 +370,8 @@ fun CustomerMainScreen(
                                 savedOrderRepository = savedOrderRepository,
                                 activeOrderViewModel = activeOrderViewModel,
                                 couponRepository = couponRepository,
-                                storeInfoRepository = storeInfoRepository
+                                storeInfoRepository = storeInfoRepository,
+                                backupRepository = backupRepository
                             )
                         }
                     }
