@@ -12,7 +12,6 @@ val secretsProperties = Properties().apply {
     if (secretsFile.exists()) {
         secretsFile.inputStream().use { load(it) }
     }
-
 }
 
 val mapsApiKey = secretsProperties.getProperty("MAPS_API_KEY", "")
@@ -24,23 +23,35 @@ android {
     defaultConfig {
         applicationId = "com.oaknroast.frontend"
         minSdk = 24
-        targetSdk = 34
-        versionCode = 1
+        //noinspection EditedTargetSdkVersion
+        targetSdk = 35
+        versionCode = 2
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
-
     }
 
     buildTypes {
+        debug {
+            isDebuggable = true
+        }
         release {
+            isDebuggable = false
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // add your release signingConfig here
+            // signingConfig = signingConfigs.getByName("release")
+        }
+    }
+
+    // Important for native libs packaging
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
         }
     }
 

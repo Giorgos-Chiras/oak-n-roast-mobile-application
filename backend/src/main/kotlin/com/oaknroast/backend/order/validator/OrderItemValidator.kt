@@ -26,7 +26,7 @@ class OrderItemValidator(
 
 
         if (menuItem.activeStatus == false) {
-            throw InactiveMenuItemException(menuItemId)
+            throw InactiveMenuItemException(menuItem.name)
         }
 
         if (menuItem !is DrinkItem) {

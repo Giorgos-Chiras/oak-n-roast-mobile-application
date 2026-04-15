@@ -1,4 +1,4 @@
 package com.oaknroast.backend.menu.exception
 
-class InactiveMenuItemException(id: Long?) : RuntimeException("Inactive menu item with id: $id") {
+class InactiveMenuItemException(name: String?) : RuntimeException("$name is unaivalable at the moment") {
 }
