@@ -148,7 +148,7 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             SecondaryButton(
-                text = "Back to Login",
+                text = "Back",
                 onClick = onBackToLogin
             )
         }

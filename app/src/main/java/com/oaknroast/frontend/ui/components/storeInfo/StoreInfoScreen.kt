@@ -26,7 +26,6 @@ import com.oaknroast.frontend.ui.theme.Background
 import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoUiState
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModel
-
 @Composable
 fun StoreInfoScreen(
     viewModel: StoreInfoViewModel
@@ -37,11 +36,11 @@ fun StoreInfoScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Background)
-            .navigationBarsPadding()
     ) {
-
         Box(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Background)
         ) {
             when (val state = uiState) {
                 is StoreInfoUiState.Loading -> {
@@ -85,7 +84,9 @@ private fun StoreInfoContent(storeInfo: StoreInfoDTO) {
     val openingHoursRows = formatOpeningHours(storeInfo.openingHours)
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Background),
         contentPadding = PaddingValues(bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
@@ -112,6 +113,7 @@ private fun StoreInfoContent(storeInfo: StoreInfoDTO) {
         }
     }
 }
+
 @Composable
 private fun CashbackHeroCard(cashbackRate: String) {
     Box(

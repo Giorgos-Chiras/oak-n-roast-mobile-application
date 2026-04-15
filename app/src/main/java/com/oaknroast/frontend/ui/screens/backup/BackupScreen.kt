@@ -95,12 +95,6 @@ fun BackupScreen(
             ) {
                 TitleText(text = "Backups")
 
-                Spacer(modifier = Modifier.height(6.dp))
-
-                SubtitleText(
-                    text = "Create manual backups, refresh the list, and restore an earlier backup point.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
 
             if (uiState.errorMessage != null) {

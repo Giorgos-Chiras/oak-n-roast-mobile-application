@@ -32,7 +32,6 @@ import com.oaknroast.frontend.model.CashbackDTOs.response.CashbackLookupResponse
 import com.oaknroast.frontend.model.CouponDTOs.CouponLookupResponse
 import com.oaknroast.frontend.repository.*
 import com.oaknroast.frontend.ui.CashierScanFlowScreen
-import com.oaknroast.frontend.ui.components.AccountSettings.AccountSettingsSection
 import com.oaknroast.frontend.ui.components.AppBackground
 import com.oaknroast.frontend.ui.navigation.CashierTab
 import com.oaknroast.frontend.ui.screens.account.AccountSettingsScreen
@@ -66,16 +65,12 @@ fun CashierMainScreen(
     onLogout: () -> Unit,
     savedOrderRepository: SavedOrderRepository,
     canSwitchToAdmin: Boolean = false,
-    onSwitchToAdmin: () -> Unit = {}
+    onSwitchToAdmin: () -> Unit = {},
+    onHeaderBackActionChange: (((() -> Unit)?) -> Unit)? = null
 ) {
     AppBackground {
         var selectedTab by remember { mutableStateOf(CashierTab.SCAN) }
         var scanFlowScreen by remember { mutableStateOf(CashierScanFlowScreen.SCAN) }
-        var accountSection by remember { mutableStateOf(AccountSettingsSection.MENU) }
-
-        var cashbackResult by remember { mutableStateOf<CashbackLookupResponse?>(null) }
-        var couponResult by remember { mutableStateOf<CouponLookupResponse?>(null) }
-        var lookupMethod by remember { mutableStateOf(LookupMethod.QR) }
 
         val cashierScanViewModel: CashierScanViewModel = viewModel(
             factory = CashierScanViewModelFactory(
@@ -83,7 +78,6 @@ fun CashierMainScreen(
                 couponRepository = couponRepository
             )
         )
-
 
         val accountSettingsViewModel: AccountSettingsViewModel = viewModel(
             key = "account_settings_$currentUserId",
@@ -101,13 +95,12 @@ fun CashierMainScreen(
         val scope = rememberCoroutineScope()
         var isSubmitting by remember { mutableStateOf(false) }
 
+        var cashbackResult by remember { mutableStateOf<CashbackLookupResponse?>(null) }
+        var couponResult by remember { mutableStateOf<CouponLookupResponse?>(null) }
+        var lookupMethod by remember { mutableStateOf(LookupMethod.QR) }
+
         val handleBack = {
             when {
-                selectedTab == CashierTab.ACCOUNT &&
-                        accountSection != AccountSettingsSection.MENU -> {
-                    accountSection = AccountSettingsSection.MENU
-                }
-
                 selectedTab == CashierTab.SCAN &&
                         scanFlowScreen != CashierScanFlowScreen.SCAN -> {
                     cashbackResult = null
@@ -125,6 +118,32 @@ fun CashierMainScreen(
         HandleBackPress(
             onBack = handleBack
         )
+
+        DisposableEffect(selectedTab, scanFlowScreen, cashbackResult, couponResult) {
+            val backAction: (() -> Unit)? = when {
+                selectedTab == CashierTab.SCAN &&
+                        scanFlowScreen != CashierScanFlowScreen.SCAN -> {
+                    {
+                        cashbackResult = null
+                        couponResult = null
+                        cashierScanViewModel.clearState()
+                        scanFlowScreen = CashierScanFlowScreen.SCAN
+                    }
+                }
+
+                selectedTab != CashierTab.SCAN -> {
+                    { selectedTab = CashierTab.SCAN }
+                }
+
+                else -> null
+            }
+
+            onHeaderBackActionChange?.invoke(backAction)
+
+            onDispose {
+                onHeaderBackActionChange?.invoke(null)
+            }
+        }
 
         Scaffold(
             containerColor = Color.Transparent,
@@ -363,9 +382,8 @@ fun CashierMainScreen(
                                 activeOrderViewModel = activeOrderViewModel,
                                 couponRepository = couponRepository,
                                 storeInfoRepository = storeInfoRepository,
-                                backupRepository = backupRepository
-
-
+                                backupRepository = backupRepository,
+                                onHeaderBackActionChange = onHeaderBackActionChange
                             )
                         }
                     }

@@ -103,13 +103,6 @@ fun BackupCard(
                     )
                 }
 
-                backup.checksumSha256?.let {
-                    SubtitleText(
-                        text = "Checksum: ${it.take(16)}...",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
                 backup.errorMessage?.takeIf { it.isNotBlank() }?.let {
                     Text(
                         text = it,

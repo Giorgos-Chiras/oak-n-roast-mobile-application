@@ -11,5 +11,7 @@ enum class AppScreen {
     AdminMain,
     OrderDetails,
     Cashback,
-    Coupons
+    Coupons,
+    SavedOrders,
+    SavedOrderDetails
 }

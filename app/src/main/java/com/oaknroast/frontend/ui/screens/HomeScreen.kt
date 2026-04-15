@@ -4,31 +4,35 @@ import OrderDTO
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.*
-import androidx.compose.foundation.background
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.LocalOffer
 import androidx.compose.material.pullrefresh.PullRefreshIndicator
 import androidx.compose.material.pullrefresh.pullRefresh
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.admin.SuccessDialog
 import com.oaknroast.frontend.ui.components.cashback.CashbackCard
-import com.oaknroast.frontend.ui.components.coupons.CouponEntryCard
 import com.oaknroast.frontend.ui.components.orders.OngoingOrderBanner
 import com.oaknroast.frontend.ui.components.savedOrder.SaveOrderDialog
 import com.oaknroast.frontend.ui.screens.cashbackScreens.CashbackUiState
 import com.oaknroast.frontend.ui.theme.Background
 import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
+import com.oaknroast.frontend.ui.theme.TextPrimary
 import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersUiState
 
 
@@ -42,6 +46,7 @@ fun HomeScreen(
     savedOrdersUiState: SavedOrdersUiState = SavedOrdersUiState(),
     onCashbackClick: () -> Unit = {},
     onCouponsClick: () -> Unit = {},
+    onSavedOrdersClick: () -> Unit = {},
     onRetryCashback: () -> Unit = {},
     onViewOrderClick: () -> Unit = {},
     onCancelOrderClick: () -> Unit = {},
@@ -106,8 +111,16 @@ fun HomeScreen(
                     onRetry = onRetryCashback
                 )
 
-                CouponEntryCard(
+                EntryCard(
+                    title = "My Coupons",
+                    icon = Icons.Outlined.LocalOffer,
                     onClick = onCouponsClick
+                )
+
+                EntryCard(
+                    title = "Saved Orders",
+                    icon = Icons.Outlined.BookmarkBorder,
+                    onClick = onSavedOrdersClick
                 )
 
                 when {
@@ -196,4 +209,75 @@ private fun ShimmerOrderBanner() {
             .clip(RoundedCornerShape(22.dp))
             .background(brush)
     )
+}
+
+@Composable
+fun EntryCard(
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    showArrow: Boolean = true,
+    content: (@Composable (() -> Unit))? = null
+) {
+    val shape = RoundedCornerShape(22.dp)
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .clickable { onClick() },
+        shape = shape,
+        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.14f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (icon != null) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = OakOrange,
+                        modifier = Modifier.size(20.dp)
+                    )
+
+                    Spacer(modifier = Modifier.width(10.dp))
+                }
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        text = title,
+                        color = TextPrimary,
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontSize = MaterialTheme.typography.bodyLarge.fontSize
+                        )
+                    )
+
+                    content?.invoke()
+                }
+            }
+
+            if (showArrow) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = OakOrange,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        }
+    }
 }
