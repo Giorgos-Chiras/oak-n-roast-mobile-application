@@ -1,7 +1,7 @@
 package com.oaknroast.backend.newsFeed.repository
 
 import com.oaknroast.backend.newsFeed.model.NewsPost
-import jakarta.transaction.Transactional
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
@@ -15,7 +15,7 @@ interface NewsPostRepository : JpaRepository<NewsPost, Long> {
 
     fun findNewsPostById(id: Long): Optional<NewsPost>
     @Transactional
-    @Modifying
+    @Modifying(clearAutomatically = true)
     @Query("UPDATE NewsPost n SET n.title = :title WHERE n.id = :id")
     fun updateNewsPostTitleById(
         @Param("id") id: Long,
@@ -24,7 +24,7 @@ interface NewsPostRepository : JpaRepository<NewsPost, Long> {
 
 
     @Transactional
-    @Modifying
+    @Modifying(clearAutomatically = true)
     @Query("UPDATE NewsPost n SET n.content = :content WHERE n.id = :id")
     fun updateNewsPostContentById(
         @Param("id") id: Long,
@@ -33,18 +33,20 @@ interface NewsPostRepository : JpaRepository<NewsPost, Long> {
 
 
     @Transactional
-    @Modifying
+    @Modifying(clearAutomatically = true)
     @Query("UPDATE NewsPost n SET n.mediaURI = :mediaURI WHERE n.id = :id")
     fun updateNewsPostMediaURIById(
         @Param("id") id: Long,
         @Param("mediaURI") newsPostMediaURI: String?
     ): Int
-    @Modifying
+    @Transactional
+    @Modifying(clearAutomatically = true)
     @Query("UPDATE NewsPost n SET n.lastEditDate = :lastEditDate WHERE n.id = :id")
     fun updateNewsPostLastEditDateById(
         @Param("id") id: Long,
         @Param("lastEditDate") lastEditDate: LocalDate
     ): Int
+    @Transactional
     fun deleteNewsPostById(id: Long)   // Maybe as ": Result<Unit>"?
 
 }

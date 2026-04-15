@@ -36,8 +36,6 @@ fun NewsFeedScreen(
         color = MaterialTheme.colorScheme.background
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            OakHeader()
-            Spacer(modifier = Modifier.height(24.dp))
             TitleText(
                 text = "News Feed",
                 modifier = Modifier.padding(horizontal = 20.dp)
