@@ -22,6 +22,7 @@ import com.oaknroast.frontend.ui.components.AccountSettingsOptionButton
 import com.oaknroast.frontend.ui.components.admin.SuccessDialog
 import com.oaknroast.frontend.ui.components.savedOrder.DeleteSavedOrderDialog
 import com.oaknroast.frontend.ui.components.savedOrder.ReorderSavedOrderDialog
+import com.oaknroast.frontend.ui.screens.backup.BackupScreen
 import com.oaknroast.frontend.ui.screens.checkout.ActiveOrderViewModel
 import com.oaknroast.frontend.viewmodel.coupon.CouponViewModel
 import com.oaknroast.frontend.viewmodel.coupon.CouponViewModelFactory
@@ -33,7 +34,6 @@ import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoUiState
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModel
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModelFactory
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
-
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AccountSettingsScreen(
@@ -44,6 +44,7 @@ fun AccountSettingsScreen(
     couponRepository: CouponRepository,
     activeOrderViewModel: ActiveOrderViewModel,
     storeInfoRepository: StoreInfoRepository,
+    backupRepository: BackupRepository,
     onLogout: () -> Unit,
     onAccountDeleted: () -> Unit = {},
     isAdminView: Boolean = false,
@@ -219,6 +220,16 @@ fun AccountSettingsScreen(
                                     )
 
                                     Spacer(modifier = Modifier.height(12.dp))
+
+                                    AccountSettingsOptionButton(
+                                        title = "Backups",
+                                        subtitle = "Create, refresh, and restore system backups",
+                                        onClick = {
+                                            currentSection = AccountSettingsSection.BACKUPS
+                                        }
+                                    )
+
+                                    Spacer(modifier = Modifier.height(12.dp))
                                 }
 
                                 AccountSettingsOptionButton(
@@ -347,7 +358,18 @@ fun AccountSettingsScreen(
                             currentSection = AccountSettingsSection.MENU
                         },
                         onRetry = {
-                            couponsViewModel.loadCoupons(userId = uiState.user?.id!!, redeemed = true)
+                            uiState.user?.id?.let { userId ->
+                                couponsViewModel.loadCoupons(userId = userId, redeemed = true)
+                            }
+                        }
+                    )
+                }
+
+                AccountSettingsSection.BACKUPS -> {
+                    BackupScreen(
+                        repository = backupRepository,
+                        onBackClick = {
+                            currentSection = AccountSettingsSection.MENU
                         }
                     )
                 }

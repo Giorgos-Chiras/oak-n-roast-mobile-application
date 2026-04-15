@@ -1,0 +1,105 @@
+package com.oaknroast.frontend.viewmodel.Backup
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.oaknroast.frontend.model.BackupDTOs.BackupResponseDTO
+import com.oaknroast.frontend.repository.BackupRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+
+class BackupViewModel(
+    private val repository: BackupRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(BackupUiState())
+    val uiState: StateFlow<BackupUiState> = _uiState.asStateFlow()
+
+    init {
+        loadBackups()
+    }
+
+    fun loadBackups(refreshing: Boolean = false) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isLoading = !refreshing,
+                isRefreshing = refreshing,
+                errorMessage = null
+            )
+
+            repository.getAllBackups()
+                .onSuccess { backups ->
+                    _uiState.value = _uiState.value.copy(
+                        backups = backups,
+                        isLoading = false,
+                        isRefreshing = false
+                    )
+                }
+                .onFailure { throwable ->
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        isRefreshing = false,
+                        errorMessage = throwable.message ?: "Failed to load backups"
+                    )
+                }
+        }
+    }
+
+    fun createManualBackup() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isCreating = true,
+                errorMessage = null,
+                successMessage = null
+            )
+
+            repository.createManualBackup()
+                .onSuccess { createdBackup ->
+                    _uiState.value = _uiState.value.copy(
+                        backups = listOf(createdBackup) + _uiState.value.backups,
+                        isCreating = false,
+                        successMessage = "Backup created successfully."
+                    )
+                }
+                .onFailure { throwable ->
+                    _uiState.value = _uiState.value.copy(
+                        isCreating = false,
+                        errorMessage = throwable.message ?: "Failed to create backup"
+                    )
+                }
+        }
+    }
+
+    fun restoreBackup(backupId: Long) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isRestoring = true,
+                errorMessage = null,
+                successMessage = null
+            )
+
+            repository.restoreBackup(backupId)
+                .onSuccess { result ->
+                    _uiState.value = _uiState.value.copy(
+                        isRestoring = false,
+                        successMessage = result.message
+                    )
+                }
+                .onFailure { throwable ->
+                    _uiState.value = _uiState.value.copy(
+                        isRestoring = false,
+                        errorMessage = throwable.message ?: "Failed to restore backup"
+                    )
+                }
+        }
+    }
+
+    fun clearMessages() {
+        _uiState.value = _uiState.value.copy(
+            errorMessage = null,
+            successMessage = null
+        )
+    }
+}

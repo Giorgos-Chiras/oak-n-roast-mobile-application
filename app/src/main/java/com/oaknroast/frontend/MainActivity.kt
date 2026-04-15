@@ -71,6 +71,7 @@ fun OakNRoastApp() {
     val analyticsApi = remember { retrofit.create(AdminAnalyticsApiService::class.java) }
     val storeInfoApi = remember { retrofit.create(StoreInfoApiService::class.java) }
     val newsFeedApi = remember { retrofit.create(NewsFeedApiService::class.java) }
+    val backupApi = remember {retrofit.create(BackupApiService::class.java)}
 
     val authRepository = remember { AuthRepository(authApi) }
     val orderRepository = remember { OrderRepository(orderApi) }
@@ -84,6 +85,7 @@ fun OakNRoastApp() {
     val analyticsRepository = remember { AdminAnalyticsRepository(analyticsApi) }
     val storeInfoRepository = remember { StoreInfoRepository(storeInfoApi) }
     val newsFeedRepository = remember { NewsFeedRepository(newsFeedApi) }
+    val backupRepository = remember { BackupRepository(backupApi)}
 
     val authViewModel = remember {
         AuthViewModel(
@@ -358,7 +360,8 @@ fun OakNRoastApp() {
                                         couponRepository = couponRepository,
                                         storeInfoRepository = storeInfoRepository,
                                         newsFeedRepository = newsFeedRepository,
-                                        newsFeedViewModel = newsFeedViewModel
+                                        newsFeedViewModel = newsFeedViewModel,
+                                        backupRepository = backupRepository
                                     )
                                 } else {
                                     performLogout()
@@ -388,7 +391,8 @@ fun OakNRoastApp() {
                                     },
                                     savedOrderRepository = savedOrderRepository,
                                     activeOrderViewModel = activeOrderViewModel,
-                                    storeInfoRepository = storeInfoRepository
+                                    storeInfoRepository = storeInfoRepository,
+                                    backupRepository = backupRepository
                                 )
                             }
 
@@ -411,7 +415,8 @@ fun OakNRoastApp() {
                                     activeOrderViewModel = activeOrderViewModel,
                                     newsFeedViewModel = newsFeedViewModel,
                                     analyticsRepository = analyticsRepository,
-                                    storeInfoRepository = storeInfoRepository
+                                    storeInfoRepository = storeInfoRepository,
+                                    backupRepository = backupRepository,
                                 )
                             }
 

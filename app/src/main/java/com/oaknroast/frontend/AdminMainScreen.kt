@@ -52,6 +52,7 @@ fun AdminMainScreen(
     savedOrderRepository: SavedOrderRepository,
     analyticsRepository: AdminAnalyticsRepository,
     storeInfoRepository: StoreInfoRepository,
+    backupRepository: BackupRepository,
     activeOrderViewModel: ActiveOrderViewModel,
     newsFeedViewModel: NewsFeedViewModel,
     currentUserId: Long?,
@@ -254,7 +255,8 @@ fun AdminMainScreen(
                                 onSwitchToCashier = onSwitchToCashier,
                                 savedOrderRepository = savedOrderRepository,
                                 activeOrderViewModel = activeOrderViewModel,
-                                storeInfoRepository = storeInfoRepository
+                                storeInfoRepository = storeInfoRepository,
+                                backupRepository = backupRepository
                             )
                         }
                     }
