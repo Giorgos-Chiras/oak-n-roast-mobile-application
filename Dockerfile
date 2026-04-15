@@ -2,7 +2,7 @@
 FROM gradle:8.7-jdk21 AS builder
 WORKDIR /app
 
-COPY . .
+COPY backend .
 RUN gradle bootJar --no-daemon
 
 # Runtime stage
