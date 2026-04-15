@@ -51,7 +51,6 @@ import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModel
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModelFactory
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
-
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
 @Composable
@@ -73,7 +72,9 @@ fun CustomerMainScreen(
     onViewOrderDetails: (OrderDTO) -> Unit,
     onCashbackClick: () -> Unit,
     onCouponsClick: () -> Unit,
-    onLogout: () -> Unit
+    onSavedOrdersClick: () -> Unit,
+    onLogout: () -> Unit,
+    onHeaderBackActionChange: (((() -> Unit)?) -> Unit)? = null
 ) {
     AppBackground {
         var selectedTab by remember { mutableStateOf(MainTab.HOME) }
@@ -132,12 +133,40 @@ fun CustomerMainScreen(
             }
         }
 
-        HandleBackPress(
-            onBack = handleBack
-        )
+        HandleBackPress(onBack = handleBack)
 
         LaunchedEffect(userId) {
             cashbackViewModel.loadCashback(userId)
+        }
+
+        DisposableEffect(selectedTab, ordersFlowScreen, showCancelDialog, isCancelling) {
+            val backAction: (() -> Unit)? = when {
+                showCancelDialog && !isCancelling -> {
+                    { showCancelDialog = false }
+                }
+
+                selectedTab == MainTab.ORDERS &&
+                        ordersFlowScreen == OrdersFlowScreen.Checkout -> {
+                    { ordersFlowScreen = OrdersFlowScreen.Menu }
+                }
+
+                selectedTab == MainTab.NEWS_FEED ||
+                        selectedTab == MainTab.STORE_INFO -> {
+                    {
+                        ordersFlowScreen = OrdersFlowScreen.Menu
+                        selectedTab = MainTab.HOME
+                    }
+                }
+
+                // let AccountSettingsScreen control header back when on ACCOUNT
+                else -> null
+            }
+
+            onHeaderBackActionChange?.invoke(backAction)
+
+            onDispose {
+                onHeaderBackActionChange?.invoke(null)
+            }
         }
 
         Scaffold(
@@ -201,8 +230,6 @@ fun CustomerMainScreen(
                             tint = MaterialTheme.colorScheme.onPrimary
                         )
 
-
-
                         Spacer(modifier = Modifier.width(72.dp))
 
                         ModernNavIcon(
@@ -215,7 +242,6 @@ fun CustomerMainScreen(
                             },
                             tint = MaterialTheme.colorScheme.onPrimary
                         )
-
 
                         ModernNavIcon(
                             icon = Icons.Default.Person,
@@ -277,7 +303,7 @@ fun CustomerMainScreen(
                         }.using(SizeTransform(clip = false))
                     },
                     label = "tabAnimation"
-                )  { tab ->
+                ) { tab ->
                     when (tab) {
                         MainTab.NEWS_FEED -> {
                             val uiState by newsFeedViewModel.uiState.collectAsState()
@@ -287,9 +313,11 @@ fun CustomerMainScreen(
                             )
                         }
 
-                        MainTab.STORE_INFO -> StoreInfoScreen(
-                            viewModel = storeInfoViewModel,
-                        )
+                        MainTab.STORE_INFO -> {
+                            StoreInfoScreen(
+                                viewModel = storeInfoViewModel,
+                            )
+                        }
 
                         MainTab.HOME -> {
                             val savedOrdersUiState by savedOrdersViewModel.uiState.collectAsState()
@@ -300,6 +328,7 @@ fun CustomerMainScreen(
                                 savedOrdersUiState = savedOrdersUiState,
                                 onCashbackClick = onCashbackClick,
                                 onCouponsClick = onCouponsClick,
+                                onSavedOrdersClick = onSavedOrdersClick,
                                 onRetryCashback = {
                                     cashbackViewModel.refresh(userId)
                                 },
@@ -371,7 +400,8 @@ fun CustomerMainScreen(
                                 activeOrderViewModel = activeOrderViewModel,
                                 couponRepository = couponRepository,
                                 storeInfoRepository = storeInfoRepository,
-                                backupRepository = backupRepository
+                                backupRepository = backupRepository,
+                                onHeaderBackActionChange = onHeaderBackActionChange
                             )
                         }
                     }

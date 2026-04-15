@@ -16,14 +16,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.oaknroast.frontend.model.AuthDTOs.UserRole
 import com.oaknroast.frontend.model.AuthDTOs.toUserRole
+import com.oaknroast.frontend.model.SavedOrderDTOs.SavedOrderDto
 import com.oaknroast.frontend.remote.RetrofitClient
 import com.oaknroast.frontend.remote.SessionManager
 import com.oaknroast.frontend.remote.apiservices.*
 import com.oaknroast.frontend.repository.*
 import com.oaknroast.frontend.ui.AppScreen
 import com.oaknroast.frontend.ui.components.AppBackground
+import com.oaknroast.frontend.ui.components.admin.SuccessDialog
+import com.oaknroast.frontend.ui.components.savedOrder.DeleteSavedOrderDialog
+import com.oaknroast.frontend.ui.components.savedOrder.ReorderSavedOrderDialog
 import com.oaknroast.frontend.ui.screens.OrderDetailsScreen
 import com.oaknroast.frontend.ui.screens.SplashScreen
+import com.oaknroast.frontend.ui.screens.account.AccountSavedOrderDetailsScreen
+import com.oaknroast.frontend.ui.screens.account.AccountSavedOrdersScreen
 import com.oaknroast.frontend.ui.screens.authorizationScreens.*
 import com.oaknroast.frontend.ui.screens.cashbackScreens.CashbackScreen
 import com.oaknroast.frontend.ui.screens.cashbackScreens.CashbackViewModel
@@ -37,6 +43,11 @@ import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedViewModelFactory
 import com.oaknroast.frontend.ui.theme.OakNRoastTheme
 import com.oaknroast.frontend.viewmodel.coupon.CouponViewModel
 import com.oaknroast.frontend.viewmodel.coupon.CouponViewModelFactory
+import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModel
+import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModelFactory
+import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoUiState
+import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModel
+import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModelFactory
 
 class MainActivity : AppCompatActivity() {
     @RequiresApi(Build.VERSION_CODES.O)
@@ -71,7 +82,7 @@ fun OakNRoastApp() {
     val analyticsApi = remember { retrofit.create(AdminAnalyticsApiService::class.java) }
     val storeInfoApi = remember { retrofit.create(StoreInfoApiService::class.java) }
     val newsFeedApi = remember { retrofit.create(NewsFeedApiService::class.java) }
-    val backupApi = remember {retrofit.create(BackupApiService::class.java)}
+    val backupApi = remember { retrofit.create(BackupApiService::class.java) }
 
     val authRepository = remember { AuthRepository(authApi) }
     val orderRepository = remember { OrderRepository(orderApi) }
@@ -85,7 +96,7 @@ fun OakNRoastApp() {
     val analyticsRepository = remember { AdminAnalyticsRepository(analyticsApi) }
     val storeInfoRepository = remember { StoreInfoRepository(storeInfoApi) }
     val newsFeedRepository = remember { NewsFeedRepository(newsFeedApi) }
-    val backupRepository = remember { BackupRepository(backupApi)}
+    val backupRepository = remember { BackupRepository(backupApi) }
 
     val authViewModel = remember {
         AuthViewModel(
@@ -97,6 +108,14 @@ fun OakNRoastApp() {
 
     val couponViewModel: CouponViewModel = viewModel(
         factory = CouponViewModelFactory(couponRepository)
+    )
+
+    val savedOrdersViewModel: SavedOrdersViewModel = viewModel(
+        factory = SavedOrdersViewModelFactory(savedOrderRepository)
+    )
+
+    val storeInfoViewModel: StoreInfoViewModel = viewModel(
+        factory = StoreInfoViewModelFactory(storeInfoRepository)
     )
 
     val checkoutViewModel = remember {
@@ -123,13 +142,21 @@ fun OakNRoastApp() {
     )
 
     val authState = authViewModel.uiState
-
     val authErrorMessage = when (val state = authState) {
         is AuthUiState.Error -> state.message
         else -> null
     }
-
     val authLoading = authState is AuthUiState.Loading
+
+    val savedOrdersUiState by savedOrdersViewModel.uiState.collectAsState()
+    val storeUiState by storeInfoViewModel.uiState.collectAsState()
+    val activeOrder by activeOrderViewModel.activeOrder.collectAsState()
+
+    val isStoreClosed = when (storeUiState) {
+        is StoreInfoUiState.Success ->
+            (storeUiState as StoreInfoUiState.Success).storeInfo.isClosed == true
+        else -> true
+    }
 
     var pendingName by remember { mutableStateOf("") }
     var pendingEmail by remember { mutableStateOf("") }
@@ -139,11 +166,37 @@ fun OakNRoastApp() {
     var currentScreen by remember { mutableStateOf(AppScreen.Splash) }
     var selectedOrder by remember { mutableStateOf<OrderDTO?>(null) }
 
+    var selectedSavedOrder by remember { mutableStateOf<SavedOrderDto?>(null) }
+    var selectedSavedOrderDetails by remember { mutableStateOf<OrderDTO?>(null) }
+
+    var showDeleteSavedOrderDialog by remember { mutableStateOf(false) }
+    var showSavedOrderDeletedSuccessDialog by remember { mutableStateOf(false) }
+
+    var showReorderSavedOrderDialog by remember { mutableStateOf(false) }
+    var selectedReorderSavedOrder by remember { mutableStateOf<SavedOrderDto?>(null) }
+    var selectedReorderOrder by remember { mutableStateOf<OrderDTO?>(null) }
+    var pendingReorderedOrder by remember { mutableStateOf<OrderDTO?>(null) }
+
+    var customerHeaderBackAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var cashierHeaderBackAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var adminHeaderBackAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+
     fun clearTransientAuthState() {
         pendingName = ""
         pendingEmail = ""
         pendingPhoneNumber = ""
         isRegisterFlow = false
+    }
+
+    fun clearSavedOrderNavigationState() {
+        selectedSavedOrder = null
+        selectedSavedOrderDetails = null
+        selectedReorderSavedOrder = null
+        selectedReorderOrder = null
+        pendingReorderedOrder = null
+        showDeleteSavedOrderDialog = false
+        showSavedOrderDeletedSuccessDialog = false
+        showReorderSavedOrderDialog = false
     }
 
     fun navigateToHomeForCurrentUser() {
@@ -158,8 +211,13 @@ fun OakNRoastApp() {
     fun performLogout() {
         authViewModel.logout()
         clearTransientAuthState()
+        clearSavedOrderNavigationState()
         selectedOrder = null
         currentScreen = AppScreen.Auth
+    }
+
+    LaunchedEffect(activeOrder) {
+        savedOrdersViewModel.setHasActiveOrder(activeOrder != null)
     }
 
     AppBackground {
@@ -216,24 +274,42 @@ fun OakNRoastApp() {
                 Scaffold(
                     contentWindowInsets = WindowInsets(0, 0, 0, 0),
                     topBar = {
+                        val globalBackAction: (() -> Unit)? = when (currentScreen) {
+                            AppScreen.Register,
+                            AppScreen.Login,
+                            AppScreen.Otp -> ({
+                                authViewModel.clearState()
+                                clearTransientAuthState()
+                                currentScreen = AppScreen.Auth
+                            })
+
+                            AppScreen.OrderDetails,
+                            AppScreen.Cashback,
+                            AppScreen.Coupons -> ({
+                                currentScreen = AppScreen.CustomerMain
+                            })
+
+                            AppScreen.SavedOrders -> ({
+                                clearSavedOrderNavigationState()
+                                currentScreen = AppScreen.CustomerMain
+                            })
+
+                            AppScreen.SavedOrderDetails -> ({
+                                currentScreen = AppScreen.SavedOrders
+                            })
+
+                            else -> null
+                        }
+
+                        val resolvedBackAction = when (currentScreen) {
+                            AppScreen.CustomerMain -> customerHeaderBackAction
+                            AppScreen.CashierMain -> cashierHeaderBackAction
+                            AppScreen.AdminMain -> adminHeaderBackAction
+                            else -> globalBackAction
+                        }
+
                         OakHeader(
-                            onBackClick = when (currentScreen) {
-                                AppScreen.Register,
-                                AppScreen.Login,
-                                AppScreen.Otp -> ({
-                                    authViewModel.clearState()
-                                    clearTransientAuthState()
-                                    currentScreen = AppScreen.Auth
-                                })
-
-                                AppScreen.OrderDetails,
-                                AppScreen.Cashback,
-                                AppScreen.Coupons -> ({
-                                    currentScreen = AppScreen.CustomerMain
-                                })
-
-                                else -> null
-                            }
+                            onBackClick = resolvedBackAction
                         )
                     }
                 ) { innerPadding ->
@@ -350,6 +426,11 @@ fun OakNRoastApp() {
                                             couponViewModel.loadCoupons(userId)
                                             currentScreen = AppScreen.Coupons
                                         },
+                                        onSavedOrdersClick = {
+                                            savedOrdersViewModel.loadSavedOrders()
+                                            activeOrderViewModel.loadActiveOrder()
+                                            currentScreen = AppScreen.SavedOrders
+                                        },
                                         onLogout = {
                                             performLogout()
                                         },
@@ -361,7 +442,10 @@ fun OakNRoastApp() {
                                         storeInfoRepository = storeInfoRepository,
                                         newsFeedRepository = newsFeedRepository,
                                         newsFeedViewModel = newsFeedViewModel,
-                                        backupRepository = backupRepository
+                                        backupRepository = backupRepository,
+                                        onHeaderBackActionChange = { action ->
+                                            customerHeaderBackAction = action
+                                        }
                                     )
                                 } else {
                                     performLogout()
@@ -392,7 +476,10 @@ fun OakNRoastApp() {
                                     savedOrderRepository = savedOrderRepository,
                                     activeOrderViewModel = activeOrderViewModel,
                                     storeInfoRepository = storeInfoRepository,
-                                    backupRepository = backupRepository
+                                    backupRepository = backupRepository,
+                                    onHeaderBackActionChange = { action ->
+                                        cashierHeaderBackAction = action
+                                    }
                                 )
                             }
 
@@ -417,6 +504,9 @@ fun OakNRoastApp() {
                                     analyticsRepository = analyticsRepository,
                                     storeInfoRepository = storeInfoRepository,
                                     backupRepository = backupRepository,
+                                    onHeaderBackActionChange = { action ->
+                                        adminHeaderBackAction = action
+                                    }
                                 )
                             }
 
@@ -480,12 +570,140 @@ fun OakNRoastApp() {
                                 }
                             }
 
+                            AppScreen.SavedOrders -> {
+                                AccountSavedOrdersScreen(
+                                    savedOrders = savedOrdersUiState.savedOrders,
+                                    orderRepository = orderRepository,
+                                    isLoading = savedOrdersUiState.isLoading,
+                                    errorMessage = savedOrdersUiState.errorMessage,
+                                    isDeleting = savedOrdersUiState.isDeleting,
+                                    isReordering = savedOrdersUiState.isReordering,
+                                    hasActiveOrder = savedOrdersUiState.hasActiveOrder,
+                                    isStoreClosed = isStoreClosed,
+                                    showReorderSuccessDialog = savedOrdersUiState.showReorderSuccessDialog,
+                                    reorderSuccessMessage = savedOrdersUiState.reorderSuccessMessage,
+                                    onDismissReorderSuccessDialog = {
+                                        savedOrdersViewModel.dismissReorderSuccessDialog()
+
+                                        pendingReorderedOrder?.let { reorderedOrder ->
+                                            selectedOrder = reorderedOrder
+                                            pendingReorderedOrder = null
+                                            currentScreen = AppScreen.OrderDetails
+                                        }
+                                    },
+                                    onBackClick = {
+                                        clearSavedOrderNavigationState()
+                                        currentScreen = AppScreen.CustomerMain
+                                    },
+                                    onViewClick = { savedOrder, order ->
+                                        selectedSavedOrder = savedOrder
+                                        selectedSavedOrderDetails = order
+                                        currentScreen = AppScreen.SavedOrderDetails
+                                    },
+                                    onReorderClick = { savedOrder, order ->
+                                        selectedReorderSavedOrder = savedOrder
+                                        selectedReorderOrder = order
+                                        showReorderSavedOrderDialog = true
+                                    },
+                                    onDeleteClick = { savedOrder ->
+                                        selectedSavedOrder = savedOrder
+                                        showDeleteSavedOrderDialog = true
+                                    }
+                                )
+                            }
+
+                            AppScreen.SavedOrderDetails -> {
+                                val savedOrder = selectedSavedOrder
+                                val order = selectedSavedOrderDetails
+
+                                if (savedOrder != null && order != null) {
+                                    AccountSavedOrderDetailsScreen(
+                                        savedOrder = savedOrder,
+                                        order = order,
+                                        onBackClick = {
+                                            currentScreen = AppScreen.SavedOrders
+                                        },
+                                        onReorderClick = {
+                                            selectedReorderSavedOrder = savedOrder
+                                            selectedReorderOrder = order
+                                            showReorderSavedOrderDialog = true
+                                        },
+                                        onDeleteClick = {
+                                            showDeleteSavedOrderDialog = true
+                                        },
+                                        isDeleting = savedOrdersUiState.isDeleting,
+                                        isReordering = savedOrdersUiState.isReordering
+                                    )
+                                } else {
+                                    currentScreen = AppScreen.SavedOrders
+                                }
+                            }
+
                             AppScreen.Splash,
                             AppScreen.Auth -> Unit
                         }
                     }
                 }
             }
+        }
+    }
+
+    if (showReorderSavedOrderDialog && selectedReorderSavedOrder != null && selectedReorderOrder != null) {
+        ReorderSavedOrderDialog(
+            savedOrderName = selectedReorderSavedOrder!!.name,
+            order = selectedReorderOrder!!,
+            isSubmitting = savedOrdersUiState.isReordering,
+            onDismiss = {
+                showReorderSavedOrderDialog = false
+                savedOrdersViewModel.clearMessages()
+            },
+            onConfirm = { pickupTime ->
+                savedOrdersViewModel.reorderSavedOrder(
+                    savedOrderId = selectedReorderSavedOrder!!.id,
+                    pickupTime = pickupTime
+                ) { reorderedOrder ->
+                    activeOrderViewModel.setActiveOrder(reorderedOrder)
+                    showReorderSavedOrderDialog = false
+                    pendingReorderedOrder = reorderedOrder
+                }
+            }
+        )
+    }
+
+    if (showDeleteSavedOrderDialog && selectedSavedOrder != null) {
+        DeleteSavedOrderDialog(
+            isDeleting = savedOrdersUiState.isDeleting,
+            onDismiss = {
+                showDeleteSavedOrderDialog = false
+                savedOrdersViewModel.clearMessages()
+            },
+            onConfirmDelete = {
+                savedOrdersViewModel.deleteSavedOrder(selectedSavedOrder!!.id)
+            }
+        )
+    }
+
+    if (showSavedOrderDeletedSuccessDialog) {
+        SuccessDialog(
+            title = "Saved Order Deleted",
+            message = "The saved order was deleted successfully.",
+            onDismiss = {
+                showSavedOrderDeletedSuccessDialog = false
+                savedOrdersViewModel.clearMessages()
+            }
+        )
+    }
+
+    LaunchedEffect(savedOrdersUiState.successMessage) {
+        if (savedOrdersUiState.successMessage == "Saved order deleted.") {
+            showDeleteSavedOrderDialog = false
+            showSavedOrderDeletedSuccessDialog = true
+
+            if (currentScreen == AppScreen.SavedOrderDetails) {
+                currentScreen = AppScreen.SavedOrders
+            }
+
+            savedOrdersViewModel.loadSavedOrders()
         }
     }
 }

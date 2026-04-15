@@ -26,7 +26,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.oaknroast.frontend.BackHandler.HandleBackPress
 import com.oaknroast.frontend.repository.*
 import com.oaknroast.frontend.ui.AdminTab
-import com.oaknroast.frontend.ui.components.AccountSettings.AccountSettingsSection
 import com.oaknroast.frontend.ui.components.AppBackground
 import com.oaknroast.frontend.ui.screens.account.AccountSettingsScreen
 import com.oaknroast.frontend.ui.screens.admin.analytics.AnalyticsScreen
@@ -39,7 +38,7 @@ import com.oaknroast.frontend.viewmodel.Analytics.AnalyticsViewModelFactory
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModel
 import com.oaknroast.frontend.viewmodel.user.AccountSettingsViewModelFactory
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationApi::class)
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AdminMainScreen(
@@ -58,10 +57,11 @@ fun AdminMainScreen(
     currentUserId: Long?,
     onLogout: () -> Unit,
     onSwitchToCashier: () -> Unit,
+    onHeaderBackActionChange: (((() -> Unit)?) -> Unit)? = null
 ) {
     AppBackground {
         var selectedTab by remember { mutableStateOf(AdminTab.DATA_MANAGEMENT) }
-        var accountSection by remember { mutableStateOf(AccountSettingsSection.MENU) }
+        var dataManagementHeaderBackAction by remember { mutableStateOf<(() -> Unit)?>(null) }
 
         val accountSettingsViewModel: AccountSettingsViewModel = viewModel(
             key = "account_settings_$currentUserId",
@@ -83,9 +83,9 @@ fun AdminMainScreen(
 
         val handleBack = {
             when {
-                selectedTab == AdminTab.ACCOUNT &&
-                        accountSection != AccountSettingsSection.MENU -> {
-                    accountSection = AccountSettingsSection.MENU
+                selectedTab == AdminTab.DATA_MANAGEMENT &&
+                        dataManagementHeaderBackAction != null -> {
+                    dataManagementHeaderBackAction?.invoke()
                 }
 
                 selectedTab != AdminTab.DATA_MANAGEMENT -> {
@@ -97,6 +97,22 @@ fun AdminMainScreen(
         HandleBackPress(
             onBack = handleBack
         )
+
+        DisposableEffect(selectedTab, dataManagementHeaderBackAction) {
+            val backAction: (() -> Unit)? = when {
+                selectedTab == AdminTab.DATA_MANAGEMENT -> dataManagementHeaderBackAction
+                selectedTab != AdminTab.DATA_MANAGEMENT -> {
+                    { selectedTab = AdminTab.DATA_MANAGEMENT }
+                }
+                else -> null
+            }
+
+            onHeaderBackActionChange?.invoke(backAction)
+
+            onDispose {
+                onHeaderBackActionChange?.invoke(null)
+            }
+        }
 
         Scaffold(
             containerColor = Color.Transparent,
@@ -112,10 +128,9 @@ fun AdminMainScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 8.dp),
-                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly,
+                        horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-
                         ModernNavIcon(
                             icon = Icons.Default.Storage,
                             contentDescription = "Data",
@@ -138,7 +153,8 @@ fun AdminMainScreen(
                             selected = selectedTab == AdminTab.ANALYTICS,
                             onClick = {
                                 selectedTab = AdminTab.ANALYTICS
-                                if (analyticsUiState.allAnalytics == null &&
+                                if (
+                                    analyticsUiState.allAnalytics == null &&
                                     analyticsUiState.userAnalytics == null &&
                                     !analyticsUiState.isLoading
                                 ) {
@@ -147,7 +163,6 @@ fun AdminMainScreen(
                             },
                             tint = MaterialTheme.colorScheme.onPrimary
                         )
-
 
                         ModernNavIcon(
                             icon = Icons.Default.Person,
@@ -206,16 +221,19 @@ fun AdminMainScreen(
                     label = "tabAnimation"
                 ) { tab ->
                     when (tab) {
-
                         AdminTab.DATA_MANAGEMENT -> {
                             DataManagementScreen(
                                 menuItemRepository = menuItemRepository,
                                 customizationRepository = customizationRepository,
                                 couponRepository = couponRepository,
                                 userRepository = userRepository,
-                                storeInfoRepository = storeInfoRepository
+                                storeInfoRepository = storeInfoRepository,
+                                onHeaderBackActionChange = { action ->
+                                    dataManagementHeaderBackAction = action
+                                }
                             )
                         }
+
                         AdminTab.NEWS_POST -> {
                             val uiState by newsFeedViewModel.uiState.collectAsState()
                             NewsFeedScreenAdmin(
@@ -223,7 +241,6 @@ fun AdminMainScreen(
                                 onRefresh = { newsFeedViewModel.refresh() },
                                 viewModel = newsFeedViewModel
                             )
-
                         }
 
                         AdminTab.ANALYTICS -> {
@@ -241,8 +258,6 @@ fun AdminMainScreen(
                             )
                         }
 
-
-
                         AdminTab.ACCOUNT -> {
                             AccountSettingsScreen(
                                 viewModel = accountSettingsViewModel,
@@ -256,7 +271,8 @@ fun AdminMainScreen(
                                 savedOrderRepository = savedOrderRepository,
                                 activeOrderViewModel = activeOrderViewModel,
                                 storeInfoRepository = storeInfoRepository,
-                                backupRepository = backupRepository
+                                backupRepository = backupRepository,
+                                onHeaderBackActionChange = onHeaderBackActionChange
                             )
                         }
                     }

@@ -4,21 +4,17 @@ import OrderDTO
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Cancel
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,10 +23,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.text.BodyText
-import com.oaknroast.frontend.ui.components.text.SubtitleText
-import com.oaknroast.frontend.ui.components.text.TitleText
-import com.oaknroast.frontend.ui.theme.*
+import com.oaknroast.frontend.ui.theme.OakOrange
+import com.oaknroast.frontend.ui.theme.OrderCancelled
+import com.oaknroast.frontend.ui.theme.SurfaceWhite
+import com.oaknroast.frontend.ui.theme.TextPrimary
 import com.oaknroast.frontend.utils.formatPickupTime
+
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -48,7 +46,7 @@ fun OngoingOrderBanner(
     val canCancel = status.uppercase() in setOf("PENDING", "PREPARING")
     val canSave = status.uppercase() != "CANCELLED" && !order.isSaved
 
-    val cardShape = RoundedCornerShape(22.dp)
+    val cardShape = RoundedCornerShape(28.dp)
 
     Card(
         modifier = modifier
@@ -56,104 +54,136 @@ fun OngoingOrderBanner(
             .clip(cardShape)
             .clickable(onClick = onViewOrderClick),
         shape = cardShape,
-        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
-        border = BorderStroke(1.5.dp, OakOrange.copy(alpha = 0.18f)),
-        elevation = CardDefaults.cardElevation(0.dp)
+        colors = CardDefaults.cardColors(
+            containerColor = SurfaceWhite
+        ),
+        border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.12f)),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 10.dp
+        )
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 22.dp, vertical = 20.dp),
-            verticalAlignment = Alignment.Top
+                .padding(22.dp)
         ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    TitleText(
-                        text = "Ongoing Order",
-                        color = TextPrimary
-                    )
-                    OrderStatusChip(status = status)
-                }
-
-                HorizontalDivider(
-                    thickness = 1.dp,
-                    color = OakOrange.copy(alpha = 0.08f)
-                )
-
-                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        SubtitleText(
-                            text = "PICKUP",
-                            color = TextSecondary.copy(alpha = 0.5f)
-                        )
-                        TitleText(
-                            text = formattedPickupTime,
-                            color = OakOrange
-                        )
-                    }
-
-                    if (order.finalAmount != null) {
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            SubtitleText(
-                                text = "TOTAL",
-                                color = TextSecondary.copy(alpha = 0.5f)
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.ReceiptLong,
+                                contentDescription = null,
+                                tint = OakOrange,
+                                modifier = Modifier.size(18.dp)
                             )
-                            TitleText(
-                                text = "€${"%.2f".format(order.finalAmount)}",
-                                color = OakOrange
+
+                            Text(
+                                text = "Ongoing Order",
+                                color = TextPrimary,
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontSize = MaterialTheme.typography.titleLarge.fontSize * 0.9f
+                                )
                             )
                         }
+
+                        OrderStatusChip(status = status)
                     }
                 }
-            }
 
-            Spacer(modifier = Modifier.width(16.dp))
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
                 Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(OakOrange.copy(alpha = 0.08f))
-                        .border(
-                            1.5.dp,
-                            OakOrange.copy(alpha = 0.15f),
-                            CircleShape
-                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
                         tint = OakOrange,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
+            }
 
-                if (canSave) {
-                    CircularBannerAction(
-                        onClick = onSaveOrderClick,
-                        enabled = !isSavingOrder && !order.isSaved,
-                        icon = if (order.isSaved) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,
-                        label = if (order.isSaved) "Saved" else "Save",
-                        activeColor = OakOrange
+            Spacer(modifier = Modifier.height(18.dp))
+
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = OakOrange.copy(alpha = 0.08f)
+            )
+
+            Spacer(modifier = Modifier.height(18.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                OrderInfoBlock(
+                    modifier = Modifier.weight(1f),
+                    label = "Pickup",
+                    value = formattedPickupTime,
+                    valueColor = OakOrange
+                )
+
+                if (order.finalAmount != null) {
+                    OrderInfoBlock(
+                        modifier = Modifier.weight(1f),
+                        label = "Total",
+                        value = "€${"%.2f".format(order.finalAmount)}",
+                        valueColor = OakOrange
                     )
                 }
+            }
 
-                if (canCancel) {
-                    CircularBannerAction(
-                        onClick = onCancelOrderClick,
-                        enabled = !isCancelling,
-                        icon = Icons.Outlined.Cancel,
-                        label = if (isCancelling) "..." else "Cancel",
-                        activeColor = OrderCancelled
-                    )
+            if (canSave || canCancel) {
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (canSave) {
+                        BannerActionButton(
+                            modifier = Modifier.weight(1f),
+                            text = if (order.isSaved) {
+                                "Saved"
+                            } else if (isSavingOrder) {
+                                "Saving..."
+                            } else {
+                                "Save order"
+                            },
+                            icon = if (order.isSaved) {
+                                Icons.Outlined.Bookmark
+                            } else {
+                                Icons.Outlined.BookmarkBorder
+                            },
+                            onClick = onSaveOrderClick,
+                            enabled = !isSavingOrder && !order.isSaved,
+                            containerColor = OakOrange.copy(alpha = 0.10f),
+                            contentColor = OakOrange,
+                            borderColor = OakOrange.copy(alpha = 0.14f)
+                        )
+                    }
+
+                    if (canCancel) {
+                        BannerActionButton(
+                            modifier = Modifier.weight(1f),
+                            text = if (isCancelling) "Cancelling..." else "Cancel order",
+                            icon = Icons.Outlined.Cancel,
+                            onClick = onCancelOrderClick,
+                            enabled = !isCancelling,
+                            containerColor = OrderCancelled.copy(alpha = 0.08f),
+                            contentColor = OrderCancelled,
+                            borderColor = OrderCancelled.copy(alpha = 0.14f)
+                        )
+                    }
                 }
             }
         }
@@ -161,42 +191,83 @@ fun OngoingOrderBanner(
 }
 
 @Composable
-private fun CircularBannerAction(
-    onClick: () -> Unit,
-    enabled: Boolean,
-    icon: ImageVector,
+private fun OrderInfoBlock(
     label: String,
-    activeColor: Color
+    value: String,
+    valueColor: Color,
+    modifier: Modifier = Modifier
 ) {
-    val tint = if (enabled) activeColor else Color.Gray
-    val borderColor = if (enabled) activeColor.copy(alpha = 0.15f) else Color.Gray.copy(alpha = 0.15f)
-    val backgroundColor = if (enabled) activeColor.copy(alpha = 0.08f) else Color.Gray.copy(alpha = 0.08f)
-
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .clip(RoundedCornerShape(18.dp))
+            .border(
+                width = 1.dp,
+                color = OakOrange.copy(alpha = 0.12f),
+                shape = RoundedCornerShape(18.dp)
+            )
+            .padding(horizontal = 14.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .background(backgroundColor)
-                .border(1.5.dp, borderColor, CircleShape)
-                .clickable(enabled = enabled, onClick = onClick),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = tint,
-                modifier = Modifier.size(18.dp)
+        Text(
+            text = label.uppercase(),
+            color = Color.Black,
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontSize = MaterialTheme.typography.titleLarge.fontSize * 0.9f
             )
-        }
+        )
 
-        BodyText(
-            text = label,
-            color = tint
+        Text(
+            text = value,
+            color = valueColor,
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontSize = MaterialTheme.typography.titleLarge.fontSize * 0.9f
+            )
         )
     }
 }
 
+@Composable
+private fun BannerActionButton(
+    text: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    enabled: Boolean,
+    containerColor: Color,
+    contentColor: Color,
+    borderColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(enabled = enabled, onClick = onClick),
+        shape = RoundedCornerShape(18.dp),
+        color = if (enabled) containerColor else Color.Gray.copy(alpha = 0.08f),
+        border = BorderStroke(
+            1.dp,
+            if (enabled) borderColor else Color.Gray.copy(alpha = 0.12f)
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 13.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = text,
+                tint = if (enabled) contentColor else Color.Gray,
+                modifier = Modifier.size(18.dp)
+            )
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            BodyText(
+                text = text,
+                color = if (enabled) contentColor else Color.Gray
+            )
+        }
+    }
+}
