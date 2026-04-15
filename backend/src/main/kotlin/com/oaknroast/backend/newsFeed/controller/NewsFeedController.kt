@@ -54,7 +54,7 @@ class NewsFeedController(
     @PutMapping("/newsFeed/{id}")
     fun updatePost(
         @PathVariable id: Long,
-        @RequestBody dto: EditPostDTO,
+        @RequestPart("edits") dto: EditPostDTO,
         @RequestPart("file", required = false) media: MultipartFile?
     ): ResponseEntity<PostDTO> {
         // Abomination created by yours truly (because "simple" oneliners == good)

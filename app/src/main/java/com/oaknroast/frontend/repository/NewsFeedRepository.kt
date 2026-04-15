@@ -10,14 +10,13 @@ import com.oaknroast.frontend.model.NewsFeedDTOs.NewsPostResponse
 import com.oaknroast.frontend.remote.apiservices.NewsFeedApiService
 import com.oaknroast.frontend.remote.safeApiCall
 import com.oaknroast.frontend.remote.safeApiCallUnit
-import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedUiState
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.time.LocalDate
-
+import com.oaknroast.frontend.utils.buildImageUrl
 
 @RequiresApi(Build.VERSION_CODES.O)
 class NewsFeedRepository(
@@ -32,7 +31,7 @@ class NewsFeedRepository(
                     id = post.id,
                     title = post.title,
                     content = post.content,
-                    uri = post.uri,
+                    uri = buildImageUrl(post.mediaURI),
                     createdAt = LocalDate.parse(post.publishDate),
                     lastEditedAt = if (post.lastEditDate.isNullOrEmpty()) null else LocalDate.parse(post.lastEditDate)
                 )
@@ -55,7 +54,7 @@ class NewsFeedRepository(
                         id = post.id,
                         title = post.title,
                         content = post.content,
-                        uri = post.uri,
+                        uri = buildImageUrl(post.mediaURI),
                         createdAt = LocalDate.parse(post.publishDate),
                         lastEditedAt = if (post.lastEditDate.isNullOrEmpty()) null else LocalDate.parse(post.lastEditDate)
                     )
@@ -93,7 +92,7 @@ class NewsFeedRepository(
                         id = post.id,
                         title = post.title,
                         content = post.content,
-                        uri = post.uri,
+                        uri = buildImageUrl(post.mediaURI),
                         createdAt = LocalDate.parse(post.publishDate),
                         lastEditedAt = if (post.lastEditDate.isNullOrEmpty()) null else LocalDate.parse(post.lastEditDate)
                     )
@@ -133,7 +132,7 @@ class NewsFeedRepository(
                         id = post.id,
                         title = post.title,
                         content = post.content,
-                        uri = post.uri,
+                        uri = buildImageUrl(post.mediaURI),
                         createdAt = LocalDate.parse(post.publishDate),
                         lastEditedAt = if (post.lastEditDate.isNullOrEmpty()) null else LocalDate.parse(post.lastEditDate)
                     )
