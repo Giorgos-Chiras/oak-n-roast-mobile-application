@@ -9,9 +9,11 @@ import com.oaknroast.backend.newsFeed.mapper.NewsPostMapper
 import com.oaknroast.backend.newsFeed.model.NewsPost
 import com.oaknroast.backend.newsFeed.repository.NewsPostRepository
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
 
 @Service
+@Transactional
 class NewsPostServiceImpl(
     private val postRepo: NewsPostRepository,
     private val postMapper: NewsPostMapper

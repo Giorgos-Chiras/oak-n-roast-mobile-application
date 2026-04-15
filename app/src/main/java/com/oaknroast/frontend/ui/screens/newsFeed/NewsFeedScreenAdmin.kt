@@ -1,7 +1,7 @@
 package com.oaknroast.frontend.ui.screens.newsFeed
 
-import OakHeader
-import android.net.Uri
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -27,6 +26,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,20 +36,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.oaknroast.frontend.model.CouponDTOs.DTO.CouponDTO
-import com.oaknroast.frontend.model.NewsFeedDTOs.CreateNewsPostDTO
-import com.oaknroast.frontend.ui.components.newsFeed.NewsFeedEntry
 import java.time.LocalDate
 import com.oaknroast.frontend.model.NewsFeedDTOs.NewsPostDTO
 import com.oaknroast.frontend.ui.components.newsFeed.NewsFeedEntryAdmin
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.components.admin.SuccessDialog // Very convenient
-import com.oaknroast.frontend.ui.components.admin.dataManagement.coupon.CouponEditorDialog
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 import com.oaknroast.frontend.ui.components.newsFeed.NewsPostEditorDialog
 import com.oaknroast.frontend.ui.components.text.BodyText
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun NewsFeedScreenAdmin(
     viewModel: NewsFeedViewModel,
@@ -66,16 +63,6 @@ fun NewsFeedScreenAdmin(
     var successDialogTitle by remember { mutableStateOf("") }
     var successDialogMessage by remember { mutableStateOf("") }
 
-    /*
-    TODO: Steal ideas from other parts of the code:
-        -SuccessDialog.kt for success message (CouponManagementScreen.kt elaborates more)
-        -CouponManagementScreen.kt for more inspiration in UI and operation-wise:
-          - "Delete Coupon" AlertDialog UI
-          - Look at how case-handling is done there
-        - NewsFeedModernPopup.kt already stolen for fancy shadow-padding within frame
-        - Make a generic version of EditNewsPostDialog.kt like CouponEditorDialog.kt for both adding
-        and editing posts
-    */
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -171,12 +158,6 @@ fun NewsFeedScreenAdmin(
             }
 
         )
-/*
-        NewsPostEditorDialog(
-
-//        viewModel.editPost(id, title, content, mediaUri, removeMedia)
-        )
-*/
     }
 
     deletingPost?.let { item ->
@@ -212,27 +193,21 @@ fun NewsFeedScreenAdmin(
             initialTitle = "",
             initialContent = "",
             initialURL = "",
-            isSubmitting = viewModel.isSubmitting.value,
+            isSubmitting = viewModel.isSubmitting.collectAsState().value,
             onDismiss = {
                 showCreateDialog = false
             },
-            onConfirm = {title, content, uri, removeMedia ->
+            onConfirm = { title, content, uri, _ ->
                 viewModel.createPost(
                     title = title,
                     content = content,
                     mediaUri = uri
                 )
             }
-
         )
-        /*
-                NewsPostEditorDialog(
-
-                )
-        */
     }
 
-    LaunchedEffect(viewModel.successMessage.value) {
+    LaunchedEffect(viewModel.successMessage) {
         viewModel.successMessage.value?.let { message ->
             editingPost = null // Redundant
             deletingPost = null // Redundant
@@ -242,7 +217,6 @@ fun NewsFeedScreenAdmin(
                 message.contains("deleted", ignoreCase = true) -> "Post Deleted"
                 else -> "Success"
             }
-
             successDialogMessage = message
             showSuccessDialog = true
         }
@@ -255,6 +229,8 @@ fun NewsFeedScreenAdmin(
             onDismiss = {
                 showSuccessDialog = false
                 viewModel.clearMessages()
+                showCreateDialog = false
+                editingPost = null
             }
         )
     }
@@ -262,6 +238,7 @@ fun NewsFeedScreenAdmin(
 
 
 // Preview with sample data
+@RequiresApi(Build.VERSION_CODES.O)
 @Preview(showBackground = true)
 @Composable
 fun NewsFeedScreenAdminPreview() {
