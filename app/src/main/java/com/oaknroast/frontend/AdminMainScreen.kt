@@ -101,9 +101,7 @@ fun AdminMainScreen(
         DisposableEffect(selectedTab, dataManagementHeaderBackAction) {
             val backAction: (() -> Unit)? = when {
                 selectedTab == AdminTab.DATA_MANAGEMENT -> dataManagementHeaderBackAction
-                selectedTab != AdminTab.DATA_MANAGEMENT -> {
-                    { selectedTab = AdminTab.DATA_MANAGEMENT }
-                }
+
                 else -> null
             }
 

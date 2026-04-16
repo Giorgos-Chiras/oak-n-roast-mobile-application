@@ -4,16 +4,25 @@ import OakHeader
 import OrderDTO
 import android.os.Build
 import android.os.Bundle
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.google.android.play.core.appupdate.AppUpdateInfo
+import com.google.android.play.core.appupdate.AppUpdateManager
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.appupdate.AppUpdateOptions
+import com.google.android.play.core.install.InstallStateUpdatedListener
+import com.google.android.play.core.install.model.AppUpdateType
+import com.google.android.play.core.install.model.InstallStatus
+import com.google.android.play.core.install.model.UpdateAvailability
 import com.oaknroast.frontend.model.AuthDTOs.UserRole
 import com.oaknroast.frontend.model.AuthDTOs.toUserRole
 import com.oaknroast.frontend.model.SavedOrderDTOs.SavedOrderDto
@@ -49,17 +58,92 @@ import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoUiState
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModel
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModelFactory
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : ComponentActivity() {
+
+    private lateinit var appUpdateManager: AppUpdateManager
+
+    private val updateLauncher =
+        registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+        }
+
+    private val installStateListener = InstallStateUpdatedListener { state ->
+        if (state.installStatus() == InstallStatus.DOWNLOADED) {
+            appUpdateManager.completeUpdate()
+        }
+    }
+
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        appUpdateManager = AppUpdateManagerFactory.create(this)
+
+        //For FLEXIBLE updates
+        appUpdateManager.registerListener(installStateListener)
+
+        checkForUpdate()
 
         setContent {
             OakNRoastTheme {
                 OakNRoastApp()
             }
         }
+    }
+
+    private fun checkForUpdate() {
+        appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->
+
+            if (info.updateAvailability() != UpdateAvailability.UPDATE_AVAILABLE) return@addOnSuccessListener
+
+            val priority = info.updatePriority()
+
+            when {
+                //IMMEDIATE
+                priority >= 4 && info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE) -> {
+                    startUpdate(info, AppUpdateType.IMMEDIATE)
+                }
+
+                //FLEXIBLE
+                priority in 0..3 && info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) -> {
+                    startUpdate(info, AppUpdateType.FLEXIBLE)
+                }
+
+
+            }
+        }
+    }
+
+    private fun startUpdate(info: AppUpdateInfo, type: Int) {
+        appUpdateManager.startUpdateFlowForResult(
+            info,
+            updateLauncher,
+            AppUpdateOptions.newBuilder(type).build()
+        )
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->
+
+            // Resume immediate update
+            if (info.updateAvailability() ==
+                UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
+            ) {
+                startUpdate(info, AppUpdateType.IMMEDIATE)
+            }
+
+            // If flexible is downloaded then complete it
+            if (info.installStatus() == InstallStatus.DOWNLOADED) {
+                appUpdateManager.completeUpdate()
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        appUpdateManager.unregisterListener(installStateListener)
     }
 }
 
