@@ -108,10 +108,6 @@ fun CashierMainScreen(
                     cashierScanViewModel.clearState()
                     scanFlowScreen = CashierScanFlowScreen.SCAN
                 }
-
-                selectedTab != CashierTab.SCAN -> {
-                    selectedTab = CashierTab.SCAN
-                }
             }
         }
 
@@ -129,10 +125,6 @@ fun CashierMainScreen(
                         cashierScanViewModel.clearState()
                         scanFlowScreen = CashierScanFlowScreen.SCAN
                     }
-                }
-
-                selectedTab != CashierTab.SCAN -> {
-                    { selectedTab = CashierTab.SCAN }
                 }
 
                 else -> null

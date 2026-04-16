@@ -127,7 +127,7 @@ private fun String.toPickupDateTime(): LocalDateTime? {
     val now = LocalDateTime.now()
 
     return when (this) {
-        "ASAP" -> now
+        "ASAP" -> now.plusMinutes(10)
         "15 min" -> now.plusMinutes(15)
         "30 min" -> now.plusMinutes(30)
         "45 min" -> now.plusMinutes(45)
