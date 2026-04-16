@@ -65,8 +65,7 @@ fun BackupCard(
 
                     SubtitleText(
                         text = formatBackupDate(backup.createdAt),
-                        color = MaterialTheme.colorScheme.surface
-                    )
+                        color = Color.Black                    )
 
                     Spacer(modifier = Modifier.height(6.dp))
 

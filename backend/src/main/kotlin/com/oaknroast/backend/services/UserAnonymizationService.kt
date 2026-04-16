@@ -13,7 +13,7 @@ class UserAnonymizationService(
     private val userRepository: UserRepository
 ) {
 
-    @Scheduled(cron = "0 0 3 * * *")
+    @Scheduled(cron = "0 0 3 * * *", zone = "Europe/Nicosia")
     @Transactional
     fun anonymizeDisabledUsers() {
         val cutoff = LocalDateTime.now().minusDays(14)
