@@ -12,12 +12,12 @@ class BackupScheduler(
     private val backupProperties: AppBackupProperties
 ) {
 
-    @Scheduled(cron = "\${app.backup.cron}")
+    @Scheduled(cron = "\${app.backup.cron}", zone = "Europe/Nicosia")
     fun runDailyBackup() {
         backupService.createDailyBackup()
     }
 
-    @Scheduled(cron = "0 30 2 * * *")
+    @Scheduled(cron = "0 30 2 * * *", zone = "Europe/Nicosia")
     fun cleanupOldBackups() {
         backupService.cleanupOldBackups()
     }

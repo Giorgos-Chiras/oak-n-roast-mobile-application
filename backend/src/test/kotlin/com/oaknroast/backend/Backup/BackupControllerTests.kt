@@ -7,11 +7,14 @@ import com.oaknroast.backend.backup.dto.RestoreRequestDto
 import com.oaknroast.backend.backup.enums.BackupStatus
 import com.oaknroast.backend.backup.enums.BackupType
 import com.oaknroast.backend.backup.exceptions.BackupNotFoundException
+import com.oaknroast.backend.backup.exceptions.BackupRestoreException
 import com.oaknroast.backend.backup.service.BackupService
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.mockito.BDDMockito.given
+import org.mockito.BDDMockito.willThrow
+import org.mockito.kotlin.then
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.mock.mockito.MockBean
@@ -143,9 +146,7 @@ class BackupControllerTests {
     }
 
     @Test
-    fun shouldRestoreBackupTest() {
-        given(backupService.restoreBackup(1L)).willReturn(manualBackupDto)
-
+    fun shouldStartRestoreBackupSuccessfully() {
         val request = RestoreRequestDto(backupId = 1L)
 
         val response = restTemplate.exchange(
@@ -158,7 +159,47 @@ class BackupControllerTests {
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(response.body).isNotNull
         assertThat(response.body?.success).isTrue()
-        assertThat(response.body?.message).isEqualTo("Restore completed")
+        assertThat(response.body?.message).isEqualTo("Restore started")
+
+        then(backupService).should().startRestoreBackup(1L)
+        then(backupService).shouldHaveNoMoreInteractions()
+    }
+
+    @Test
+    fun shouldForbidRestoreBackupForNonAdmin() {
+        val request = RestoreRequestDto(backupId = 1L)
+
+        val response = restTemplate.exchange(
+            "/api/backups/restore",
+            HttpMethod.POST,
+            customerEntity(request),
+            String::class.java
+        )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
+
+        then(backupService).shouldHaveNoInteractions()
+    }
+
+    @Test
+    fun shouldReturnServerErrorWhenRestoreIsAlreadyRunning() {
+        willThrow(BackupRestoreException("A restore is already in progress"))
+            .given(backupService)
+            .startRestoreBackup(1L)
+
+        val request = RestoreRequestDto(backupId = 1L)
+
+        val response = restTemplate.exchange(
+            "/api/backups/restore",
+            HttpMethod.POST,
+            adminEntity(request),
+            String::class.java
+        )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR)
+        assertThat(response.body).isEqualTo("A restore is already in progress")
+
+        then(backupService).should().startRestoreBackup(1L)
     }
 
     @Test

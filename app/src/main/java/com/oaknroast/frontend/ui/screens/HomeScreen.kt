@@ -249,7 +249,7 @@ fun EntryCard(
                         imageVector = icon,
                         contentDescription = null,
                         tint = OakOrange,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(28.dp)
                     )
 
                     Spacer(modifier = Modifier.width(10.dp))
@@ -262,7 +262,7 @@ fun EntryCard(
                         text = title,
                         color = TextPrimary,
                         style = MaterialTheme.typography.titleLarge.copy(
-                            fontSize = MaterialTheme.typography.bodyLarge.fontSize
+                            fontSize = MaterialTheme.typography.titleLarge.fontSize * 1.2
                         )
                     )
 

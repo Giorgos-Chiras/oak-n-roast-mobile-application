@@ -3,6 +3,7 @@ package com.oaknroast.backend.backup.controller
 import com.oaknroast.backend.backup.dto.ActionResultDto
 import com.oaknroast.backend.backup.dto.BackupResponseDto
 import com.oaknroast.backend.backup.dto.RestoreRequestDto
+import com.oaknroast.backend.backup.dto.RestoreStatusDto
 import com.oaknroast.backend.backup.exceptions.BackupCreationException
 import com.oaknroast.backend.backup.exceptions.BackupNotFoundException
 import com.oaknroast.backend.backup.exceptions.BackupRestoreException
@@ -38,12 +39,18 @@ class BackupController(
     }
 
     @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/restore/status")
+    fun getRestoreStatus(): RestoreStatusDto {
+        return backupService.getRestoreStatus()
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/restore")
     fun restoreBackup(@RequestBody request: RestoreRequestDto): ActionResultDto {
-        backupService.restoreBackup(request.backupId)
+        backupService.startRestoreBackup(request.backupId)
         return ActionResultDto(
             success = true,
-            message = "Restore completed"
+            message = "Restore started"
         )
     }
 

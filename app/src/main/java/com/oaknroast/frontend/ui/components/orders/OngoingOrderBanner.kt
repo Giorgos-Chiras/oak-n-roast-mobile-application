@@ -85,14 +85,14 @@ fun OngoingOrderBanner(
                                 imageVector = Icons.Outlined.ReceiptLong,
                                 contentDescription = null,
                                 tint = OakOrange,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(28.dp)
                             )
 
                             Text(
                                 text = "Ongoing Order",
                                 color = TextPrimary,
                                 style = MaterialTheme.typography.titleLarge.copy(
-                                    fontSize = MaterialTheme.typography.titleLarge.fontSize * 0.9f
+                                    fontSize = MaterialTheme.typography.titleLarge.fontSize * 1.2
                                 )
                             )
                         }
