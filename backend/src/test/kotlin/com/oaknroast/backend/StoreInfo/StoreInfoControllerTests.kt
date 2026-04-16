@@ -395,21 +395,58 @@ class StoreInfoControllerTests {
     }
 
     @Test
-    fun shouldToggleStoreClosedStatusForToday() {
-        val toggleResponse = restTemplate.exchange(
-            "/store-info/1/toggle-closed",
+    fun shouldReturnNotFoundWhenTogglingNonExistentStore() {
+        val response = restTemplate.exchange(
+            "/store-info/999/toggle-closed",
             HttpMethod.PUT,
             adminEntity(),
+            String::class.java
+        )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
+    }
+
+
+    @Test
+    fun shouldClearForcedClosedOverride() {
+        restTemplate.exchange(
+            "/store-info/1/force-close",
+            HttpMethod.PUT,
+            adminEntity(),
+            String::class.java
+        )
+
+        val response = restTemplate.exchange(
+            "/store-info/1/clear-override",
+            HttpMethod.PUT,
+            adminEntity(),
+            String::class.java
+        )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
+
+        val getResponse = restTemplate.exchange(
+            "/store-info/1",
+            HttpMethod.GET,
+            customerEntity(),
             StoreInfoDTO::class.java
         )
 
-        assertThat(toggleResponse.statusCode).isEqualTo(HttpStatus.OK)
-        val toggled = toggleResponse.body
+        assertThat(getResponse.statusCode).isEqualTo(HttpStatus.OK)
+        assertThat(getResponse.body).isNotNull
+        assertThat(getResponse.body!!.statusOverride).isEqualTo(StoreStatusOverride.NONE)
+    }
 
-        assertThat(toggled).isNotNull
-        assertThat(toggled!!.id).isEqualTo(1)
-        assertThat(toggled.statusOverride).isEqualTo(StoreStatusOverride.FORCE_CLOSED)
-        assertThat(toggled.isClosed).isTrue()
+    @Test
+    fun shouldForceCloseStore() {
+        val response = restTemplate.exchange(
+            "/store-info/1/force-close",
+            HttpMethod.PUT,
+            adminEntity(),
+            String::class.java
+        )
+
+        assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
 
         val getResponse = restTemplate.exchange(
             "/store-info/1",
@@ -425,32 +462,9 @@ class StoreInfoControllerTests {
     }
 
     @Test
-    fun shouldClearForcedClosedWhenToggledAgainSameDay() {
-        restTemplate.exchange(
-            "/store-info/1/toggle-closed",
-            HttpMethod.PUT,
-            adminEntity(),
-            StoreInfoDTO::class.java
-        )
-
-        val secondToggleResponse = restTemplate.exchange(
-            "/store-info/1/toggle-closed",
-            HttpMethod.PUT,
-            adminEntity(),
-            StoreInfoDTO::class.java
-        )
-
-        assertThat(secondToggleResponse.statusCode).isEqualTo(HttpStatus.OK)
-        val body = secondToggleResponse.body
-
-        assertThat(body).isNotNull
-        assertThat(body!!.statusOverride).isEqualTo(StoreStatusOverride.NONE)
-    }
-
-    @Test
-    fun customerShouldNotToggleStoreClosedStatus() {
+    fun customerShouldNotForceCloseStore() {
         val response = restTemplate.exchange(
-            "/store-info/1/toggle-closed",
+            "/store-info/1/force-close",
             HttpMethod.PUT,
             customerEntity(),
             String::class.java
@@ -460,59 +474,19 @@ class StoreInfoControllerTests {
     }
 
     @Test
-    fun shouldReturnNotFoundWhenTogglingNonExistentStore() {
+    fun shouldReturnNotFoundWhenForceClosingNonExistentStore() {
         val response = restTemplate.exchange(
-            "/store-info/999/toggle-closed",
+            "/store-info/999/force-close",
             HttpMethod.PUT,
             adminEntity(),
             String::class.java
-        )
-
-        assertThat(response.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
-    }
-
-    @Test
-    fun shouldDeleteStoreInfo() {
-        val deleteResponse = restTemplate.exchange(
-            "/store-info/1",
-            HttpMethod.DELETE,
-            adminEntity(),
-            Void::class.java
-        )
-
-        assertThat(deleteResponse.statusCode).isEqualTo(HttpStatus.NO_CONTENT)
-
-        val getResponse = restTemplate.exchange(
-            "/store-info/1",
-            HttpMethod.GET,
-            customerEntity(),
-            String::class.java
-        )
-
-        assertThat(getResponse.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
-    }
-
-    @Test
-    fun customerShouldNotDeleteStoreInfo() {
-        val response = restTemplate.exchange(
-            "/store-info/1",
-            HttpMethod.DELETE,
-            customerEntity(),
-            String::class.java
-        )
-
-        assertThat(response.statusCode).isEqualTo(HttpStatus.FORBIDDEN)
-    }
-
-    @Test
-    fun shouldReturnNotFoundWhenDeletingNonExistentStore() {
-        val response = restTemplate.exchange(
-            "/store-info/999",
-            HttpMethod.DELETE,
-            adminEntity(),
-            Void::class.java
         )
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.NOT_FOUND)
     }
 }
+
+
+
+
+

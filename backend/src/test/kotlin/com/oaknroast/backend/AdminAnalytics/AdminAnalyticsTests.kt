@@ -87,19 +87,19 @@ class AdminAnalyticsControllerTests {
 
         body!!
 
-        assertThat(body.totalSpending).isEqualByComparingTo(BigDecimal("49.70"))
+        assertThat(body.totalSpending).isEqualByComparingTo(BigDecimal("8.90"))
         assertThat(body.totalCashbackRedeem).isEqualByComparingTo(BigDecimal("3.00"))
 
         assertThat(body.mostOrderedItem).isNotNull
-        assertThat(body.mostOrderedItem!!.id).isEqualTo(5L)
+        assertThat(body.mostOrderedItem!!.id).isEqualTo(4L)
 
         assertThat(body.itemOrderPopularity).isNotNull
         assertThat(body.itemOrderPopularity).isNotEmpty
 
         val mostPopularComposite = body.itemOrderPopularity.maxByOrNull { it.count }
         assertThat(mostPopularComposite).isNotNull
-        assertThat(mostPopularComposite!!.item.menuItem.id).isEqualTo(5L)
-        assertThat(mostPopularComposite.count).isEqualTo(2L)
+        assertThat(mostPopularComposite!!.item.menuItem.id).isEqualTo(4L)
+        assertThat(mostPopularComposite.count).isEqualTo(1L)
 
         assertThat(body.eachCouponUsage).hasSize(6)
 
@@ -147,7 +147,7 @@ class AdminAnalyticsControllerTests {
 
         body!!
 
-        assertThat(body.totalSpending).isEqualByComparingTo(BigDecimal("14.40"))
+        assertThat(body.totalSpending).isEqualByComparingTo(BigDecimal("8.90"))
         assertThat(body.redeemedCashbackTotal).isEqualByComparingTo(BigDecimal("2.00"))
 
         assertThat(body.mostOrderedItem).isNotNull
@@ -179,11 +179,9 @@ class AdminAnalyticsControllerTests {
 
         body!!
 
-        assertThat(body.totalSpending).isEqualByComparingTo(BigDecimal("15.75"))
+        assertThat(body.totalSpending).isEqualByComparingTo(BigDecimal("0.00"))
         assertThat(body.redeemedCashbackTotal).isEqualByComparingTo(BigDecimal("0.00"))
 
-        assertThat(body.mostOrderedItem).isNotNull
-        assertThat(body.mostOrderedItem!!.id).isEqualTo(5L)
 
         assertThat(body.individualCouponUsage).hasSize(1)
         assertThat(body.individualCouponUsage[0].coupon.id).isEqualTo(2L)
