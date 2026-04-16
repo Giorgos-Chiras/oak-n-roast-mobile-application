@@ -3,6 +3,7 @@ package com.oaknroast.backend.backup.controller
 import com.oaknroast.backend.backup.dto.ActionResultDto
 import com.oaknroast.backend.backup.dto.BackupResponseDto
 import com.oaknroast.backend.backup.dto.RestoreRequestDto
+import com.oaknroast.backend.backup.dto.RestoreStatusDto
 import com.oaknroast.backend.backup.exceptions.BackupCreationException
 import com.oaknroast.backend.backup.exceptions.BackupNotFoundException
 import com.oaknroast.backend.backup.exceptions.BackupRestoreException
@@ -35,6 +36,12 @@ class BackupController(
     @GetMapping("/{id}")
     fun getBackup(@PathVariable id: Long): BackupResponseDto {
         return backupService.getBackup(id)
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/restore/status")
+    fun getRestoreStatus(): RestoreStatusDto {
+        return backupService.getRestoreStatus()
     }
 
     @PreAuthorize("hasRole('ADMIN')")
