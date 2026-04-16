@@ -142,6 +142,7 @@ class BackupServiceImpl(
                 "--user=$username",
                 "--password=$password",
                 "--single-transaction",
+
                 "--quick",
                 "--routines",
                 "--triggers",
