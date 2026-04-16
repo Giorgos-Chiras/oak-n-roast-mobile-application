@@ -60,42 +60,9 @@ class BackupServiceImpl(
         val backup = backupRepository.findById(backupId)
             .orElseThrow { BackupNotFoundException("Backup not found: $backupId") }
 
-        val backupFile = File(backup.filePath)
-        if (!backupFile.exists()) {
-            throw BackupNotFoundException("Backup file not found: ${backup.filePath}")
-        }
+        performRestore(backup)
 
-        val db = parseJdbcUrl(dataSourceProperties.url!!)
-        val username = dataSourceProperties.username!!
-        val password = dataSourceProperties.password!!
-
-        val command = listOf(
-            backupProperties.restoreBinary,
-            "--host=${db.host}",
-            "--port=${db.port}",
-            "--user=$username",
-            "--password=$password",
-            db.database
-        )
-
-        val processBuilder = ProcessBuilder(command)
-        processBuilder.redirectInput(backupFile)
-        processBuilder.redirectErrorStream(true)
-
-        try {
-            val process = processBuilder.start()
-            val output = process.inputStream.bufferedReader().readText()
-            val exitCode = process.waitFor()
-
-            if (exitCode != 0) {
-                throw BackupRestoreException("Restore failed: $output")
-            }
-        } catch (ex: BackupRestoreException) {
-            throw ex
-        } catch (ex: Exception) {
-            throw BackupRestoreException(ex.message ?: "Restore failed")
-        }
-
+        restoreStatus = RestoreStatusDto(RestoreStatus.SUCCESS, "Restore completed")
         return backup.toDto()
     }
 
@@ -106,12 +73,20 @@ class BackupServiceImpl(
             throw BackupRestoreException("A restore is already in progress")
         }
 
+        restoreStatus = RestoreStatusDto(RestoreStatus.IDLE)
         restoreStatus = RestoreStatusDto(RestoreStatus.RUNNING, "Restore in progress")
 
         Thread {
             try {
-                restoreBackupInternal(backupId)
-                restoreStatus = RestoreStatusDto(RestoreStatus.SUCCESS, "Restore completed")
+                val backup = backupRepository.findById(backupId)
+                    .orElseThrow { BackupNotFoundException("Backup not found: $backupId") }
+
+                performRestore(backup)
+
+                restoreStatus = RestoreStatusDto(
+                    RestoreStatus.SUCCESS,
+                    "Restore completed"
+                )
             } catch (ex: Exception) {
                 restoreStatus = RestoreStatusDto(
                     RestoreStatus.FAILED,
@@ -135,7 +110,6 @@ class BackupServiceImpl(
             backupRepository.delete(backup)
         }
     }
-
 
     private fun createBackup(type: BackupType): Backup {
         val cyprusZone = ZoneId.of("Europe/Nicosia")
@@ -163,6 +137,8 @@ class BackupServiceImpl(
             val username = dataSourceProperties.username!!
             val password = dataSourceProperties.password!!
 
+            val backupTableName = resolveBackupTableName()
+
             val command = listOf(
                 backupProperties.dumpBinary,
                 "--host=${db.host}",
@@ -175,6 +151,7 @@ class BackupServiceImpl(
                 "--triggers",
                 "--events",
                 "--hex-blob",
+                "--ignore-table=${db.database}.$backupTableName",
                 db.database
             )
 
@@ -205,10 +182,7 @@ class BackupServiceImpl(
         return backupRepository.save(backup)
     }
 
-    private fun restoreBackupInternal(backupId: Long): BackupResponseDto {
-        val backup = backupRepository.findById(backupId)
-            .orElseThrow { BackupNotFoundException("Backup not found: $backupId") }
-
+    private fun performRestore(backup: Backup) {
         val backupFile = File(backup.filePath)
         if (!backupFile.exists()) {
             throw BackupNotFoundException("Backup file not found: ${backup.filePath}")
@@ -244,8 +218,10 @@ class BackupServiceImpl(
         } catch (ex: Exception) {
             throw BackupRestoreException(ex.message ?: "Restore failed")
         }
+    }
 
-        return backup.toDto()
+    private fun resolveBackupTableName(): String {
+        return "backup"
     }
 
     private fun sha256(bytes: ByteArray): String {
@@ -277,5 +253,4 @@ class BackupServiceImpl(
             database = uri.path.removePrefix("/")
         )
     }
-
 }

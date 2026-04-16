@@ -37,12 +37,27 @@ fun CashierOrderDetailsSheet(
     val status = order.orderStatus.orEmpty()
     var showCancelConfirmation by remember { mutableStateOf(false) }
 
+    var waitingForStatus by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(status) {
+        val current = status.uppercase()
+
+        if (waitingForStatus != null && current == waitingForStatus) {
+            waitingForStatus = null
+        }
+    }
+
+    val isAcceptLoading = waitingForStatus == "PREPARING"
+    val isReadyLoading = waitingForStatus == "READY"
+    val isCompleteLoading = waitingForStatus == "COMPLETED"
+    val isCancelLoading = waitingForStatus == "CANCELLED"
 
     if (showCancelConfirmation) {
         CancelOrderDialog(
             onDismiss = { showCancelConfirmation = false },
             onConfirm = {
                 showCancelConfirmation = false
+                waitingForStatus = "CANCELLED"
                 onCancelClick()
             },
             title = "Cancel order",
@@ -64,9 +79,7 @@ fun CashierOrderDetailsSheet(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        CashierOrderListCard(
-            order = order
-        )
+        CashierOrderListCard(order = order)
 
         Spacer(modifier = Modifier.height(20.dp))
 
@@ -81,9 +94,7 @@ fun CashierOrderDetailsSheet(
         if (order.items.isEmpty()) {
             EmptyStateCard("No items found for this order.")
         } else {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 order.items.forEach { item ->
                     OrderDetailsItemCard(item = item)
                 }
@@ -96,8 +107,13 @@ fun CashierOrderDetailsSheet(
             "PENDING" -> {
                 PrimaryButton(
                     text = "Accept Order",
-                    onClick = onAcceptClick,
-                    containerColor = OrderPreparing
+                    onClick = {
+                        waitingForStatus = "PREPARING"
+                        onAcceptClick()
+                    },
+                    containerColor = OrderPreparing,
+                    isLoading = isAcceptLoading,
+                    enabled = !isAcceptLoading && waitingForStatus == null
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -106,15 +122,22 @@ fun CashierOrderDetailsSheet(
                     text = "Cancel Order",
                     onClick = { showCancelConfirmation = true },
                     containerColor = OrderCancelled,
-                    contentColor = Color.White
+                    contentColor = Color.White,
+                    isLoading = isCancelLoading,
+                    enabled = !isAcceptLoading && !isCancelLoading && waitingForStatus == null
                 )
             }
 
             "PREPARING" -> {
                 PrimaryButton(
                     text = "Mark Ready",
-                    onClick = onReadyClick,
-                    containerColor = OrderReady
+                    onClick = {
+                        waitingForStatus = "READY"
+                        onReadyClick()
+                    },
+                    containerColor = OrderReady,
+                    isLoading = isReadyLoading,
+                    enabled = !isReadyLoading && waitingForStatus == null
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -123,15 +146,22 @@ fun CashierOrderDetailsSheet(
                     text = "Cancel Order",
                     onClick = { showCancelConfirmation = true },
                     containerColor = OrderCancelled,
-                    contentColor = Color.White
+                    contentColor = Color.White,
+                    isLoading = isCancelLoading,
+                    enabled = !isReadyLoading && !isCancelLoading && waitingForStatus == null
                 )
             }
 
             "READY" -> {
                 PrimaryButton(
                     text = "Complete Order",
-                    onClick = onCompleteClick,
-                    containerColor = OrderReady
+                    onClick = {
+                        waitingForStatus = "COMPLETED"
+                        onCompleteClick()
+                    },
+                    containerColor = OrderReady,
+                    isLoading = isCompleteLoading,
+                    enabled = !isCompleteLoading && waitingForStatus == null
                 )
             }
 
