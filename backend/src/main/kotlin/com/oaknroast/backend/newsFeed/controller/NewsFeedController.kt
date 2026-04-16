@@ -22,7 +22,7 @@ class NewsFeedController(
     private val fileStorageService: FileStorageService
 ) {
 
-    @PreAuthorize("hasRole('CUSTOMER')")
+    @PreAuthorize("hasRole('CUSTOMER') OR hasRole('ADMIN')")
     @GetMapping("/newsFeed/{id}")
     fun getNewsFeed(@PathVariable id: Long): ResponseEntity<PostDTO> {
         return ResponseEntity.ok(newsPostService.getNewsPost(id))
