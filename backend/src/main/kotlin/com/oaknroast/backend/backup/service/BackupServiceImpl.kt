@@ -123,6 +123,7 @@ class BackupServiceImpl(
 
         val backupPath = backupDir.resolve(fileName)
 
+
         var backup = Backup(
             type = type,
             status = BackupStatus.RUNNING,
@@ -184,7 +185,9 @@ class BackupServiceImpl(
 
     private fun performRestore(backup: Backup) {
         val backupFile = File(backup.filePath)
-        if (!backupFile.exists()) {
+
+        //Try to find successful backup
+        if (!backupFile.exists() || backup.status!= BackupStatus.SUCCESS) {
             throw BackupNotFoundException("Backup file not found: ${backup.filePath}")
         }
 
@@ -217,6 +220,9 @@ class BackupServiceImpl(
             throw ex
         } catch (ex: Exception) {
             throw BackupRestoreException(ex.message ?: "Restore failed")
+        }
+        finally {
+            backup.status = BackupStatus.SUCCESS
         }
     }
 
