@@ -3,21 +3,23 @@ package com.oaknroast.backend.backup.service
 
 import com.oaknroast.backend.backup.AppBackupProperties
 import com.oaknroast.backend.backup.dto.BackupResponseDto
+import com.oaknroast.backend.backup.dto.RestoreStatusDto
 import com.oaknroast.backend.backup.enums.BackupStatus
 import com.oaknroast.backend.backup.enums.BackupType
+import com.oaknroast.backend.backup.enums.RestoreStatus
 import com.oaknroast.backend.backup.exceptions.BackupNotFoundException
 import com.oaknroast.backend.backup.exceptions.BackupRestoreException
 import com.oaknroast.backend.backup.model.Backup
 import com.oaknroast.backend.backup.repository.BackupRepository
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties
 import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
 import java.io.File
 import java.net.URI
 import java.nio.file.Files
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 @Service
@@ -32,6 +34,9 @@ class BackupServiceImpl(
         val port: Int,
         val database: String
     )
+
+    @Volatile
+    private var restoreStatus: RestoreStatusDto = RestoreStatusDto(RestoreStatus.IDLE)
 
     override fun createManualBackup(): BackupResponseDto {
         return createBackup(BackupType.MANUAL).toDto()
@@ -51,7 +56,6 @@ class BackupServiceImpl(
             .toDto()
     }
 
-    @Transactional
     override fun restoreBackup(backupId: Long): BackupResponseDto {
         val backup = backupRepository.findById(backupId)
             .orElseThrow { BackupNotFoundException("Backup not found: $backupId") }
@@ -95,6 +99,28 @@ class BackupServiceImpl(
         return backup.toDto()
     }
 
+    override fun getRestoreStatus(): RestoreStatusDto = restoreStatus
+
+    override fun startRestoreBackup(backupId: Long) {
+        if (restoreStatus.status == RestoreStatus.RUNNING) {
+            throw BackupRestoreException("A restore is already in progress")
+        }
+
+        restoreStatus = RestoreStatusDto(RestoreStatus.RUNNING, "Restore in progress")
+
+        Thread {
+            try {
+                restoreBackupInternal(backupId)
+                restoreStatus = RestoreStatusDto(RestoreStatus.SUCCESS, "Restore completed")
+            } catch (ex: Exception) {
+                restoreStatus = RestoreStatusDto(
+                    RestoreStatus.FAILED,
+                    ex.message ?: "Restore failed"
+                )
+            }
+        }.start()
+    }
+
     override fun cleanupOldBackups() {
         val cutoff = LocalDateTime.now().minusDays(backupProperties.keepDays)
 
@@ -112,7 +138,9 @@ class BackupServiceImpl(
 
 
     private fun createBackup(type: BackupType): Backup {
-        val timestamp = LocalDateTime.now()
+        val cyprusZone = ZoneId.of("Europe/Nicosia")
+
+        val timestamp = LocalDateTime.now(cyprusZone)
             .format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"))
 
         val fileName = "${type.name.lowercase()}-backup-$timestamp.sql"
@@ -175,6 +203,49 @@ class BackupServiceImpl(
         }
 
         return backupRepository.save(backup)
+    }
+
+    private fun restoreBackupInternal(backupId: Long): BackupResponseDto {
+        val backup = backupRepository.findById(backupId)
+            .orElseThrow { BackupNotFoundException("Backup not found: $backupId") }
+
+        val backupFile = File(backup.filePath)
+        if (!backupFile.exists()) {
+            throw BackupNotFoundException("Backup file not found: ${backup.filePath}")
+        }
+
+        val db = parseJdbcUrl(dataSourceProperties.url!!)
+        val username = dataSourceProperties.username!!
+        val password = dataSourceProperties.password!!
+
+        val command = listOf(
+            backupProperties.restoreBinary,
+            "--host=${db.host}",
+            "--port=${db.port}",
+            "--user=$username",
+            "--password=$password",
+            db.database
+        )
+
+        val processBuilder = ProcessBuilder(command)
+        processBuilder.redirectInput(backupFile)
+        processBuilder.redirectErrorStream(true)
+
+        try {
+            val process = processBuilder.start()
+            val output = process.inputStream.bufferedReader().readText()
+            val exitCode = process.waitFor()
+
+            if (exitCode != 0) {
+                throw BackupRestoreException("Restore failed: $output")
+            }
+        } catch (ex: BackupRestoreException) {
+            throw ex
+        } catch (ex: Exception) {
+            throw BackupRestoreException(ex.message ?: "Restore failed")
+        }
+
+        return backup.toDto()
     }
 
     private fun sha256(bytes: ByteArray): String {

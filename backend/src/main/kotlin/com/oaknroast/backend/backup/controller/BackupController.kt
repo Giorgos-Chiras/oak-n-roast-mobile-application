@@ -40,10 +40,10 @@ class BackupController(
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/restore")
     fun restoreBackup(@RequestBody request: RestoreRequestDto): ActionResultDto {
-        backupService.restoreBackup(request.backupId)
+        backupService.startRestoreBackup(request.backupId)
         return ActionResultDto(
             success = true,
-            message = "Restore completed"
+            message = "Restore started"
         )
     }
 

@@ -1,6 +1,8 @@
 package com.oaknroast.frontend.ui.screens.backup
 
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -28,12 +30,14 @@ import com.oaknroast.frontend.ui.components.admin.SuccessDialog
 import com.oaknroast.frontend.ui.components.admin.backup.BackupCard
 import com.oaknroast.frontend.ui.components.admin.backup.CreateBackupDialog
 import com.oaknroast.frontend.ui.components.admin.backup.RestoreBackupDialog
+import com.oaknroast.frontend.ui.components.admin.backup.RestoreInProgressCard
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.viewmodel.Backup.BackupViewModel
 import com.oaknroast.frontend.viewmodel.Backup.BackupViewModelFactory
 
+@RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
 fun BackupScreen(
@@ -95,6 +99,12 @@ fun BackupScreen(
             ) {
                 TitleText(text = "Backups")
 
+                if (uiState.isRestoring) {
+                    Spacer(modifier = Modifier.height(14.dp))
+                    RestoreInProgressCard(
+                        message = uiState.restoreStatusMessage
+                    )
+                }
             }
 
             if (uiState.errorMessage != null) {
