@@ -138,7 +138,7 @@ class BackupServiceImpl(
             val username = dataSourceProperties.username!!
             val password = dataSourceProperties.password!!
 
-            val backupTableName = resolveBackupTableName()
+            val backupTableName = "backups"
 
             val command = listOf(
                 backupProperties.dumpBinary,
@@ -222,13 +222,11 @@ class BackupServiceImpl(
             throw BackupRestoreException(ex.message ?: "Restore failed")
         }
         finally {
-            backup.status = BackupStatus.SUCCESS
+//            backup.status = BackupStatus.SUCCESS
+//            backupRepository.save(backup)
         }
     }
 
-    private fun resolveBackupTableName(): String {
-        return "backup"
-    }
 
     private fun sha256(bytes: ByteArray): String {
         return MessageDigest.getInstance("SHA-256")
