@@ -8,7 +8,7 @@ import retrofit2.http.Query
 
 interface AppUpdateApiService {
 
-    @GET("/api/app/update-policy")
+    @GET("/app/update-policy")
     suspend fun getUpdatePolicy(
         @Query("platform") platform: String = "android",
         @Query("versionCode") versionCode: Int

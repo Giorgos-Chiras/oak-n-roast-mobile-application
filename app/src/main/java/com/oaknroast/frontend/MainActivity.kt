@@ -2,14 +2,11 @@ package com.oaknroast.frontend
 
 import OakHeader
 import OrderDTO
-import android.app.Activity
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Scaffold
@@ -18,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.android.play.core.install.model.UpdateAvailability
 import com.oaknroast.frontend.model.AppUpdateDto.AppUpdateInfoUi
 import com.oaknroast.frontend.model.AppUpdateDto.UpdateRequirement
 import com.oaknroast.frontend.model.AuthDTOs.UserRole
@@ -50,8 +46,8 @@ import com.oaknroast.frontend.ui.screens.menu.MenuViewModel
 import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedViewModel
 import com.oaknroast.frontend.ui.screens.newsFeed.NewsFeedViewModelFactory
 import com.oaknroast.frontend.ui.theme.OakNRoastTheme
-import com.oaknroast.frontend.utils.InAppUpdateCoordinator
 import com.oaknroast.frontend.utils.getAppVersionCode
+import com.oaknroast.frontend.utils.openUpdateUrl
 import com.oaknroast.frontend.viewmodel.coupon.CouponViewModel
 import com.oaknroast.frontend.viewmodel.coupon.CouponViewModelFactory
 import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersViewModel
@@ -74,11 +70,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun OakNRoastApp() {
     val context = LocalContext.current
-    val activity = context as? Activity
 
     val sessionManager = remember { SessionManager(context) }
     val retrofit = remember { RetrofitClient.create(context) }
@@ -112,14 +108,6 @@ fun OakNRoastApp() {
     val newsFeedRepository = remember { NewsFeedRepository(newsFeedApi) }
     val backupRepository = remember { BackupRepository(backupApi) }
     val appUpdateRepository = remember { AppUpdateRepository(appUpdateApi) }
-
-    val inAppUpdateCoordinator = remember(activity) {
-        activity?.let { InAppUpdateCoordinator(it) }
-    }
-
-    val updateLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartIntentSenderForResult()
-    ) { }
 
     val authViewModel = remember {
         AuthViewModel(
@@ -205,9 +193,6 @@ fun OakNRoastApp() {
     var adminHeaderBackAction by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     var updateUi by remember { mutableStateOf<AppUpdateInfoUi?>(null) }
-    var playUpdateInfo by remember {
-        mutableStateOf<com.google.android.play.core.appupdate.AppUpdateInfo?>(null)
-    }
     var optionalUpdateDismissed by remember { mutableStateOf(false) }
     var hasCheckedForUpdate by remember { mutableStateOf(false) }
     var isCheckingForUpdate by remember { mutableStateOf(true) }
@@ -260,16 +245,9 @@ fun OakNRoastApp() {
         currentScreen = AppScreen.Auth
     }
 
-    fun startBackendDrivenUpdate() {
-        val coordinator = inAppUpdateCoordinator ?: return
-        val info = playUpdateInfo ?: return
-        val ui = updateUi ?: return
-
-        coordinator.launchUpdate(
-            updateInfo = info,
-            requirement = ui.requirement,
-            launcher = updateLauncher
-        )
+    fun openStoreForUpdate() {
+        val url = updateUi?.playStoreUrl ?: return
+        openUpdateUrl(context, url)
     }
 
     LaunchedEffect(activeOrder) {
@@ -280,44 +258,13 @@ fun OakNRoastApp() {
         if (hasCheckedForUpdate) return@LaunchedEffect
         hasCheckedForUpdate = true
 
-        val coordinator = inAppUpdateCoordinator
-        if (coordinator == null) {
-            isCheckingForUpdate = false
-            return@LaunchedEffect
-        }
-
         try {
             val versionCode = getAppVersionCode(context)
-            val backendUpdate = appUpdateRepository.getUpdatePolicy(versionCode)
-
-            if (backendUpdate != null) {
-                coordinator.getPlayUpdateInfo { info ->
-                    playUpdateInfo = info
-                    updateUi = if (info != null) backendUpdate else null
-                    isCheckingForUpdate = false
-                }
-            } else {
-                isCheckingForUpdate = false
-            }
+            updateUi = appUpdateRepository.getUpdatePolicy(versionCode)
         } catch (e: Exception) {
             e.printStackTrace()
+        } finally {
             isCheckingForUpdate = false
-        }
-    }
-
-    LaunchedEffect(updateUi) {
-        val ui = updateUi ?: return@LaunchedEffect
-        if (ui.requirement != UpdateRequirement.REQUIRED) return@LaunchedEffect
-
-        inAppUpdateCoordinator?.getPlayUpdateInfo { info ->
-            if (
-                info != null &&
-                info.updateAvailability() ==
-                UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
-            ) {
-                playUpdateInfo = info
-                startBackendDrivenUpdate()
-            }
         }
     }
 
@@ -347,18 +294,18 @@ fun OakNRoastApp() {
                     SplashScreen(
                         uiState = splashUiState,
                         onRetry = {
-                            if (isCheckingForUpdate || isRequiredUpdate) return@SplashScreen
-
-                            authViewModel.validateSavedSession(
-                                onValid = {
-                                    activeOrderViewModel.loadActiveOrder()
-                                    navigateToHomeForCurrentUser()
-                                },
-                                onInvalid = {
-                                    clearTransientAuthState()
-                                    currentScreen = AppScreen.Auth
-                                }
-                            )
+                            if (!isCheckingForUpdate && !isRequiredUpdate) {
+                                authViewModel.validateSavedSession(
+                                    onValid = {
+                                        activeOrderViewModel.loadActiveOrder()
+                                        navigateToHomeForCurrentUser()
+                                    },
+                                    onInvalid = {
+                                        clearTransientAuthState()
+                                        currentScreen = AppScreen.Auth
+                                    }
+                                )
+                            }
                         },
                         suppressErrorDialog = isRequiredUpdate
                     )
@@ -367,9 +314,9 @@ fun OakNRoastApp() {
                         RequiredUpdateDialog(
                             title = updateUi?.title ?: "Update required",
                             message = updateUi?.message
-                                ?: "Please update the app to continue.",
+                                ?: "Please download the latest version of Oak n' Roast to continue.",
                             onUpdateNow = {
-                                startBackendDrivenUpdate()
+                                openStoreForUpdate()
                             }
                         )
                     }
@@ -771,9 +718,9 @@ fun OakNRoastApp() {
                 OptionalUpdateTopBanner(
                     visible = true,
                     title = updateUi?.title ?: "Update available",
-                    message = updateUi?.message ?: "A new version is available.",
-                    onUpdateClick = {
-                        startBackendDrivenUpdate()
+                    message = updateUi?.message ?: "A new version of Oak n' Roast is available.",
+                    onDownloadClick = {
+                        openStoreForUpdate()
                     },
                     onDismissClick = {
                         optionalUpdateDismissed = true

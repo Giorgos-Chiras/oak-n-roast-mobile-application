@@ -4,7 +4,6 @@ import com.oaknroast.frontend.model.AppUpdateDto.AppUpdateInfoUi
 import com.oaknroast.frontend.model.AppUpdateDto.UpdateRequirement
 import com.oaknroast.frontend.remote.apiservices.AppUpdateApiService
 
-
 class AppUpdateRepository(
     private val api: AppUpdateApiService
 ) {
