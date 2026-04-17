@@ -101,7 +101,7 @@ class AdminAnalyticsControllerTests {
         assertThat(mostPopularComposite!!.item.menuItem.id).isEqualTo(4L)
         assertThat(mostPopularComposite.count).isEqualTo(1L)
 
-        assertThat(body.eachCouponUsage).hasSize(6)
+        assertThat(body.eachCouponUsage).hasSize(2)
 
         val coupon1Usage = body.eachCouponUsage.firstOrNull { it.coupon.id == 1L }
         val coupon2Usage = body.eachCouponUsage.firstOrNull { it.coupon.id == 2L }
@@ -111,22 +111,18 @@ class AdminAnalyticsControllerTests {
         val coupon6Usage = body.eachCouponUsage.firstOrNull { it.coupon.id == 6L }
 
         assertThat(coupon1Usage).isNotNull
-        assertThat(coupon1Usage!!.usageCount).isEqualTo(3L)
+        assertThat(coupon1Usage!!.usageCount).isEqualTo(1L)
 
         assertThat(coupon2Usage).isNotNull
-        assertThat(coupon2Usage!!.usageCount).isEqualTo(3L)
+        assertThat(coupon2Usage!!.usageCount).isEqualTo(1L)
 
-        assertThat(coupon3Usage).isNotNull
-        assertThat(coupon3Usage!!.usageCount).isEqualTo(1L)
+        assertThat(coupon3Usage).isNull()
 
-        assertThat(coupon4Usage).isNotNull
-        assertThat(coupon4Usage!!.usageCount).isEqualTo(1L)
+        assertThat(coupon4Usage).isNull()
 
-        assertThat(coupon5Usage).isNotNull
-        assertThat(coupon5Usage!!.usageCount).isEqualTo(1L)
+        assertThat(coupon5Usage).isNull()
 
-        assertThat(coupon6Usage).isNotNull
-        assertThat(coupon6Usage!!.usageCount).isEqualTo(1L)
+        assertThat(coupon6Usage).isNull()
 
         assertThat(body.mostCommonOrder).isNotNull
         assertThat(body.mostCommonOrder).isNotEmpty

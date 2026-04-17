@@ -6,6 +6,7 @@ import com.oaknroast.backend.cashback.enums.CashbackTransactionType
 import com.oaknroast.backend.cashback.repository.CashbackTransactionRepository
 import com.oaknroast.backend.coupons.model.Coupon
 import com.oaknroast.backend.coupons.repository.CouponTransactionRepository
+import com.oaknroast.backend.coupons.repository.UserCouponRepository
 import com.oaknroast.backend.menu.model.MenuItem
 import com.oaknroast.backend.order.enums.OrderStatus
 import com.oaknroast.backend.order.repository.OrderRepository
@@ -18,6 +19,7 @@ import java.math.BigDecimal
 class AdminAnalyticsServiceImpl(
     private val orderRepository: OrderRepository,
     private val couponTransactionRepository: CouponTransactionRepository,
+    private val userCouponRepository: UserCouponRepository,
     private val cashbackTransactionRepository: CashbackTransactionRepository,
     private val userRepository: UserRepository
 ) : AdminAnalyticsService {
@@ -67,7 +69,7 @@ class AdminAnalyticsServiceImpl(
     override fun getOverallCouponUsage(): List<Pair<Coupon, Long>> {
         val counts = mutableMapOf<Coupon, Long>()
 
-        for (transaction in couponTransactionRepository.findAll()) {
+        for (transaction in userCouponRepository.findAllByRedeemed(true)) {
             counts[transaction.coupon] = (counts[transaction.coupon] ?: 0L) + 1L
         }
 
