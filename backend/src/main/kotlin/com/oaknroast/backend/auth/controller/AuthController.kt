@@ -1,18 +1,14 @@
 package com.oaknroast.backend.auth.controller
 
-import com.oaknroast.backend.auth.DTO.AuthResponse
-import com.oaknroast.backend.auth.DTO.AuthUserDto
-import com.oaknroast.backend.auth.DTO.CheckLoginRequest
-import com.oaknroast.backend.auth.DTO.CheckRegisterRequest
-import com.oaknroast.backend.auth.DTO.LoginRequest
-import com.oaknroast.backend.auth.DTO.RegisterRequest
+
+import com.oaknroast.backend.auth.DTO.*
 import com.oaknroast.backend.services.CurrentUserService
 import com.oaknroast.backend.user.auth.service.AuthService
+import com.oaknroast.backend.user.exception.DuplicateEmailException
+import com.oaknroast.backend.user.exception.DuplicatePhoneNumberException
+import com.oaknroast.backend.user.exception.ErrorResponse
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.*
-
-
-import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.*
 
 @RestController
@@ -42,5 +38,19 @@ class AuthController(
     fun checkRegister(@RequestBody request: CheckRegisterRequest): ResponseEntity<Unit> {
         authService.checkRegister(request)
         return ResponseEntity.ok().build()
+    }
+
+    @ControllerAdvice
+    class AuthControllerHandler() {
+        @ExceptionHandler(DuplicateEmailException::class, DuplicatePhoneNumberException::class)
+        fun handleConflict(ex: RuntimeException): ResponseEntity<ErrorResponse> {
+            return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(
+                    ErrorResponse(
+                        message = ex.message ?: "Duplicate value"
+                    )
+                )
+        }
     }
 }

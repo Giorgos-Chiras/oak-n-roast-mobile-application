@@ -33,9 +33,6 @@ class AuthViewModel(
         uiState = AuthUiState.Idle
     }
 
-    fun clearSplashState() {
-        splashUiState = SplashUiState.Idle
-    }
 
     fun checkLogin(
         phoneNumber: String,
@@ -220,39 +217,6 @@ class AuthViewModel(
         }
     }
 
-    fun loadCurrentUser(
-        onSuccess: (() -> Unit)? = null,
-        onFailure: (() -> Unit)? = null
-    ) {
-        val token = sessionManager.getToken()
-
-        if (token.isNullOrBlank()) {
-            currentUser = null
-            onFailure?.invoke()
-            return
-        }
-
-        viewModelScope.launch {
-            val result = repository.getCurrentUser()
-
-            result.onSuccess { user ->
-                currentUser = user
-
-                sessionManager.saveSession(
-                    token = token,
-                    userId = user.id,
-                    role = user.role
-                )
-
-                onSuccess?.invoke()
-            }.onFailure {
-                currentUser = null
-                sessionManager.clearSession()
-                onFailure?.invoke()
-            }
-        }
-
-    }
 
     fun logout() {
         sessionManager.clearSession()
