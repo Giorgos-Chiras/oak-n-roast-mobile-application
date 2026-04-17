@@ -20,11 +20,11 @@ import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
 import com.oaknroast.frontend.ui.theme.TextSecondary
 import com.oaknroast.frontend.viewmodel.splash.SplashUiState
-
 @Composable
 fun SplashScreen(
     uiState: SplashUiState,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    suppressErrorDialog: Boolean = false
 ) {
     var animationTarget by remember { mutableFloatStateOf(0.8f) }
 
@@ -74,7 +74,7 @@ fun SplashScreen(
         }
     }
 
-    if (uiState is SplashUiState.Error) {
+    if (uiState is SplashUiState.Error && !suppressErrorDialog) {
         AlertDialog(
             onDismissRequest = { },
             title = {
