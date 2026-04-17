@@ -231,10 +231,10 @@ fun AccountSettingsScreen(
                                         subtitle = "Download the help manual",
                                         icon = Icons.Outlined.PictureAsPdf,
                                         onClick = {
-                                            helpPdfUrl = cashierPdf
-                                            helpPdfFileName = "customer-help-guide.pdf"
-                                            helpDialogTitle = "Download Customer Help PDF"
-                                            helpDialogMessage = "This will download the customer help guide PDF to your Downloads folder."
+                                            helpPdfUrl = customerPdf
+                                            helpPdfFileName = "customer-help-manual.pdf"
+                                            helpDialogTitle = "Download Manual PDF"
+                                            helpDialogMessage = "This will download the customer manual PDF to your Downloads folder."
                                             showHelpDownloadDialog = true
                                         }
                                     )
@@ -264,7 +264,7 @@ fun AccountSettingsScreen(
 
                                     AccountSettingsOptionButton(
                                         title = "Backups",
-                                        subtitle = "Create, refresh, and restore system backups",
+                                        subtitle = "Create, and restore system backups",
                                         icon = Icons.Outlined.Storage,
                                         onClick = {
                                             currentSection = AccountSettingsSection.BACKUPS
@@ -284,14 +284,14 @@ fun AccountSettingsScreen(
                                         onClick = {
                                             if (isAdminView) {
                                                 helpPdfUrl = adminPdf
-                                                helpPdfFileName = "admin-help-guide.pdf"
-                                                helpDialogTitle = "Download Admin Help PDF"
-                                                helpDialogMessage = "This will download the admin help guide PDF to your Downloads folder."
+                                                helpPdfFileName = "admin-help-manual.pdf"
+                                                helpDialogTitle = "Download Admin Manual PDF"
+                                                helpDialogMessage = "This will download the admin manual PDF to your Downloads folder."
                                             } else {
                                                 helpPdfUrl = cashierPdf
-                                                helpPdfFileName = "cashier-help-guide.pdf"
-                                                helpDialogTitle = "Download Cashier Help PDF"
-                                                helpDialogMessage = "This will download the cashier help guide PDF to your Downloads folder."
+                                                helpPdfFileName = "cashier-help-manual.pdf"
+                                                helpDialogTitle = "Download Cashier Manual PDF"
+                                                helpDialogMessage = "This will download the cashier manual PDF to your Downloads folder."
                                             }
                                             showHelpDownloadDialog = true
                                         }

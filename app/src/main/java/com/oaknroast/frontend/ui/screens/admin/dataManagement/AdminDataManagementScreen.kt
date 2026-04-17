@@ -49,10 +49,9 @@ fun DataManagementScreen(
     ) {
         when (currentSection) {
             AdminDataManagementSection.HOME -> {
-                AdminDataManagementHome(
-                    onUsersClick = {
-                        currentSection = AdminDataManagementSection.USERS
-                    },
+                AdminDataManagementHome( onStoreInfoClick = {
+                    currentSection = AdminDataManagementSection.STORE_INFO
+                },
                     onMenuItemsClick = {
                         currentSection = AdminDataManagementSection.MENU_ITEMS
                     },
@@ -62,9 +61,9 @@ fun DataManagementScreen(
                     onCouponsClick = {
                         currentSection = AdminDataManagementSection.COUPONS
                     },
-                    onStoreInfoClick = {
-                        currentSection = AdminDataManagementSection.STORE_INFO
-                    }
+                    onUsersClick = {
+                        currentSection = AdminDataManagementSection.USERS
+                    },
                 )
             }
 
