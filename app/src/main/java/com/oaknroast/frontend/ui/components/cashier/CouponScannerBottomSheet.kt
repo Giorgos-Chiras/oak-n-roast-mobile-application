@@ -40,7 +40,7 @@ fun CouponScannerBottomSheet(
             Spacer(modifier = Modifier.height(8.dp))
 
             SubtitleText(
-                text = "Point the camera at the coupon QR code."
+                text = "Point the camera at the QR code."
             )
 
             Spacer(modifier = Modifier.height(20.dp))

@@ -1,18 +1,13 @@
 package com.oaknroast.frontend.ui.components.orders
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
-import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
 import com.oaknroast.frontend.ui.theme.*
 
 @Composable
@@ -25,80 +20,64 @@ fun CancelOrderDialog(
     dismissText: String = "Keep order",
     isSubmitting: Boolean = false
 ) {
-    Dialog(
-        onDismissRequest = { if (!isSubmitting) onDismiss() }
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.9f)
-                .widthIn(max = 420.dp),
-            shape = RoundedCornerShape(28.dp),
-            color = SurfaceWhite,
-            tonalElevation = 0.dp,
-            shadowElevation = 12.dp
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp)
+    AlertDialog(
+        onDismissRequest = {
+            if (!isSubmitting) onDismiss()
+        },
+
+        title = {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimary
+            )
+        },
+
+        text = {
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextSecondary
+            )
+        },
+
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                enabled = !isSubmitting,
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = OrderCancelled,
+                    contentColor = Color.White
+                )
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleLarge,
-                            color = TextPrimary
-                        )
-
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        Text(
-                            text = message,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary
-                        )
-                    }
-
-                    IconButton(
-                        onClick = onDismiss,
-                        enabled = !isSubmitting
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = "Close",
-                            tint = OakOrange
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(22.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    SecondaryButton(
-                        text = dismissText,
-                        onClick = onDismiss,
-                        enabled = !isSubmitting,
-                        modifier = Modifier.weight(1f)
+                if (isSubmitting) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = Color.White
                     )
-
-                    PrimaryButton(
-                        text = if (isSubmitting) "Cancelling..." else confirmText,
-                        onClick = onConfirm,
-                        enabled = !isSubmitting,
-                        modifier = Modifier.weight(1f),
-                        containerColor = OrderCancelled,
-                        contentColor = Color.White
-                    )
+                } else {
+                    Text(confirmText)
                 }
             }
-        }
-    }
+        },
+
+        dismissButton = {
+            OutlinedButton(
+                onClick = onDismiss,
+                enabled = !isSubmitting,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, OakOrange.copy(alpha = 0.35f)),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = OakOrange
+                )
+            ) {
+                Text(dismissText)
+            }
+        },
+
+        shape = RoundedCornerShape(20.dp),
+        containerColor = SurfaceWhite
+    )
 }

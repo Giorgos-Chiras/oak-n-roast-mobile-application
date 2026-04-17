@@ -427,7 +427,7 @@ fun CouponsManagementScreen(
         AlertDialog(
             onDismissRequest = { deletingItem = null },
             containerColor = Color.White,
-            title = { Text("Delete Coupon") },
+            title = { TitleText("Delete Coupon") },
             text = {
                 Text("Are you sure you want to delete ${item.name}?")
             },

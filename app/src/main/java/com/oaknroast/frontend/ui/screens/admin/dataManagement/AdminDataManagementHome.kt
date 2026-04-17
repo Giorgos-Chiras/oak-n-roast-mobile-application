@@ -1,6 +1,9 @@
 package com.oaknroast.frontend.ui.screens.admin.dataManagement
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -24,14 +27,12 @@ internal fun AdminDataManagementHome(
     onStoreInfoClick: () -> Unit
 ) {
     val managementItems = listOf(
-
         AdminManagementCardItem(
             title = "Store Info",
             subtitle = "View and update store information",
             icon = Icons.Default.Store,
             onClick = onStoreInfoClick
         ),
-
         AdminManagementCardItem(
             title = "Menu",
             subtitle = "Create, edit, enable, or remove menu items",
@@ -58,29 +59,33 @@ internal fun AdminDataManagementHome(
         )
     )
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp)
+            .background(MaterialTheme.colorScheme.background),
+        contentPadding = PaddingValues(
+            start = 24.dp,
+            end = 24.dp,
+            top = 24.dp,
+            bottom = 12.dp
+        ),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        TitleText(
-            text = "Data Management",
-        )
+        item {
+            TitleText(
+                text = "Data Management"
+            )
+        }
 
-        SubtitleText(
-            text = "Choose what you want to manage",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp, bottom = 20.dp)
-        )
+        item {
+            SubtitleText(
+                text = "Choose what you want to manage",
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
 
-        LazyColumn(
-            contentPadding = PaddingValues(bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            items(managementItems) { item ->
-                AdminManagementCard(item = item)
-            }
+        items(managementItems) { item ->
+            AdminManagementCard(item = item)
         }
     }
-
 }
