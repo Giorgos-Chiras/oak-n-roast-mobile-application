@@ -17,7 +17,6 @@ class StoreInfoController(
     private val storeInfoService: StoreInfoService
 ) {
 
-    @PreAuthorize("hasAnyRole('CUSTOMER', 'ADMIN')")
     @GetMapping
     fun getStoreInfo(): ResponseEntity<StoreInfoDTO> {
         return try {
