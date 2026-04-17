@@ -38,7 +38,7 @@ import org.springframework.test.context.jdbc.Sql
     ],
     executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
 )
-class SavedOrderControllerTest {
+class SavedOrderControllerTest{
 
     @Autowired
     lateinit var restTemplate: TestRestTemplate
@@ -260,13 +260,15 @@ class SavedOrderControllerTest {
     @Sql(
         scripts = [
             "/sql/clean.sql",
+            "/sql/insert_store_info_always_open.sql",
+
             "/sql/insert_users.sql",
             "/sql/insert_menu_items.sql",
             "/sql/insert_customization_options.sql",
-            "/sql/insert_order.sql",
-            "/sql/insert_order_items.sql",
+            "/sql/insert_order_no_active.sql",
+            "/sql/insert_order_items_no_active.sql",
             "/sql/insert_drink_item_available_customizations.sql",
-            "/sql/insert_saved_order.sql"
+            "/sql/insert_saved_order_no_active.sql"
         ],
         executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
     )
@@ -278,6 +280,7 @@ class SavedOrderControllerTest {
             OrderDTO::class.java
         )
 
+
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         assertThat(response.body).isNotNull
         assertThat(response.body!!.id).isNotNull
@@ -288,13 +291,14 @@ class SavedOrderControllerTest {
     @Sql(
         scripts = [
             "/sql/clean.sql",
+            "/sql/insert_store_info_always_open.sql",
             "/sql/insert_users.sql",
             "/sql/insert_menu_items.sql",
             "/sql/insert_customization_options.sql",
-            "/sql/insert_order.sql",
-            "/sql/insert_order_items.sql",
+            "/sql/insert_order_no_active.sql",
+            "/sql/insert_order_items_no_active.sql",
             "/sql/insert_drink_item_available_customizations.sql",
-            "/sql/insert_saved_order.sql"
+            "/sql/insert_saved_order_no_active.sql"
         ],
         executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD
     )
@@ -305,6 +309,8 @@ class SavedOrderControllerTest {
             customerEntity(),
             OrderDTO::class.java
         )
+
+
 
         assertThat(response.statusCode).isEqualTo(HttpStatus.OK)
         val newOrder = response.body

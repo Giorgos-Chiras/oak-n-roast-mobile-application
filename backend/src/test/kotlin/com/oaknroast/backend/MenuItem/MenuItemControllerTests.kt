@@ -402,37 +402,18 @@ class MenuItemControllerTests {
 
     @Test
     fun shouldUpdateMenuItem() {
-        val updateJson = """
-        {
-          "name": "Updated Orange Juice",
-          "description": "Updated Freshly squeezed Cypriot oranges",
-          "category": "COLD_BEVERAGES",
-          "basePrice": 4.00,
-          "imagePath": null
-        }
-    """.trimIndent()
-
-        val partHeaders = HttpHeaders().apply {
-            contentType = MediaType.APPLICATION_JSON
-        }
-
-        val menuItemPart = HttpEntity(updateJson, partHeaders)
-
-        val body = LinkedMultiValueMap<String, Any>().apply {
-            add("menuItem", menuItemPart)
-        }
-
-        val headers = HttpHeaders().apply {
-            contentType = MediaType.MULTIPART_FORM_DATA
-            setBasicAuth("admin", "admin")
-        }
-
-        val requestEntity = HttpEntity(body, headers)
+        val updateDTO = MenuItemUpdateDTO(
+            name = "Updated Orange Juice",
+            description = "Updated Freshly squeezed Cypriot oranges",
+            category = "COLD_BEVERAGES",
+            basePrice = BigDecimal("4.00"),
+            imagePath = null
+        )
 
         val response = restTemplate.exchange(
             "/admin/menu-items/1",
             HttpMethod.PUT,
-            requestEntity,
+            adminMultipartEntity(updateDTO),
             MenuItemDTO::class.java
         )
 
@@ -482,13 +463,14 @@ class MenuItemControllerTests {
         val response = restTemplate.exchange(
             "/admin/menu-items/1",
             HttpMethod.PUT,
-            adminEntity(updateDTO),
+            adminMultipartEntity(updateDTO),
             MenuItemDTO::class.java
         )
 
         assertEquals(HttpStatus.OK, response.statusCode)
         val updatedItem = response.body
 
+        assertThat(updatedItem).isNotNull
         assertThat(updatedItem!!.id).isEqualTo(1L)
         assertThat(updatedItem.name).isEqualTo("Fresh Orange Juice")
         assertThat(updatedItem.description).isEqualTo("Freshly squeezed Cypriot oranges")
@@ -496,8 +478,7 @@ class MenuItemControllerTests {
         assertThat(updatedItem.basePrice).isEqualByComparingTo("3.50")
         assertThat(updatedItem.type).isEqualTo("DRINK_ITEM")
         assertThat(updatedItem.customization.size).isEqualTo(2)
-        assertThat(updatedItem.customization).contains("SUGAR")
-        assertThat(updatedItem.customization).contains("OTHER")
+        assertThat(updatedItem.customization).contains("SUGAR", "OTHER")
     }
 
     @Test
@@ -513,7 +494,7 @@ class MenuItemControllerTests {
         val response = restTemplate.exchange(
             "/admin/menu-items/1",
             HttpMethod.PUT,
-            adminEntity(emptyNameDTO),
+            adminMultipartEntity(emptyNameDTO),
             String::class.java
         )
         assertEquals(HttpStatus.BAD_REQUEST, response.statusCode)
@@ -525,6 +506,7 @@ class MenuItemControllerTests {
             MenuItemDTO::class.java
         )
         val item = itemResponse.body
+        assertThat(item).isNotNull
         assertThat(item!!.id).isEqualTo(1L)
         assertThat(item.type).isEqualTo("DRINK_ITEM")
         assertThat(item.basePrice).isEqualByComparingTo("3.50")
@@ -546,7 +528,7 @@ class MenuItemControllerTests {
         val response = restTemplate.exchange(
             "/admin/menu-items/1",
             HttpMethod.PUT,
-            adminEntity(negativePriceDTO),
+            adminMultipartEntity(negativePriceDTO),
             String::class.java
         )
         assertEquals(HttpStatus.BAD_REQUEST, response.statusCode)
@@ -579,7 +561,7 @@ class MenuItemControllerTests {
         val response = restTemplate.exchange(
             "/admin/menu-items/1",
             HttpMethod.PUT,
-            adminEntity(invalidCategoryDTO),
+            adminMultipartEntity(invalidCategoryDTO),
             String::class.java
         )
 
@@ -613,7 +595,7 @@ class MenuItemControllerTests {
         val response = restTemplate.exchange(
             "/admin/menu-items/999",
             HttpMethod.PUT,
-            adminEntity(invalidCategoryDTO),
+            adminMultipartEntity(invalidCategoryDTO),
             String::class.java
         )
 

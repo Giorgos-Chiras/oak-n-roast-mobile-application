@@ -1,6 +1,5 @@
 package com.oaknroast.backend.order.validator
 
-import com.oaknroast.backend.order.exception.InvalidPickupTimeException
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 
@@ -18,6 +17,5 @@ class OrderValidator {
 //            }
 //        }
 
-        //TODO: Add validation for store hours
     }
 }

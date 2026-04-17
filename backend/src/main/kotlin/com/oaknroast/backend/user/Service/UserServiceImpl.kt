@@ -131,9 +131,16 @@ class UserServiceImpl(
 
     @Transactional(readOnly = true)
     override fun getUserByPhoneNumber(phoneNumber: String): UserResponse {
-        val normalizedPhoneNumber = phoneNumber.trim()
+        var normalizedPhoneNumber = phoneNumber.trim()
+
         if (normalizedPhoneNumber.isBlank()) {
             throw IllegalArgumentException("Phone number is required")
+        }
+
+        if (normalizedPhoneNumber.startsWith("00")) {
+            normalizedPhoneNumber = "+" + normalizedPhoneNumber.removePrefix("00")
+        } else if (!normalizedPhoneNumber.startsWith("+")) {
+            normalizedPhoneNumber = "+$normalizedPhoneNumber"
         }
 
         val user = userRepository.findByPhoneNumber(normalizedPhoneNumber)
@@ -146,9 +153,14 @@ class UserServiceImpl(
 
     @Transactional(readOnly = true)
     override fun userExistsByPhoneNumber(phoneNumber: String): UserExistsResponse {
-        val normalizedPhoneNumber = phoneNumber.trim()
+        var normalizedPhoneNumber = phoneNumber.trim()
+
         if (normalizedPhoneNumber.isBlank()) {
             throw IllegalArgumentException("Phone number is required")
+        }
+
+        if (!normalizedPhoneNumber.startsWith("+")) {
+            normalizedPhoneNumber = "+$normalizedPhoneNumber"
         }
 
         return UserExistsResponse(
