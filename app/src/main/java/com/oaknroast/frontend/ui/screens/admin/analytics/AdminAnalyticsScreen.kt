@@ -296,7 +296,6 @@ fun AnalyticsScreen(
         }
     }
 }
-
 @Composable
 private fun AnalyticsControlsCard(
     phoneNumber: String,
@@ -325,13 +324,13 @@ private fun AnalyticsControlsCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // — All Users —
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = "All Users",
                     style = MaterialTheme.typography.labelMedium,
                     color = TextPrimary.copy(alpha = 0.5f)
                 )
+
                 PrimaryButton(
                     text = if (isLoading) "Loading..." else "Load All Analytics",
                     onClick = onLoadAllAnalytics,
@@ -341,7 +340,6 @@ private fun AnalyticsControlsCard(
 
             HorizontalDivider(color = OakOrange.copy(alpha = 0.08f))
 
-            // — Specific User —
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = "Specific User",
@@ -351,19 +349,22 @@ private fun AnalyticsControlsCard(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalAlignment = Alignment.Top
                 ) {
                     CountryCodeDropdown(
                         selectedCountry = selectedCountry,
                         options = countryOptions,
                         onCountrySelected = onCountryChange,
-                        modifier = Modifier.width(112.dp)
+                        modifier = Modifier
+                            .width(128.dp)
+                            .padding(top = 8.dp)
                     )
+
+                    Spacer(modifier = Modifier.width(12.dp))
 
                     NumberTextField(
                         value = phoneNumber,
-                        onValueChange = onPhoneNumberChange,
+                        onValueChange = { onPhoneNumberChange(it.filter(Char::isDigit)) },
                         label = "Phone number",
                         placeholder = "Enter phone number",
                         modifier = Modifier.weight(1f)
