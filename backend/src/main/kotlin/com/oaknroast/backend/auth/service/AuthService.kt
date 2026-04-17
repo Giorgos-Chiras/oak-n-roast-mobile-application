@@ -142,11 +142,11 @@ class AuthService(
         }
 
         if (userRepository.existsByPhoneNumber(phoneNumber)) {
-            throw IllegalArgumentException("Phone number already registered")
+            throw DuplicateEmailException("Phone number already registered")
         }
 
         if (userRepository.existsByEmail(email)) {
-            throw IllegalArgumentException("Email already registered")
+            throw DuplicatePhoneNumberException("Email already registered")
         }
     }
 }
