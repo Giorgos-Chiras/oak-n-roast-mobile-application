@@ -54,7 +54,6 @@ class UserController(
         return ResponseEntity.ok(userService.getUserByPhoneNumber(phoneNumber))
     }
 
-    @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER','ADMIN')")
     @GetMapping("/exists/phone")
     fun existsByPhoneNumber(
         @RequestParam phoneNumber: String
@@ -62,7 +61,6 @@ class UserController(
         return ResponseEntity.ok(userService.userExistsByPhoneNumber(phoneNumber))
     }
 
-    @PreAuthorize("hasAnyRole('CUSTOMER','CASHIER','ADMIN')")
     @GetMapping("/exists/email")
     fun existsByEmail(
         @RequestParam email: String
