@@ -15,3 +15,11 @@ app:
     keep-days: 7
     dump-binary: mariadb-dump
     restore-binary: mariadb
+
+  update:
+    android:
+      latest-version-code: 25
+      minimum-required-version-code: 23
+      title: Update available
+      message: A new version of Oak N Roast is available.
+      play-store-url: "market://details?id=com.yourpackage.oaknroast"

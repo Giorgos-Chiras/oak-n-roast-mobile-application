@@ -15,7 +15,6 @@ class AuthRepository(
 ) {
 
     private fun mapAuthError(raw: String?): String {
-        Log.d("mapAuthError", raw.toString())
 
         if (raw.isNullOrBlank()) {
             return "Something went wrong. Please try again."
@@ -27,7 +26,6 @@ class AuthRepository(
             raw
         }
 
-        Log.d("mapAuthError", message)
 
         return when {
             message.contains("phone number already", ignoreCase = true) ->
