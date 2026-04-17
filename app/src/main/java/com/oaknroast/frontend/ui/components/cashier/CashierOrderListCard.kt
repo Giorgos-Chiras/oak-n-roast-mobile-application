@@ -157,7 +157,7 @@ fun CashierOrderListCard(
                         text = when (order.orderStatus?.uppercase()) {
                             "CANCELLED" -> "Order has been cancelled"
                             "COMPLETED" -> "Order completed"
-                            else -> formatPickupTime(order.pickupTime)
+                            else -> "Pickup Time: "+ formatPickupTime(order.pickupTime)
                         },
                         color = TextPrimary,
                         modifier = Modifier.weight(1f)

@@ -130,7 +130,7 @@ class CheckoutViewModel(
             "In 30 min" -> now.plusMinutes(30)
             "In 45 min" -> now.plusMinutes(45)
             "In 1 hour" -> now.plusHours(1)
-            "ASAP", null -> now
+            "ASAP", null -> now.plusMinutes(10)
             else -> now
         }
 

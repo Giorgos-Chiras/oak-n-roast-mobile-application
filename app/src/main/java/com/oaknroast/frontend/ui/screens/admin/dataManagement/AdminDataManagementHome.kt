@@ -24,12 +24,14 @@ internal fun AdminDataManagementHome(
     onStoreInfoClick: () -> Unit
 ) {
     val managementItems = listOf(
+
         AdminManagementCardItem(
-            title = "Users",
-            subtitle = "View, edit, and manage customer accounts",
-            icon = Icons.Default.People,
-            onClick = onUsersClick
+            title = "Store Info",
+            subtitle = "View and update store information",
+            icon = Icons.Default.Store,
+            onClick = onStoreInfoClick
         ),
+
         AdminManagementCardItem(
             title = "Menu",
             subtitle = "Create, edit, enable, or remove menu items",
@@ -49,10 +51,10 @@ internal fun AdminDataManagementHome(
             onClick = onCouponsClick
         ),
         AdminManagementCardItem(
-            title = "Store Info",
-            subtitle = "View and update store information",
-            icon = Icons.Default.Store,
-            onClick = onStoreInfoClick
+            title = "Users",
+            subtitle = "View, edit, and manage customer accounts",
+            icon = Icons.Default.People,
+            onClick = onUsersClick
         )
     )
 

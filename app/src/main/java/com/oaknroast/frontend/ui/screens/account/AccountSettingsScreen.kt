@@ -300,6 +300,24 @@ fun AccountSettingsScreen(
                                     Spacer(modifier = Modifier.height(12.dp))
                                 }
 
+                                if (user.role.equals("CASHIER", ignoreCase = true)) {
+                                    AccountSettingsOptionButton(
+                                        title = "Help",
+                                        subtitle = "Download the cashier manual",
+                                        icon = Icons.Outlined.PictureAsPdf,
+                                        onClick = {
+                                            helpPdfUrl = cashierPdf
+                                            helpPdfFileName = "cashier-help-manual.pdf"
+                                            helpDialogTitle = "Download Cashier Manual PDF"
+                                            helpDialogMessage =
+                                                "This will download the cashier manual PDF to your Downloads folder."
+                                            showHelpDownloadDialog = true
+                                        }
+                                    )
+
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                }
+
                                 AccountSettingsOptionButton(
                                     title = "Logout",
                                     subtitle = "Sign out of your account",
