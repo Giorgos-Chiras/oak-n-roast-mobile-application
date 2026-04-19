@@ -1,5 +1,6 @@
-package com.oaknroast.frontend.ui.components.admin.dataManagement.storeInfo
 
+package com.oaknroast.frontend.ui.components.admin.dataManagement.storeInfo
+import android.annotation.SuppressLint
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
@@ -15,16 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.oaknroast.frontend.ui.components.ModernSectionCard
 import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.buttons.SecondaryButton
-import com.oaknroast.frontend.ui.components.text.NumberTextField
-import com.oaknroast.frontend.ui.components.text.SubtitleText
-import com.oaknroast.frontend.ui.components.text.TextField
-import com.oaknroast.frontend.ui.components.text.TitleText
+import com.oaknroast.frontend.ui.components.text.*
 import com.oaknroast.frontend.ui.theme.OakOrange
-import com.oaknroast.frontend.ui.components.storeInfo.OpeningHoursPickerRow
-
+import java.math.BigDecimal
+import java.time.LocalTime
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -66,6 +65,10 @@ fun StoreInfoEditorDialog(
 
     var localValidationMessage by remember { mutableStateOf<String?>(null) }
 
+    var pickerTarget by remember { mutableStateOf<TimePickerTarget?>(null) }
+    var pickerHour by remember { mutableIntStateOf(9) }
+    var pickerMinute by remember { mutableIntStateOf(0) }
+
     LaunchedEffect(
         initialAddress,
         initialOpeningHours,
@@ -79,21 +82,28 @@ fun StoreInfoEditorDialog(
         emailAddress = initialEmailAddress
 
         val parsed = parseOpeningHoursStructured(initialOpeningHours)
-
         monFriClosed = parsed.monFri.isClosed
         monFriOpen = parsed.monFri.openTime
         monFriClose = parsed.monFri.closeTime
-
         saturdayClosed = parsed.saturday.isClosed
         saturdayOpen = parsed.saturday.openTime
         saturdayClose = parsed.saturday.closeTime
-
         sundayClosed = parsed.sunday.isClosed
         sundayOpen = parsed.sunday.openTime
         sundayClose = parsed.sunday.closeTime
     }
 
-    Dialog(onDismissRequest = onDismiss) {
+    fun openTimePicker(target: TimePickerTarget, currentValue: String) {
+        val parsed = runCatching { LocalTime.parse(currentValue) }.getOrNull()
+        pickerHour = parsed?.hour ?: 9
+        pickerMinute = parsed?.minute ?: 0
+        pickerTarget = target
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = true)
+    ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
@@ -175,7 +185,7 @@ fun StoreInfoEditorDialog(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 ModernSectionCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         TitleText(text = "Opening Hours")
                         SubtitleText(text = "Choose times or mark a day group as closed")
 
@@ -188,13 +198,11 @@ fun StoreInfoEditorDialog(
                             },
                             openTime = monFriOpen,
                             closeTime = monFriClose,
-                            onOpenTimeChange = {
-                                monFriOpen = it
-                                localValidationMessage = null
+                            onOpenTimeClick = {
+                                openTimePicker(TimePickerTarget.MonFriOpen, monFriOpen)
                             },
-                            onCloseTimeChange = {
-                                monFriClose = it
-                                localValidationMessage = null
+                            onCloseTimeClick = {
+                                openTimePicker(TimePickerTarget.MonFriClose, monFriClose)
                             }
                         )
 
@@ -207,13 +215,11 @@ fun StoreInfoEditorDialog(
                             },
                             openTime = saturdayOpen,
                             closeTime = saturdayClose,
-                            onOpenTimeChange = {
-                                saturdayOpen = it
-                                localValidationMessage = null
+                            onOpenTimeClick = {
+                                openTimePicker(TimePickerTarget.SaturdayOpen, saturdayOpen)
                             },
-                            onCloseTimeChange = {
-                                saturdayClose = it
-                                localValidationMessage = null
+                            onCloseTimeClick = {
+                                openTimePicker(TimePickerTarget.SaturdayClose, saturdayClose)
                             }
                         )
 
@@ -226,13 +232,11 @@ fun StoreInfoEditorDialog(
                             },
                             openTime = sundayOpen,
                             closeTime = sundayClose,
-                            onOpenTimeChange = {
-                                sundayOpen = it
-                                localValidationMessage = null
+                            onOpenTimeClick = {
+                                openTimePicker(TimePickerTarget.SundayOpen, sundayOpen)
                             },
-                            onCloseTimeChange = {
-                                sundayClose = it
-                                localValidationMessage = null
+                            onCloseTimeClick = {
+                                openTimePicker(TimePickerTarget.SundayClose, sundayClose)
                             }
                         )
                     }
@@ -271,8 +275,8 @@ fun StoreInfoEditorDialog(
                                 phoneNumber.isBlank() -> "Phone number is required"
                                 emailAddress.isBlank() -> "Email address is required"
                                 parsedCashback == null -> "Please enter a valid cashback rate"
-                                parsedCashback < java.math.BigDecimal.ZERO -> "Cashback rate cannot be negative"
-                                parsedCashback > java.math.BigDecimal("100") -> "Cashback rate cannot exceed 100"
+                                parsedCashback < BigDecimal.ZERO -> "Cashback rate cannot be negative"
+                                parsedCashback > BigDecimal("100") -> "Cashback rate cannot exceed 100"
                                 !monFriClosed && !isValidTimeOrder(monFriOpen, monFriClose) ->
                                     "Mon - Fri closing time must be after opening time"
                                 !saturdayClosed && !isValidTimeOrder(saturdayOpen, saturdayClose) ->
@@ -283,21 +287,19 @@ fun StoreInfoEditorDialog(
                             }
 
                             if (localValidationMessage == null) {
-                                val formattedOpeningHours = buildOpeningHoursString(
-                                    monFriClosed = monFriClosed,
-                                    monFriOpen = monFriOpen,
-                                    monFriClose = monFriClose,
-                                    saturdayClosed = saturdayClosed,
-                                    saturdayOpen = saturdayOpen,
-                                    saturdayClose = saturdayClose,
-                                    sundayClosed = sundayClosed,
-                                    sundayOpen = sundayOpen,
-                                    sundayClose = sundayClose
-                                )
-
                                 onConfirm(
                                     address.trim(),
-                                    formattedOpeningHours,
+                                    buildOpeningHoursString(
+                                        monFriClosed = monFriClosed,
+                                        monFriOpen = monFriOpen,
+                                        monFriClose = monFriClose,
+                                        saturdayClosed = saturdayClosed,
+                                        saturdayOpen = saturdayOpen,
+                                        saturdayClose = saturdayClose,
+                                        sundayClosed = sundayClosed,
+                                        sundayOpen = sundayOpen,
+                                        sundayClose = sundayClose
+                                    ),
                                     cashbackRate.trim(),
                                     phoneNumber.trim(),
                                     emailAddress.trim()
@@ -310,7 +312,244 @@ fun StoreInfoEditorDialog(
             }
         }
     }
+
+    pickerTarget?.let { target ->
+        OakTimeInputDialog(
+            initialHour = pickerHour,
+            initialMinute = pickerMinute,
+            onDismiss = { pickerTarget = null },
+            onConfirm = { formatted ->
+                when (target) {
+                    TimePickerTarget.MonFriOpen -> monFriOpen = formatted
+                    TimePickerTarget.MonFriClose -> monFriClose = formatted
+                    TimePickerTarget.SaturdayOpen -> saturdayOpen = formatted
+                    TimePickerTarget.SaturdayClose -> saturdayClose = formatted
+                    TimePickerTarget.SundayOpen -> sundayOpen = formatted
+                    TimePickerTarget.SundayClose -> sundayClose = formatted
+                }
+                localValidationMessage = null
+                pickerTarget = null
+            }
+        )
+    }
 }
+
+private enum class TimePickerTarget {
+    MonFriOpen,
+    MonFriClose,
+    SaturdayOpen,
+    SaturdayClose,
+    SundayOpen,
+    SundayClose
+}
+
+@Composable
+fun OpeningHoursPickerRow(
+    label: String,
+    isClosed: Boolean,
+    onClosedChange: (Boolean) -> Unit,
+    openTime: String,
+    closeTime: String,
+    onOpenTimeClick: () -> Unit,
+    onCloseTimeClick: () -> Unit
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TitleText(
+                text = label,
+                modifier = Modifier.weight(1f)
+            )
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SubtitleText(text = "Closed")
+                Spacer(modifier = Modifier.width(6.dp))
+
+                Switch(
+                    checked = isClosed,
+                    onCheckedChange = onClosedChange,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Color.White,
+                        checkedTrackColor = OakOrange,
+                        uncheckedThumbColor = Color.White,
+                        uncheckedTrackColor = Color(0xFFBDBDBD),
+                        checkedBorderColor = Color.Transparent,
+                        uncheckedBorderColor = Color.Transparent
+                    )
+                )
+            }
+        }
+
+        if (!isClosed) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                TimePickerCard(
+                    label = "Opens",
+                    time = openTime,
+                    modifier = Modifier.weight(1f),
+                    onClick = onOpenTimeClick
+                )
+
+                TimePickerCard(
+                    label = "Closes",
+                    time = closeTime,
+                    modifier = Modifier.weight(1f),
+                    onClick = onCloseTimeClick
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimePickerCard(
+    label: String,
+    time: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant
+        ),
+        onClick = onClick
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            BodyText(
+                text = label,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
+            TitleText(
+                text = time,
+                style = MaterialTheme.typography.titleLarge
+            )
+        }
+    }
+}
+
+@SuppressLint("DefaultLocale")
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun OakTimeInputDialog(
+    initialHour: Int,
+    initialMinute: Int,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit
+) {
+    val timeState = rememberTimePickerState(
+        initialHour = initialHour,
+        initialMinute = initialMinute,
+        is24Hour = true
+    )
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = Color.White,
+            shadowElevation = 12.dp
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp)
+            ) {
+                TitleText(
+                    text = "Select Time",
+                    color = OakOrange
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                SubtitleText(
+                    text = "Enter a time for this schedule",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp)
+                    ) {
+                        CompositionLocalProvider(
+                            LocalTextStyle provides MaterialTheme.typography.bodyLarge
+                        ) {
+                            TimeInput(
+                                state = timeState,
+                                colors = TimePickerDefaults.colors(
+                                    clockDialColor = Color.White,
+                                    selectorColor = OakOrange,
+                                    containerColor = Color.White,
+                                    periodSelectorSelectedContainerColor = OakOrange,
+                                    periodSelectorUnselectedContainerColor = Color.White,
+                                    timeSelectorSelectedContainerColor = OakOrange,
+                                    timeSelectorUnselectedContainerColor = Color.White,
+                                    timeSelectorSelectedContentColor = Color.White,
+                                    timeSelectorUnselectedContentColor = MaterialTheme.colorScheme.onSurface
+                                )
+                            )
+                        }                    }
+                }
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    SecondaryButton(
+                        text = "Cancel",
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    PrimaryButton(
+                        text = "Confirm",
+                        onClick = {
+                            onConfirm(
+                                String.format(
+                                    "%02d:%02d",
+                                    timeState.hour,
+                                    timeState.minute
+                                )
+                            )
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+    }
+}
+
 private data class DayHours(
     val isClosed: Boolean,
     val openTime: String,
@@ -333,9 +572,11 @@ private fun parseOpeningHoursStructured(value: String): ParsedOpeningHours {
             part.startsWith("Mon-Fri", ignoreCase = true) -> {
                 monFri = parseSingleDayHours(part.removePrefix("Mon-Fri").trim())
             }
+
             part.startsWith("Sat", ignoreCase = true) -> {
                 saturday = parseSingleDayHours(part.removePrefix("Sat").trim())
             }
+
             part.startsWith("Sun", ignoreCase = true) -> {
                 sunday = parseSingleDayHours(part.removePrefix("Sun").trim())
             }
@@ -412,16 +653,9 @@ private fun normalizeHours(value: String): String {
     return value.trim().replace(" ", "")
 }
 
-private fun parseHourMinute(value: String): Pair<Int, Int> {
-    val parts = value.split(":")
-    val hour = parts.getOrNull(0)?.toIntOrNull() ?: 0
-    val minute = parts.getOrNull(1)?.toIntOrNull() ?: 0
-    return hour to minute
-}
-
 @RequiresApi(Build.VERSION_CODES.O)
 private fun isValidTimeOrder(openTime: String, closeTime: String): Boolean {
-    val open = java.time.LocalTime.parse(openTime)
-    val close = java.time.LocalTime.parse(closeTime)
+    val open = LocalTime.parse(openTime)
+    val close = LocalTime.parse(closeTime)
     return close.isAfter(open)
 }

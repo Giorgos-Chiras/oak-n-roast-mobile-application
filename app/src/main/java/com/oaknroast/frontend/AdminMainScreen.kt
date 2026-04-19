@@ -233,11 +233,9 @@ fun AdminMainScreen(
                         }
 
                         AdminTab.NEWS_POST -> {
-                            val uiState by newsFeedViewModel.uiState.collectAsState()
                             NewsFeedScreenAdmin(
-                                uiState = uiState,
-                                onRefresh = { newsFeedViewModel.refresh() },
-                                viewModel = newsFeedViewModel
+                                viewModel = newsFeedViewModel,
+                                onRefresh = { newsFeedViewModel.refresh() }
                             )
                         }
 
