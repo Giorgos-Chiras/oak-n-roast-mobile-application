@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.model.StoreInfoDTOs.StoreInfoDTO
+import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.TextSecondary
@@ -22,6 +23,26 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+
+@RequiresApi(Build.VERSION_CODES.O)
+private val CyprusZone: ZoneId = ZoneId.of("Asia/Nicosia")
+
+private data class DaySchedule(
+    val closed: Boolean,
+    val open: LocalTime? = null,
+    val close: LocalTime? = null
+) {
+    val adjustedOpen: LocalTime?
+        get() = open?.plusHours(1)
+
+    val adjustedClose: LocalTime?
+        get() = close?.minusHours(1)
+}
+
+private data class NextOpening(
+    val day: DayOfWeek,
+    val time: LocalTime
+)
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -35,7 +56,6 @@ fun StoreInfoManagementCard(
     var showMenu by remember { mutableStateOf(false) }
 
     val statusTitle = if (item.isClosed) "Closed" else "Open"
-
     val statusSubtitle = remember(item.isClosed, item.statusOverride, item.openingHours) {
         buildStoreStatusSubtitle(
             isClosed = item.isClosed,
@@ -63,15 +83,13 @@ fun StoreInfoManagementCard(
             ) {
                 TitleText(text = item.name ?: "Store")
 
-                Text(
+                BodyText(
                     text = statusTitle,
-                    style = MaterialTheme.typography.bodyMedium,
                     color = if (item.isClosed) MaterialTheme.colorScheme.error else OakOrange
                 )
 
-                Text(
+                BodyText(
                     text = statusSubtitle,
-                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -156,7 +174,7 @@ fun StoreInfoManagementCard(
                                 Column {
                                     Text("Automatic")
                                     Text(
-                                        text = buildAutomaticHint(item.isClosed, item.openingHours),
+                                        text = buildAutomaticHint(item.openingHours),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -194,149 +212,182 @@ private fun buildStoreStatusSubtitle(
     statusOverride: String?,
     openingHours: String?
 ): String {
-    val zone = ZoneId.of("Asia/Nicosia")
-    val now = ZonedDateTime.now(zone)
+    val now = ZonedDateTime.now(CyprusZone)
     val today = now.dayOfWeek
-    val tomorrow = today.plus(1)
-
+    val currentTime = now.toLocalTime()
     val todaySchedule = getScheduleForDay(openingHours, today)
-    val tomorrowSchedule = getScheduleForDay(openingHours, tomorrow)
 
     return when (statusOverride?.uppercase()) {
         "FORCE_CLOSED" -> {
-            tomorrowSchedule?.adjustedOpen?.let {
-                "Closed until next day at ${it.formatAsHourMinute()}"
-            } ?: "Closed until next day"
+            val nextOpening = findNextOpening(openingHours, today)
+            nextOpening?.let {
+                "Closed until ${it.day.label()} at ${it.time.hhmm()}"
+            } ?: "Closed until reopening"
         }
 
         "FORCE_OPEN" -> {
-            if (todaySchedule?.realOpen != null && todaySchedule.realClose != null) {
-                val currentTime = now.toLocalTime()
-                val isWithinRegularHours =
-                    !currentTime.isBefore(todaySchedule.realOpen) &&
-                            currentTime.isBefore(todaySchedule.realClose)
+            if (todaySchedule?.open != null && todaySchedule.close != null) {
+                val withinRegularHours =
+                    !currentTime.isBefore(todaySchedule.open) &&
+                            currentTime.isBefore(todaySchedule.close)
 
-                if (isWithinRegularHours) {
-                    "Open until ${todaySchedule.realClose.formatAsHourMinute()}"
+                if (withinRegularHours) {
+                    "Open until ${todaySchedule.close.hhmm()}"
                 } else {
-                    "Opens at ${todaySchedule.realOpen.formatAsHourMinute()}"
+                    "Open manually"
                 }
             } else {
-                "Closed today"
+                "Open manually"
             }
         }
 
         else -> {
             if (isClosed) {
                 when {
-                    todaySchedule == null -> "Closed"
-                    todaySchedule.isClosedAllDay -> "Closed today"
-                    todaySchedule.adjustedOpen != null ->
-                        "Opens at ${todaySchedule.adjustedOpen.formatAsHourMinute()}"
-                    else -> "Closed"
+                    todaySchedule?.closed == false && todaySchedule.adjustedOpen != null ->
+                        "Opens at ${todaySchedule.adjustedOpen!!.hhmm()}"
+
+                    else -> {
+                        val nextOpening = findNextOpening(openingHours, today)
+                        nextOpening?.let {
+                            "Opens ${it.day.label()} at ${it.time.hhmm()}"
+                        } ?: "Closed"
+                    }
                 }
             } else {
-                when {
-                    todaySchedule?.adjustedClose != null ->
-                        "Closes at ${todaySchedule.adjustedClose.formatAsHourMinute()}"
-                    else -> "Closed today"
-                }
+                todaySchedule?.adjustedClose?.let {
+                    "Closes at ${it.hhmm()}"
+                } ?: "Closed today"
             }
         }
     }
 }
 
-private data class DayScheduleInfo(
-    val isClosedAllDay: Boolean,
-    val realOpen: LocalTime?,
-    val realClose: LocalTime?,
-    val adjustedOpen: LocalTime?,
-    val adjustedClose: LocalTime?
-)
+@RequiresApi(Build.VERSION_CODES.O)
+private fun buildForceCloseHint(openingHours: String?): String {
+    val today = ZonedDateTime.now(CyprusZone).dayOfWeek
+    val nextOpening = findNextOpening(openingHours, today)
+    return nextOpening?.let {
+        "Closed until ${it.day.label()} at ${it.time.hhmm()}"
+    } ?: "Closed until reopening"
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+private fun buildForceOpenHint(openingHours: String?): String {
+    val now = ZonedDateTime.now(CyprusZone)
+    val todaySchedule = getScheduleForDay(openingHours, now.dayOfWeek)
+
+    return todaySchedule?.close?.let { close ->
+        val withinRegularHours =
+            todaySchedule.open != null &&
+                    !now.toLocalTime().isBefore(todaySchedule.open) &&
+                    now.toLocalTime().isBefore(close)
+
+        if (withinRegularHours) {
+            "Open until ${close.hhmm()}"
+        } else {
+            "Open manually"
+        }
+    } ?: "Open manually"
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+private fun buildAutomaticHint(openingHours: String?): String {
+    val now = ZonedDateTime.now(CyprusZone)
+    val todaySchedule = getScheduleForDay(openingHours, now.dayOfWeek)
+
+    return if (todaySchedule?.closed == false) {
+        todaySchedule.adjustedClose?.let { "Follows schedule until ${it.hhmm()}" }
+            ?: "Use normal schedule"
+    } else {
+        val nextOpening = findNextOpening(openingHours, now.dayOfWeek)
+        nextOpening?.let {
+            "Follows schedule, opens ${it.day.label()} at ${it.time.hhmm()}"
+        } ?: "Use normal schedule"
+    }
+}
 
 @RequiresApi(Build.VERSION_CODES.O)
 private fun getScheduleForDay(
     openingHours: String?,
     targetDay: DayOfWeek
-): DayScheduleInfo? {
+): DaySchedule? {
     if (openingHours.isNullOrBlank()) return null
 
     if (openingHours.equals("Closed", ignoreCase = true)) {
-        return DayScheduleInfo(
-            isClosedAllDay = true,
-            realOpen = null,
-            realClose = null,
-            adjustedOpen = null,
-            adjustedClose = null
-        )
+        return DaySchedule(closed = true)
     }
 
-    val segments = openingHours.split(",")
+    return openingHours
+        .split(",")
+        .map { it.trim() }
+        .firstNotNullOfOrNull { segment ->
+            val parts = segment.split(" ", limit = 2)
+            if (parts.size != 2) return@firstNotNullOfOrNull null
 
-    for (segment in segments) {
-        val parts = segment.trim().split(" ", limit = 2)
-        if (parts.size != 2) continue
+            val dayPart = parts[0].trim()
+            val timePart = parts[1].trim()
 
-        val dayPart = parts[0].trim()
-        val timePart = parts[1].trim()
+            if (!matchesDay(dayPart, targetDay)) return@firstNotNullOfOrNull null
 
-        if (!matchesDayFrontend(dayPart, targetDay)) continue
+            if (timePart.equals("Closed", ignoreCase = true)) {
+                return@firstNotNullOfOrNull DaySchedule(closed = true)
+            }
 
-        if (timePart.equals("Closed", ignoreCase = true)) {
-            return DayScheduleInfo(
-                isClosedAllDay = true,
-                realOpen = null,
-                realClose = null,
-                adjustedOpen = null,
-                adjustedClose = null
-            )
+            val times = timePart.split("-").map { it.trim() }
+            if (times.size != 2) return@firstNotNullOfOrNull null
+
+            runCatching {
+                DaySchedule(
+                    closed = false,
+                    open = LocalTime.parse(times[0]),
+                    close = LocalTime.parse(times[1])
+                )
+            }.getOrNull()
         }
+}
 
-        val range = timePart.split("-")
-        if (range.size != 2) return null
-
-        return try {
-            val realOpen = LocalTime.parse(range[0].trim())
-            val realClose = LocalTime.parse(range[1].trim())
-
-            DayScheduleInfo(
-                isClosedAllDay = false,
-                realOpen = realOpen,
-                realClose = realClose,
-                adjustedOpen = realOpen.plusHours(1),
-                adjustedClose = realClose.minusHours(1)
-            )
-        } catch (_: Exception) {
-            null
+@RequiresApi(Build.VERSION_CODES.O)
+private fun findNextOpening(
+    openingHours: String?,
+    fromDayExclusive: DayOfWeek
+): NextOpening? {
+    for (offset in 1..7) {
+        val day = fromDayExclusive.plus(offset.toLong())
+        val schedule = getScheduleForDay(openingHours, day)
+        if (schedule?.closed == false && schedule.adjustedOpen != null) {
+            return NextOpening(day, schedule.adjustedOpen!!)
         }
     }
-
     return null
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
-private fun matchesDayFrontend(dayPart: String, currentDay: DayOfWeek): Boolean {
-    return when {
-        dayPart.contains("-") -> {
-            val range = dayPart.split("-")
-            if (range.size != 2) return false
+private fun matchesDay(dayPart: String, targetDay: DayOfWeek): Boolean {
+    if (!dayPart.contains("-")) {
+        return parseDay(dayPart) == targetDay
+    }
 
-            val start = parseDayFrontend(range[0].trim()) ?: return false
-            val end = parseDayFrontend(range[1].trim()) ?: return false
+    val range = dayPart.split("-")
+    if (range.size != 2) return false
 
-            isDayInRangeFrontend(currentDay, start, end)
-        }
+    val start = parseDay(range[0].trim()) ?: return false
+    val end = parseDay(range[1].trim()) ?: return false
 
-        else -> {
-            val singleDay = parseDayFrontend(dayPart.trim()) ?: return false
-            currentDay == singleDay
-        }
+    val current = targetDay.value
+    val startValue = start.value
+    val endValue = end.value
+
+    return if (startValue <= endValue) {
+        current in startValue..endValue
+    } else {
+        current >= startValue || current <= endValue
     }
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
-private fun parseDayFrontend(day: String): DayOfWeek? {
-    return when (day) {
+private fun parseDay(value: String): DayOfWeek? {
+    return when (value) {
         "Mon" -> DayOfWeek.MONDAY
         "Tue" -> DayOfWeek.TUESDAY
         "Wed" -> DayOfWeek.WEDNESDAY
@@ -349,76 +400,17 @@ private fun parseDayFrontend(day: String): DayOfWeek? {
 }
 
 @RequiresApi(Build.VERSION_CODES.O)
-private fun isDayInRangeFrontend(
-    current: DayOfWeek,
-    start: DayOfWeek,
-    end: DayOfWeek
-): Boolean {
-    val currentValue = current.value
-    val startValue = start.value
-    val endValue = end.value
+private fun LocalTime.hhmm(): String =
+    format(DateTimeFormatter.ofPattern("HH:mm"))
 
-    return if (startValue <= endValue) {
-        currentValue in startValue..endValue
-    } else {
-        currentValue >= startValue || currentValue <= endValue
+@RequiresApi(Build.VERSION_CODES.O)
+private fun DayOfWeek.label(): String =
+    when (this) {
+        DayOfWeek.MONDAY -> "Monday"
+        DayOfWeek.TUESDAY -> "Tuesday"
+        DayOfWeek.WEDNESDAY -> "Wednesday"
+        DayOfWeek.THURSDAY -> "Thursday"
+        DayOfWeek.FRIDAY -> "Friday"
+        DayOfWeek.SATURDAY -> "Saturday"
+        DayOfWeek.SUNDAY -> "Sunday"
     }
-}
-
-@RequiresApi(Build.VERSION_CODES.O)
-private fun LocalTime.formatAsHourMinute(): String {
-    return this.format(DateTimeFormatter.ofPattern("HH:mm"))
-}
-
-@RequiresApi(Build.VERSION_CODES.O)
-private fun buildForceCloseHint(openingHours: String?): String {
-    val zone = ZoneId.of("Asia/Nicosia")
-    val tomorrow = ZonedDateTime.now(zone).dayOfWeek.plus(1)
-    val tomorrowSchedule = getScheduleForDay(openingHours, tomorrow)
-
-    return tomorrowSchedule?.adjustedOpen?.let {
-        "Closed until next day at ${it.formatAsHourMinute()}"
-    } ?: "Closed until next day"
-}
-
-@RequiresApi(Build.VERSION_CODES.O)
-private fun buildForceOpenHint(openingHours: String?): String {
-    val zone = ZoneId.of("Asia/Nicosia")
-    val now = ZonedDateTime.now(zone)
-    val todaySchedule = getScheduleForDay(openingHours, now.dayOfWeek)
-
-    return if (todaySchedule?.realOpen != null && todaySchedule.realClose != null) {
-        val currentTime = now.toLocalTime()
-        val isWithinRegularHours =
-            !currentTime.isBefore(todaySchedule.realOpen) &&
-                    currentTime.isBefore(todaySchedule.realClose)
-
-        if (isWithinRegularHours) {
-            "Open until ${todaySchedule.realClose.formatAsHourMinute()}"
-        } else {
-            "Opens at ${todaySchedule.realOpen.formatAsHourMinute()}"
-        }
-    } else {
-        "Open"
-    }
-}
-
-@RequiresApi(Build.VERSION_CODES.O)
-private fun buildAutomaticHint(
-    isClosed: Boolean,
-    openingHours: String?
-): String {
-    val zone = ZoneId.of("Asia/Nicosia")
-    val today = ZonedDateTime.now(zone).dayOfWeek
-    val todaySchedule = getScheduleForDay(openingHours, today)
-
-    return if (isClosed) {
-        todaySchedule?.adjustedOpen?.let {
-            "Opens at ${it.formatAsHourMinute()}"
-        } ?: "Use normal schedule"
-    } else {
-        todaySchedule?.adjustedClose?.let {
-            "Closes at ${it.formatAsHourMinute()}"
-        } ?: "Use normal schedule"
-    }
-}

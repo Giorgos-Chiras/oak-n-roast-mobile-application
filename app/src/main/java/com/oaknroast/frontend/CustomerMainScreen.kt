@@ -150,15 +150,14 @@ fun CustomerMainScreen(
                     { ordersFlowScreen = OrdersFlowScreen.Menu }
                 }
 
-                selectedTab == MainTab.NEWS_FEED ||
-                        selectedTab == MainTab.STORE_INFO -> {
-                    {
-                        ordersFlowScreen = OrdersFlowScreen.Menu
-                        selectedTab = MainTab.HOME
-                    }
-                }
+//                selectedTab == MainTab.NEWS_FEED ||
+//                        selectedTab == MainTab.STORE_INFO -> {
+//                    {
+//                        ordersFlowScreen = OrdersFlowScreen.Menu
+//                        selectedTab = MainTab.HOME
+//                    }
+//                }
 
-                // let AccountSettingsScreen control header back when on ACCOUNT
                 else -> null
             }
 
@@ -306,10 +305,9 @@ fun CustomerMainScreen(
                 ) { tab ->
                     when (tab) {
                         MainTab.NEWS_FEED -> {
-                            val uiState by newsFeedViewModel.uiState.collectAsState()
                             NewsFeedScreen(
-                                uiState = uiState,
-                                onRefresh = { newsFeedViewModel.refresh() }
+                                onRefresh = { newsFeedViewModel.refresh() },
+                                viewModel = newsFeedViewModel,
                             )
                         }
 

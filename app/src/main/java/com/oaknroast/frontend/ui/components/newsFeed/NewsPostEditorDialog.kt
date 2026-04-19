@@ -8,7 +8,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +35,7 @@ import com.oaknroast.frontend.ui.components.text.TextField
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.TextPrimary
+import com.oaknroast.frontend.ui.theme.TextSecondary
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -45,7 +45,7 @@ fun NewsPostEditorDialog(
     initialTitle: String,
     initialContent: String?,
     initialURL: String?,
-    isSubmitting: Boolean, // uiState.isSubmitting
+    isSubmitting: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (
         title: String,
@@ -54,20 +54,26 @@ fun NewsPostEditorDialog(
         removeMedia: Boolean
     ) -> Unit
 ) {
-    var title by remember { mutableStateOf(initialTitle) }
-    var content by remember { mutableStateOf(initialContent) }
+    var title by remember(initialTitle) { mutableStateOf(initialTitle) }
+    var content by remember(initialContent) { mutableStateOf(initialContent) }
     var selectedFileUri by remember { mutableStateOf<Uri?>(null) }
-    var removeMedia by remember { mutableStateOf(!initialURL.isNullOrEmpty()) }
+    var removeMedia by remember(initialURL) { mutableStateOf(false) }
     var submitWithoutTitle by remember { mutableStateOf(false) }
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         selectedFileUri = uri
-        removeMedia = false // picking a new file overrides removal intent
+        if (uri != null) {
+            removeMedia = false
+        }
     }
 
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(
+        onDismissRequest = {
+            if (!isSubmitting) onDismiss()
+        }
+    ) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
@@ -79,14 +85,16 @@ fun NewsPostEditorDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp)
                     .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 20.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.Top
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier.weight(1f)
+                    ) {
                         TitleText(text = dialogTitle)
                         Spacer(modifier = Modifier.height(4.dp))
                         SubtitleText(
@@ -94,11 +102,14 @@ fun NewsPostEditorDialog(
                                 "Edit news post"
                             } else {
                                 "Create news post"
-                            }
+                            },
+                            color = TextSecondary
                         )
                     }
 
-                    IconButton(onClick = onDismiss) {
+                    IconButton(
+                        onClick = { if (!isSubmitting) onDismiss() }
+                    ) {
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = "Close",
@@ -110,7 +121,9 @@ fun NewsPostEditorDialog(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 NewsFeedModernPopup {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
                         TextField(
                             value = title,
                             onValueChange = {
@@ -123,83 +136,117 @@ fun NewsPostEditorDialog(
 
                         TextField(
                             value = content ?: "",
-                            onValueChange = {
-                                content = it
-                            },
+                            onValueChange = { content = it },
                             label = "Message (optional)",
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
 
-                    SubtitleText(text = "Media (optional)", color = TextPrimary)
+                    Spacer(modifier = Modifier.height(18.dp))
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SecondaryButton(
-                            text = "Choose Image/GIF",
-                            onClick = { launcher.launch("image/*") },
-                            modifier = Modifier.weight(1f)
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        SubtitleText(
+                            text = "Media (optional)",
+                            color = TextPrimary
                         )
-                        if (!removeMedia) {
+
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
                             SecondaryButton(
-                                text = "Remove Media",
-                                onClick = {
-                                    removeMedia = true
-                                    selectedFileUri = null
-                                },
-                                modifier = Modifier.weight(1f),
-                                borderColor = Color.Red,
-                                contentColor = Color.Red
+                                text = "Choose Image/GIF",
+                                onClick = { launcher.launch("image/*") },
+                                modifier = Modifier.fillMaxWidth()
                             )
+
+                            if (selectedFileUri != null || (!initialURL.isNullOrEmpty() && !removeMedia)) {
+                                SecondaryButton(
+                                    text = "Remove Media",
+                                    onClick = {
+                                        removeMedia = true
+                                        selectedFileUri = null
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    borderColor = Color.Red,
+                                    contentColor = Color.Red
+                                )
+                            }
+                        }
+
+                        when {
+                            selectedFileUri != null -> {
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                                ) {
+                                    Image(
+                                        painter = rememberAsyncImagePainter(selectedFileUri),
+                                        contentDescription = "Selected media",
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(180.dp)
+                                            .clip(RoundedCornerShape(18.dp)),
+                                        contentScale = ContentScale.Fit
+                                    )
+                                }
+                            }
+
+                            !initialURL.isNullOrEmpty() && !removeMedia -> {
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                                ) {
+                                    AsyncImage(
+                                        model = initialURL,
+                                        contentDescription = "Current media",
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(180.dp)
+                                            .clip(RoundedCornerShape(18.dp)),
+                                        contentScale = ContentScale.Fit,
+                                        error = painterResource(R.drawable.pattern_bean)
+                                    )
+                                }
+                            }
+
+                            removeMedia -> {
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = Color(0xFFFFEBEE),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    BodyText(
+                                        text = "Media will be removed when you save this post.",
+                                        color = Color(0xFFD32F2F),
+                                        modifier = Modifier.padding(12.dp)
+                                    )
+                                }
+                            }
                         }
                     }
-
-                    when {
-                        selectedFileUri != null -> {
-                            Image(
-                                painter = rememberAsyncImagePainter(selectedFileUri),
-                                contentDescription = "Selected media",
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(120.dp)
-                                    .clip(RoundedCornerShape(8.dp)),
-                                contentScale = ContentScale.Crop
-                            )
-                        }
-                        !initialURL.isNullOrEmpty() && !removeMedia -> {
-                            AsyncImage(
-                                model = initialURL,
-                                contentDescription = "Current media",
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(120.dp)
-                                    .clip(RoundedCornerShape(8.dp)),
-                                contentScale = ContentScale.Crop,
-                                error = painterResource(R.drawable.pattern_bean)
-                            )
-                        }
-                        removeMedia -> {
-                            BodyText(text = "Media will be removed.", color = Color.Red)
-                        }
-                        else -> {
-                            // No media and none selected
-                        }
-                    }
-
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
                 if (submitWithoutTitle) {
-                    Text(
-                        text = "Title must not be empty",
-                        color = Color(0xFFC62828),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Color(0xFFFFEBEE), RoundedCornerShape(12.dp))
-                            .padding(12.dp)
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = Color(0xFFFFEBEE)
+                    ) {
+                        Text(
+                            text = "Title must not be empty",
+                            color = Color(0xFFC62828),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(12.dp)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
                 }
 
                 Row(
@@ -208,7 +255,9 @@ fun NewsPostEditorDialog(
                 ) {
                     SecondaryButton(
                         text = "Cancel",
-                        onClick = onDismiss,
+                        onClick = {
+                            if (!isSubmitting) onDismiss()
+                        },
                         modifier = Modifier.weight(1f)
                     )
 
@@ -216,15 +265,16 @@ fun NewsPostEditorDialog(
                         text = if (isSubmitting) "Saving..." else confirmText,
                         onClick = {
                             when {
-                                title.isEmpty() -> submitWithoutTitle = true
-                                isSubmitting -> {}
+                                isSubmitting -> Unit
+                                title.trim().isEmpty() -> submitWithoutTitle = true
                                 else -> {
-                                    val tmp = if (content.isNullOrEmpty()) null else content
+                                    val updatedContent = content?.takeIf { it.isNotBlank() }
                                     onConfirm(
-                                        title,
-                                        tmp,
+                                        title.trim(),
+                                        updatedContent,
                                         selectedFileUri,
-                                        removeMedia)
+                                        removeMedia
+                                    )
                                 }
                             }
                         },
