@@ -18,7 +18,7 @@ app:
 
   update:
     android:
-      latest-version-code: 13
+      latest-version-code: 14
       minimum-required-version-code: 12
       title: Update available
       message: A new version of Oak N Roast is available.
