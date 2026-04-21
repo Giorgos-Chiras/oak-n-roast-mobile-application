@@ -1,4 +1,3 @@
 package com.oaknroast.backend.order.exception
 
-class InvalidStatusException(status: String) : Exception("Invalid status: $status") {
-}
+class InvalidStatusException(status: String) : Exception("Invalid status: $status")

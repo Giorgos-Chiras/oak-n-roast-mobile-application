@@ -98,7 +98,7 @@ fun CouponsManagementScreen(
                     } catch (_: Exception) {
                         false
                     }
-                } ?: false
+                } == true
 
             val isValidAndNotExpired = item.valid && !isExpired
             val isExpiredOrInvalid = !item.valid || isExpired

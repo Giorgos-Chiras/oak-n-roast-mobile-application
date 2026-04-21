@@ -418,8 +418,6 @@ fun CustomerMainScreen(
                     activeOrderViewModel.cancelActiveOrder()
                     showCancelDialog = false
                 },
-                title = "Cancel order",
-                message = "Are you sure you want to cancel this order?",
                 isSubmitting = isCancelling
             )
         }

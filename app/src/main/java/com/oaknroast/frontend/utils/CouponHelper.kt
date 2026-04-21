@@ -7,7 +7,7 @@ import java.time.format.DateTimeFormatter
 
 fun isCouponExpired(date: String?): Boolean {
     return try {
-        date?.let { LocalDate.parse(it).isBefore(LocalDate.now()) } ?: false
+        date?.let { LocalDate.parse(it).isBefore(LocalDate.now()) } == true
     } catch (e: Exception) {
         false
     }

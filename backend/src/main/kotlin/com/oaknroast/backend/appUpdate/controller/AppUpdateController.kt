@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
+
+//Can check if the current version us the latest or the minimum required based on platform
 @RestController
 @RequestMapping("/app")
 class AppUpdateController(

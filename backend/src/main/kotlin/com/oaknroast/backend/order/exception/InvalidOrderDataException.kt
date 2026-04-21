@@ -1,4 +1,3 @@
 package com.oaknroast.backend.order.exception
 
-class InvalidOrderDataException(message: String): RuntimeException(message) {
-}
+class InvalidOrderDataException(message: String): RuntimeException(message)

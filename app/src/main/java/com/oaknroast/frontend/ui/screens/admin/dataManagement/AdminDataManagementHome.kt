@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.oaknroast.frontend.ui.components.admin.AdminManagementCard
 import com.oaknroast.frontend.ui.components.admin.AdminManagementCardItem
-import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
 
 
@@ -77,12 +76,7 @@ internal fun AdminDataManagementHome(
             )
         }
 
-        item {
-            SubtitleText(
-                text = "Choose what you want to manage",
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+
 
         items(managementItems) { item ->
             AdminManagementCard(item = item)

@@ -96,6 +96,7 @@ class BackupServiceImpl(
         }.start()
     }
 
+    //Helper function that cron job calls to clean old database (older than 7 days)
     override fun cleanupOldBackups() {
         val cutoff = LocalDateTime.now().minusDays(backupProperties.keepDays)
 
@@ -111,19 +112,25 @@ class BackupServiceImpl(
         }
     }
 
+    //Create manual or daily backup
     private fun createBackup(type: BackupType): Backup {
         val cyprusZone = ZoneId.of("Europe/Nicosia")
 
         val timestamp = LocalDateTime.now(cyprusZone)
             .format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"))
 
+
+        //Create unique filename
         val fileName = "${type.name.lowercase()}-backup-$timestamp.sql"
+
+        //Storage
         val backupDir = Path.of(backupProperties.directory)
         Files.createDirectories(backupDir)
 
+        //Get path
         val backupPath = backupDir.resolve(fileName)
 
-
+        //Save to DB
         var backup = Backup(
             type = type,
             status = BackupStatus.RUNNING,
@@ -134,12 +141,14 @@ class BackupServiceImpl(
         backup = backupRepository.save(backup)
 
         try {
+            //Read db credentials
             val db = parseJdbcUrl(dataSourceProperties.url!!)
             val username = dataSourceProperties.username!!
             val password = dataSourceProperties.password!!
 
             val backupTableName = "backups"
 
+            //Mysql command to run
             val command = listOf(
                 backupProperties.dumpBinary,
                 "--host=${db.host}",
@@ -152,10 +161,12 @@ class BackupServiceImpl(
                 "--triggers",
                 "--events",
                 "--hex-blob",
+                //Exclude backup table
                 "--ignore-table=${db.database}.$backupTableName",
                 db.database
             )
 
+            //Run the command
             val processBuilder = ProcessBuilder(command)
             processBuilder.redirectOutput(backupPath.toFile())
             processBuilder.redirectErrorStream(true)
@@ -191,10 +202,12 @@ class BackupServiceImpl(
             throw BackupNotFoundException("Backup file not found: ${backup.filePath}")
         }
 
+
         val db = parseJdbcUrl(dataSourceProperties.url!!)
         val username = dataSourceProperties.username!!
         val password = dataSourceProperties.password!!
 
+        //Run mariadb command
         val command = listOf(
             backupProperties.restoreBinary,
             "--host=${db.host}",
@@ -221,10 +234,7 @@ class BackupServiceImpl(
         } catch (ex: Exception) {
             throw BackupRestoreException(ex.message ?: "Restore failed")
         }
-        finally {
-//            backup.status = BackupStatus.SUCCESS
-//            backupRepository.save(backup)
-        }
+
     }
 
 

@@ -9,21 +9,18 @@ import java.math.BigDecimal
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "dtype", discriminatorType = DiscriminatorType.STRING)
 @DiscriminatorValue("MENU_ITEM")
-open class MenuItem(
+class MenuItem(
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    open var id: Long? = null,
+    @GeneratedValue(strategy = GenerationType.IDENTITY) var id: Long? = null,
 //
-    open var name: String,
-    open var description: String?,
+    var name: String,
+    var description: String?,
 
-    @Column(nullable = false, precision = 10, scale = 2)
-    open var basePrice: BigDecimal,
+    @Column(nullable = false, precision = 10, scale = 2) var basePrice: BigDecimal,
 
-    @Enumerated(EnumType.STRING)
-    open var category: MenuItemCategory,
+    @Enumerated(EnumType.STRING) var category: MenuItemCategory,
 
-    open var activeStatus: Boolean = true,
+    var activeStatus: Boolean = true,
 
     var imagePath: String? = null
 )

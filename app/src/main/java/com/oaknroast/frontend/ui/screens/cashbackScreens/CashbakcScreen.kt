@@ -26,6 +26,7 @@ import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
 import com.oaknroast.frontend.ui.theme.OakOrange
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
@@ -57,14 +58,19 @@ fun CashbackScreen(
     val pullRefreshState = rememberPullRefreshState(
         refreshing = isRefreshing,
         onRefresh = {
-            isRefreshing = true
-            onRetry()
+            if (!isRefreshing) {
+                isRefreshing = true
+                onRetry()
+            }
         }
     )
 
-    LaunchedEffect(isLoading) {
-        if (!isLoading) {
-            isRefreshing = false
+    LaunchedEffect(cashbackUiState) {
+        if (cashbackUiState is CashbackUiState.Success || cashbackUiState is CashbackUiState.Error) {
+            if (isRefreshing) {
+                delay(700)
+                isRefreshing = false
+            }
         }
     }
 

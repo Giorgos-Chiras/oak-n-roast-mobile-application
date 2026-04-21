@@ -7,8 +7,7 @@ import java.time.LocalDate
 
 @Entity
 @Table(name = "news_post")
-
-open class NewsPost(
+class NewsPost(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,

@@ -86,7 +86,6 @@ fun AccountSettingsScreen(
     )
 
     val savedOrdersUiState by savedOrdersViewModel.uiState.collectAsState()
-    val storeUiState by storeInfoViewModel.uiState.collectAsState()
 
     val customerPdf =
         "https://firebasestorage.googleapis.com/v0/b/oak-n-roast-mobile-application.firebasestorage.app/o/%CE%A0%CF%81%CF%8C%CF%84%CF%85%CF%80%CE%BF%20%CE%95%CE%B3%CE%B3%CF%81%CE%AC%CF%86%CE%BF%CF%85%20%CE%A3%CF%87%CE%B5%CE%B4%CE%AF%CE%B1%CF%83%CE%B7%CF%82.pdf?alt=media&token=94eb6490-d7a0-4222-955c-6dc8aabe4976"

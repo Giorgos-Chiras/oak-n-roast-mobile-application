@@ -30,39 +30,25 @@ import com.oaknroast.frontend.utils.getCouponPriority
 import com.oaknroast.frontend.utils.getCouponStatus
 import com.oaknroast.frontend.utils.isCouponExpired
 import com.oaknroast.frontend.viewmodel.coupon.CouponUiState
-
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
 fun CouponsScreen(
     couponUiState: CouponUiState,
     selectedCouponQr: ByteArray?,
+    isRefreshing: Boolean,
     onBackClick: () -> Unit,
     onRetry: () -> Unit,
     onCouponClick: (UserCouponDTO) -> Unit,
     onDismissCouponDetails: () -> Unit
 ) {
     var selectedCoupon by remember { mutableStateOf<UserCouponDTO?>(null) }
-    var isRefreshing by remember { mutableStateOf(false) }
-
-    val isLoading = couponUiState is CouponUiState.Loading
 
     val pullRefreshState = rememberPullRefreshState(
         refreshing = isRefreshing,
-        onRefresh = {
-            isRefreshing = true
-            onRetry()
-        }
+        onRefresh = onRetry
     )
 
-    LaunchedEffect(isLoading) {
-        if (!isLoading) {
-            isRefreshing = false
-        }
-    }
-
-    HandleBackPress(
-        onBack = onBackClick
-    )
+    HandleBackPress(onBack = onBackClick)
 
     AppBackground {
         Box(
@@ -116,7 +102,6 @@ fun CouponsScreen(
                                 val couponDetails = couponUiState.allCoupons.find {
                                     it.id == userCoupon.couponId
                                 }
-
                                 couponDetails != null &&
                                         !userCoupon.redeemed &&
                                         couponDetails.valid &&
@@ -145,11 +130,7 @@ fun CouponsScreen(
                                     horizontalAlignment = Alignment.Start,
                                     verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
-                                    TitleText(
-                                        text = "No coupons yet",
-                                        color = TextPrimary
-                                    )
-
+                                    TitleText(text = "No coupons yet", color = TextPrimary)
                                     BodyText(
                                         text = "Offers are brewing, check back soon for sweet rewards and deals.",
                                         color = TextSecondary
@@ -164,7 +145,6 @@ fun CouponsScreen(
                                     val couponDetails = couponUiState.allCoupons.find {
                                         it.id == userCoupon.couponId
                                     }
-
                                     val status = getCouponStatus(userCoupon, couponDetails)
 
                                     CouponListItem(
@@ -184,7 +164,6 @@ fun CouponsScreen(
                             val couponDetails = couponUiState.allCoupons.find {
                                 it.id == userCoupon.couponId
                             }
-
                             CouponDetailsBottomSheet(
                                 userCoupon = userCoupon,
                                 coupon = couponDetails,

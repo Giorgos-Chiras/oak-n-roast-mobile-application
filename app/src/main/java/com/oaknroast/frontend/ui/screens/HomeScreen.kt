@@ -34,6 +34,7 @@ import com.oaknroast.frontend.ui.theme.OakOrange
 import com.oaknroast.frontend.ui.theme.SurfaceWhite
 import com.oaknroast.frontend.ui.theme.TextPrimary
 import com.oaknroast.frontend.viewmodel.savedOrder.SavedOrdersUiState
+import kotlinx.coroutines.delay
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -61,21 +62,46 @@ fun HomeScreen(
     var showSaveOrderDialog by remember { mutableStateOf(false) }
     var showSaveSuccessDialog by remember { mutableStateOf(false) }
     var isRefreshing by remember { mutableStateOf(false) }
+    var refreshToken by remember { mutableIntStateOf(0) }
 
     val isLoading = isLoadingActiveOrder || cashbackUiState is CashbackUiState.Loading
 
     val pullRefreshState = rememberPullRefreshState(
         refreshing = isRefreshing,
         onRefresh = {
-            isRefreshing = true
-            onRefresh()
+            if (!isRefreshing) {
+                isRefreshing = true
+                refreshToken++
+                onRefresh()
+            }
         }
     )
 
-    LaunchedEffect(isLoading) {
-        if (!isLoading) {
-            isRefreshing = false
+    LaunchedEffect(refreshToken) {
+        if (refreshToken == 0) return@LaunchedEffect
+
+        // Give the ViewModel/state a moment to flip loading=true.
+        var loadingStarted = isLoading
+        var waited = 0L
+
+        while (!loadingStarted && waited < 1200L) {
+            delay(100)
+            waited += 100
+            loadingStarted = isLoadingActiveOrder || cashbackUiState is CashbackUiState.Loading
         }
+
+        if (loadingStarted) {
+            var finishWaited = 0L
+            while ((isLoadingActiveOrder || cashbackUiState is CashbackUiState.Loading) && finishWaited < 15000L) {
+                delay(100)
+                finishWaited += 100
+            }
+        } else {
+            // If no loading state ever appeared, still show a brief refresh so it feels responsive.
+            delay(500)
+        }
+
+        isRefreshing = false
     }
 
     LaunchedEffect(savedOrdersUiState.successMessage) {

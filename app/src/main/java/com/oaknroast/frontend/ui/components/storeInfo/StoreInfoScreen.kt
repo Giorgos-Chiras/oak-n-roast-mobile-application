@@ -1,12 +1,17 @@
 package com.oaknroast.frontend.ui.components.storeInfo
 
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -22,10 +27,11 @@ import com.oaknroast.frontend.ui.components.buttons.PrimaryButton
 import com.oaknroast.frontend.ui.components.text.BodyText
 import com.oaknroast.frontend.ui.components.text.SubtitleText
 import com.oaknroast.frontend.ui.components.text.TitleText
-import com.oaknroast.frontend.ui.theme.Background
-import com.oaknroast.frontend.ui.theme.OakOrange
+import com.oaknroast.frontend.ui.theme.*
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoUiState
 import com.oaknroast.frontend.viewmodel.storeInfo.StoreInfoViewModel
+
+
 @Composable
 fun StoreInfoScreen(
     viewModel: StoreInfoViewModel
@@ -79,6 +85,7 @@ fun StoreInfoScreen(
         }
     }
 }
+
 @Composable
 private fun StoreInfoContent(storeInfo: StoreInfoDTO) {
     val openingHoursRows = formatOpeningHours(storeInfo.openingHours)
@@ -109,7 +116,83 @@ private fun StoreInfoContent(storeInfo: StoreInfoDTO) {
                 )
 
                 OpeningHoursCard(hours = openingHoursRows)
+
+                AboutUsCard()
             }
+        }
+    }
+}
+
+@Composable
+private fun AboutUsCard() {
+    val teamMembers = listOf(
+        "Giorgos Chiras", "Sofia Kalaitsidou", "Xenia Paschali", "Michalis Gavriel", "Alkiviades Ellinides"
+    )
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        color = SurfaceWhite,
+        border = BorderStroke(1.5.dp, OakOrange.copy(alpha = 0.18f)),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Info,
+                    contentDescription = null,
+                    tint = OakOrange,
+                    modifier = Modifier.size(20.dp)
+                )
+                TitleText(text = "About the Development Team", color = TextPrimary)
+            }
+
+            BodyText(
+                text = "This system was developed by third-year students of the Department of Electrical Engineering, Computer Engineering and Informatics at the Cyprus University of Technology, under the supervision of Professor Andreas S. Andreou, as part of the course \"Software Engineering  Project and Professional Practice\" of the Computer Engineering and Informatics degree.",
+                color = TextSecondary
+            )
+
+            HorizontalDivider(
+                color = OakOrange.copy(alpha = 0.12f),
+                thickness = 1.dp
+            )
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SubtitleText(text = "Development Team", color = TextPrimary)
+
+                teamMembers.forEach { member ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .background(OakOrange, shape = CircleShape)
+                        )
+                        BodyText(text = member, color = TextSecondary)
+                    }
+                }
+            }
+
+            HorizontalDivider(
+                color = OakOrange.copy(alpha = 0.12f),
+                thickness = 1.dp
+            )
+
+            BodyText(
+                text = "Limassol, May 2021\nCopyright © Cyprus University of Technology",
+                color = TextSecondary
+            )
         }
     }
 }

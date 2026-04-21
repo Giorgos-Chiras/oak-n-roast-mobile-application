@@ -102,13 +102,13 @@ fun NewsFeedEntry(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Posted: ${postedDate.toString()}",
+                    text = "Posted: $postedDate",
                     style = MaterialTheme.typography.bodySmall, // if defined, else use labelLarge
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 lastEditedDate?.let {
                     Text(
-                        text = "Edited: ${it.toString()}",
+                        text = "Edited: $it",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
