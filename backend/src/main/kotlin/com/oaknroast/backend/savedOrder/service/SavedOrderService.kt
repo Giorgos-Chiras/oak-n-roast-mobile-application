@@ -12,5 +12,5 @@ interface SavedOrderService {
     fun reorderFromSaved(savedOrderId: Long, pickupTime: LocalDateTime?): OrderDTO
     fun createSavedOrder(request: CreateSavedOrderRequest): SavedOrderDto
     fun deleteSavedOrder(id: Long)
-    fun isOrderSaved(orderId: Long): Boolean;
+    fun isOrderSaved(orderId: Long): Boolean
 }

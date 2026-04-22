@@ -41,6 +41,7 @@ fun NewsFeedScreenAdmin(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isSubmitting by viewModel.isSubmitting.collectAsStateWithLifecycle()
     val successMessage by viewModel.successMessage.collectAsStateWithLifecycle()
+    val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
 
     var showCreateDialog by remember { mutableStateOf(false) }
     var editingPost by remember { mutableStateOf<NewsPostDTO?>(null) }
@@ -50,25 +51,15 @@ fun NewsFeedScreenAdmin(
     var successDialogTitle by remember { mutableStateOf("") }
     var successDialogMessage by remember { mutableStateOf("") }
 
-    var isRefreshing by remember { mutableStateOf(false) }
-
     LaunchedEffect(Unit) {
         viewModel.ensureLoaded()
     }
 
+
     val pullRefreshState = rememberPullRefreshState(
         refreshing = isRefreshing,
-        onRefresh = {
-            isRefreshing = true
-            onRefresh()
-        }
+        onRefresh = onRefresh
     )
-
-    LaunchedEffect(uiState) {
-        if (isRefreshing && uiState !is NewsFeedUiState.Loading) {
-            isRefreshing = false
-        }
-    }
 
     LaunchedEffect(successMessage) {
         successMessage?.let { message ->
@@ -108,11 +99,13 @@ fun NewsFeedScreenAdmin(
 
             when (val state = uiState) {
                 is NewsFeedUiState.Loading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(color = OakOrange)
+                    if (!isRefreshing) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(color = OakOrange)
+                        }
                     }
                 }
 
@@ -138,7 +131,7 @@ fun NewsFeedScreenAdmin(
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 TitleText(
-                                    text = "Couldn’t load posts",
+                                    text = "Couldn't load posts",
                                     style = MaterialTheme.typography.headlineSmall
                                 )
 
@@ -246,11 +239,7 @@ fun NewsFeedScreenAdmin(
             isSubmitting = isSubmitting,
             onDismiss = { showCreateDialog = false },
             onConfirm = { title, content, uri, _ ->
-                viewModel.createPost(
-                    title = title,
-                    content = content,
-                    mediaUri = uri
-                )
+                viewModel.createPost(title = title, content = content, mediaUri = uri)
             }
         )
     }
@@ -267,7 +256,6 @@ fun NewsFeedScreenAdmin(
             onConfirm = { title, content, uri, removeMedia ->
                 val titleChange = title.takeIf { it != item.title }
                 val contentChange = content.takeIf { it != item.content }
-
                 viewModel.editPost(
                     id = item.id,
                     title = titleChange,
@@ -302,53 +290,3 @@ fun NewsFeedScreenAdmin(
     }
 }
 
-
-//// Preview with sample data
-//@RequiresApi(Build.VERSION_CODES.O)
-//@Preview(showBackground = true)
-//@Composable
-//fun NewsFeedScreenAdminPreview() {
-//    val sampleNews = listOf(
-//        NewsPostDTO(
-//            id = 3,
-//            title = "New Menu Launch!",
-//            content = "We're excited to introduce our new seasonal drinks. Come try them today!",
-//            uri = "https://example.com/menu_launch.jpg",
-//            createdAt = LocalDate.of(2026, 4, 2),
-//            lastEditedAt = null
-//        ),
-//        NewsPostDTO(
-//            id = 2,
-//            title = "Holiday Hours",
-//            content = "Our hours will change during the upcoming holiday. Please plan accordingly.\n\nWe apologize for any inconvenience.",
-//            uri = null,
-//            createdAt = LocalDate.of(2026, 4, 5),
-//            lastEditedAt = LocalDate.of(2026, 4, 7)
-//        ),
-//        NewsPostDTO(
-//            id = 1,
-//            title = "Weekly Special",
-//            content = "Get 20% off all cold brews this week only!",
-//            uri = "https://example.com/special_animation.gif",
-//            createdAt = LocalDate.of(2026, 4, 1),
-//            lastEditedAt = null
-//        )
-//    )
-//
-//    NewsFeedScreen(
-//        uiState = NewsFeedUiState.Success(sampleNews),
-//        onRefresh = { /* Preview-only no-op */ }
-//    )
-//}
-
-//@Preview(showBackground = true)
-//@Composable
-//fun NewsFeedScreenAdminLoadingPreview() {
-//    NewsFeedScreen(uiState = NewsFeedUiState.Loading)
-//}
-//
-//@Preview(showBackground = true)
-//@Composable
-//fun NewsFeedScreenAdminErrorPreview() {
-//    NewsFeedScreen(uiState = NewsFeedUiState.Error("Failed to load news"))
-//}

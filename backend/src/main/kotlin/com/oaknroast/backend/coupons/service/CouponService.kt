@@ -25,7 +25,7 @@ interface CouponService {
 
     fun assignCouponToUser(userId: Long, couponId: Long): UserCouponDTO
 
-    fun getUserCoupons(userId: Long, redeemed: Boolean?): List<UserCouponDTO>;
+    fun getUserCoupons(userId: Long, redeemed: Boolean?): List<UserCouponDTO>
 
     fun redeemUserCoupon(userId: Long, userCouponId: Long): UserCouponDTO
 

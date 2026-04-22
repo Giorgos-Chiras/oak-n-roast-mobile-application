@@ -9,10 +9,10 @@ import java.util.*
 @Repository
 interface OrderRepository : JpaRepository<Order, Long> {
 
-    fun findOrderById(orderID: Long) : Optional<Order>;
-    fun findOrderByUserId(userId: Long): MutableList<Order>;
-    fun findByOrderStatus(status: OrderStatus): MutableList<Order>;
-    fun findByOrderStatusAndUserId(orderStatus: OrderStatus, userId: Long): MutableList<Order>;
+    fun findOrderById(orderID: Long) : Optional<Order>
+    fun findOrderByUserId(userId: Long): MutableList<Order>
+    fun findByOrderStatus(status: OrderStatus): MutableList<Order>
+    fun findByOrderStatusAndUserId(orderStatus: OrderStatus, userId: Long): MutableList<Order>
     fun existsByUserIdAndOrderStatusNotIn(userId: Long, statuses: Collection<OrderStatus>): Boolean
 
 }

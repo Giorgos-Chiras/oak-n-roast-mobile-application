@@ -4,7 +4,6 @@ import OakHeader
 import OrderDTO
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.RequiresApi
@@ -15,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.oaknroast.frontend.model.AppUpdateDto.AppUpdateInfoUi
 import com.oaknroast.frontend.model.AppUpdateDto.UpdateRequirement
@@ -614,6 +614,7 @@ fun OakNRoastApp() {
                                     val userId = sessionManager.getUserId()
                                     val couponUiState by couponViewModel.uiState.collectAsState()
                                     val selectedCouponQr by couponViewModel.selectedCouponQr.collectAsState()
+                                    val isRefreshing by couponViewModel.isRefreshing.collectAsStateWithLifecycle()
 
                                     if (userId != null) {
                                         CouponsScreen(
@@ -630,7 +631,8 @@ fun OakNRoastApp() {
                                             },
                                             onDismissCouponDetails = {
                                                 couponViewModel.clearSelectedCouponQr()
-                                            }
+                                            },
+                                            isRefreshing = isRefreshing
                                         )
                                     } else {
                                         performLogout()

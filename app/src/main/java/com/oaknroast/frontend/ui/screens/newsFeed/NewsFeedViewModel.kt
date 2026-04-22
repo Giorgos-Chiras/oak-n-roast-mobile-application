@@ -2,7 +2,9 @@ package com.oaknroast.frontend.ui.screens.newsFeed
 
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.webkit.MimeTypeMap
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.oaknroast.frontend.model.NewsFeedDTOs.CreateNewsPostDTO
@@ -18,6 +20,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import kotlinx.coroutines.delay
+
 class NewsFeedViewModel(
     private val repository: NewsFeedRepository,
     private val context: Context
@@ -44,13 +48,19 @@ class NewsFeedViewModel(
         }
     }
 
+
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
     fun refresh() {
         loadNews(isRefresh = true)
     }
 
     private fun loadNews(isRefresh: Boolean = false) {
         viewModelScope.launch {
-            if (!isRefresh) {
+            if (isRefresh) {
+                _isRefreshing.value = true
+            } else {
                 _uiState.value = NewsFeedUiState.Loading
             }
 
@@ -65,9 +75,16 @@ class NewsFeedViewModel(
                     )
                 }
             )
+
+            if (isRefresh) {
+                delay(700)
+                _isRefreshing.value = false
+            }
         }
     }
 
+
+    @RequiresApi(Build.VERSION_CODES.O)
     fun editPost(
         id: Long,
         title: String?,
@@ -107,6 +124,7 @@ class NewsFeedViewModel(
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     fun deletePost(id: Long) {
         viewModelScope.launch {
             _isSubmitting.value = true
@@ -131,6 +149,7 @@ class NewsFeedViewModel(
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     fun createPost(
         title: String,
         content: String?,
@@ -186,7 +205,7 @@ sealed class NewsFeedUiState {
  * Converts a content:// or file:// Uri to a temporary File that can be uploaded.
  * The file is copied to the app's cache directory and will be deleted automatically when space is needed.
  */
-private suspend fun uriToFile(context: android.content.Context, uri: Uri): File? {
+private suspend fun uriToFile(context: Context, uri: Uri): File? {
     return withContext(Dispatchers.IO) {
         try {
             val contentResolver = context.contentResolver

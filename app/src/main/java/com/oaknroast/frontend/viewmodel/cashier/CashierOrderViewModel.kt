@@ -83,7 +83,7 @@ class CashierOrdersViewModel(
                     )
                 }
                 .onFailure {
-                    // Errors during polling are swallowed — the next poll will recover.
+                    // Errors during polling are swallowed, the next poll will recover.
                     // A Success state is already on screen so nothing breaks.
                 }
         }
@@ -138,22 +138,6 @@ class CashierOrdersViewModel(
         )
     }
 
-    fun clearPreviousOrdersPhoneSearch() {
-        previousOrdersPhoneQuery = ""
-        val current = _uiState.value as? CashierOrdersUiState.Success ?: return
-
-        _uiState.value = current.copy(
-            previousOrders = if (current.selectedPreviousDate != null) {
-                allOrdersCache
-                    .filter { !it.isTodayOrder() && it.isOnDate(current.selectedPreviousDate) }
-                    .sortedByDescending { it.createdAtMillis() }
-            } else {
-                emptyList()
-            },
-            previousOrdersVisibleCount = 10,
-            isLoadingPreviousOrders = false
-        )
-    }
 
     fun loadMorePreviousOrders() {
         val current = _uiState.value as? CashierOrdersUiState.Success ?: return

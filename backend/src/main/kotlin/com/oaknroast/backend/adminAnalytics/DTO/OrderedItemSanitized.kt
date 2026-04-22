@@ -6,8 +6,6 @@ import com.oaknroast.backend.menu.DTO.MenuItemDTO
 import com.oaknroast.backend.menu.model.MenuItem
 
 // The sole usage of this class is in case the shallow checks arent enough
-
-
 data class OrderedItemSanitized(
     val menuItem: MenuItem,
     val customizations: List<Customization>,

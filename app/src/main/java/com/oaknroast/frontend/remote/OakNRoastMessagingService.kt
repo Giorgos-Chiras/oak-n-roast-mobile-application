@@ -28,7 +28,7 @@ class OakNRoastMessagingService : FirebaseMessagingService() {
 
     private fun showNotification(title: String, body: String) {
         val channelId = "order_updates"
-        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(

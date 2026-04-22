@@ -123,7 +123,7 @@ fun AnalyticsReportContent(
                 }
             }
 
-            if (
+            if(
                 !hidden.contains(AnalyticsWidgetType.TOTAL_SPENDING) &&
                 !hidden.contains(AnalyticsWidgetType.CASHBACK_REDEEMED) &&
                 totalSpending != null &&

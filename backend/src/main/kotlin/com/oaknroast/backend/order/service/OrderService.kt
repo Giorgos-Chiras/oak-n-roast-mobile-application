@@ -11,11 +11,11 @@ interface OrderService {
 
       /** ORDER FUNCTIONS **/
 
-      fun getEntityById(id: Long): Order;
-      fun getOrderById(id: Long): OrderDTO;
-      fun getAllOrders(): MutableList<OrderDTO>;
-      fun getOrdersByUserId(userId: Long): MutableList<OrderDTO>;
-      fun createOrder(dto: OrderCreateDTO): OrderDTO
+      fun getEntityById(id: Long): Order
+    fun getOrderById(id: Long): OrderDTO
+    fun getAllOrders(): MutableList<OrderDTO>
+    fun getOrdersByUserId(userId: Long): MutableList<OrderDTO>
+    fun createOrder(dto: OrderCreateDTO): OrderDTO
       fun changeOrderStatus(orderId: Long, status: String): OrderDTO
 
       /** ORDER ITEM FUNCTIONS **/
@@ -24,6 +24,6 @@ interface OrderService {
       fun getOrderItemById(id: Long): OrderItemDTO
       fun getOrderItemsByOrderId(orderId: Long): List<OrderItemDTO>
       fun getAllOrderItems(): List<OrderItemDTO>
-      fun createOrderItem(dto: OrderItemCreateDTO): OrderItemDTO;
+      fun createOrderItem(dto: OrderItemCreateDTO): OrderItemDTO
 
 }

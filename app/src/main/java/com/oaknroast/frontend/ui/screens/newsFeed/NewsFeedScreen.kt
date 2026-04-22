@@ -15,7 +15,10 @@ import androidx.compose.material.pullrefresh.PullRefreshIndicator
 import androidx.compose.material.pullrefresh.pullRefresh
 import androidx.compose.material.pullrefresh.rememberPullRefreshState
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -33,25 +36,19 @@ fun NewsFeedScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var isRefreshing by remember { mutableStateOf(false) }
+
+    val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
+
+    val pullRefreshState = rememberPullRefreshState(
+        refreshing = isRefreshing,
+        onRefresh = { viewModel.refresh() }
+    )
 
     LaunchedEffect(Unit) {
         viewModel.ensureLoaded()
     }
 
-    val pullRefreshState = rememberPullRefreshState(
-        refreshing = isRefreshing,
-        onRefresh = {
-            isRefreshing = true
-            onRefresh()
-        }
-    )
 
-    LaunchedEffect(uiState) {
-        if (isRefreshing && uiState !is NewsFeedUiState.Loading) {
-            isRefreshing = false
-        }
-    }
 
     Box(
         modifier = modifier
@@ -202,52 +199,3 @@ fun NewsFeedScreen(
     }
 }
 
-//
-//// Preview with sample data
-//@Preview(showBackground = true)
-//@Composable
-//fun NewsFeedScreenPreview() {
-//    val sampleNews = listOf(
-//        NewsPostDTO(
-//            id = 3,
-//            title = "New Menu Launch!",
-//            content = "We're excited to introduce our new seasonal drinks. Come try them today!",
-//            uri = "https://example.com/menu_launch.jpg",
-//            createdAt = LocalDate.of(2026, 4, 2),
-//            lastEditedAt = null
-//        ),
-//        NewsPostDTO(
-//            id = 2,
-//            title = "Holiday Hours",
-//            content = "Our hours will change during the upcoming holiday. Please plan accordingly.\n\nWe apologize for any inconvenience.",
-//            uri = null,
-//            createdAt = LocalDate.of(2026, 4, 5),
-//            lastEditedAt = LocalDate.of(2026, 4, 7)
-//        ),
-//        NewsPostDTO(
-//            id = 1,
-//            title = "Weekly Special",
-//            content = "Get 20% off all cold brews this week only!",
-//            uri = "https://example.com/special_animation.gif",
-//            createdAt = LocalDate.of(2026, 4, 1),
-//            lastEditedAt = null
-//        )
-//    )
-//
-//    NewsFeedScreen(
-//        uiState = NewsFeedUiState.Success(sampleNews),
-//        onRefresh = { /* Preview-only no-op */ }
-//    )
-//}
-//
-//@Preview(showBackground = true)
-//@Composable
-//fun NewsFeedScreenLoadingPreview() {
-//    NewsFeedScreen(uiState = NewsFeedUiState.Loading)
-//}
-//
-//@Preview(showBackground = true)
-//@Composable
-//fun NewsFeedScreenErrorPreview() {
-//    NewsFeedScreen(uiState = NewsFeedUiState.Error("Failed to load news"))
-//}
