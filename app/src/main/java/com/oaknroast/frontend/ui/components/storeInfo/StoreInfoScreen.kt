@@ -190,7 +190,7 @@ private fun AboutUsCard() {
             )
 
             BodyText(
-                text = "Limassol, May 2021\nCopyright © Cyprus University of Technology",
+                text = "Limassol, May 2026\nCopyright © Cyprus University of Technology",
                 color = TextSecondary
             )
         }
