@@ -18,8 +18,8 @@ app:
 
   update:
     android:
-      latest-version-code: 17
-      minimum-required-version-code: 15
+      latest-version-code: 16
+      minimum-required-version-code: 16
       title: Update available
       message: A new version of Oak n' Roast is available.
       play-store-url: "market://details?id=com.oaknroast.frontend"

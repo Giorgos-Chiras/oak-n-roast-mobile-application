@@ -3,7 +3,6 @@ package com.oaknroast.frontend.ui.screens.menu
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.oaknroast.frontend.model.CartItem
 import com.oaknroast.frontend.model.CustomizationDTOs.CustomizationDTO
 import com.oaknroast.frontend.model.MenuItemDTOs.MenuItemDTO
 import com.oaknroast.frontend.repository.CustomizationRepository
@@ -11,9 +10,9 @@ import com.oaknroast.frontend.repository.MenuItemRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-import kotlinx.coroutines.flow.update
 class MenuViewModel(
     private val menuRepository: MenuItemRepository,
     private val customizationRepository: CustomizationRepository
@@ -51,33 +50,6 @@ class MenuViewModel(
         }
     }
 
-
-    fun loadMenuItems() {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(isLoading = true, error = null)
-            }
-
-            menuRepository.getAllActiveMenuItems()
-                .onSuccess { items ->
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            items = items,
-                            error = null
-                        )
-                    }
-                }
-                .onFailure { throwable ->
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            error = throwable.message ?: "Failed to load menu items"
-                        )
-                    }
-                }
-        }
-    }
 
     fun selectItem(item: MenuItemDTO) {
         _uiState.update { it.copy(selectedItem = item) }
