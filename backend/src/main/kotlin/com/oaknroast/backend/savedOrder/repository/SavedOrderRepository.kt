@@ -10,3 +10,4 @@ interface SavedOrderRepository : JpaRepository<SavedOrder, Long> {
     fun findByUserId(userId: Long): List<SavedOrder>
     fun existsByUserIdAndOrderId(userId: Long, orderId: Long): Boolean
 }
+
